@@ -1,0 +1,13 @@
+{{- $plain := .Plain | htmlUnescape -}}
+{{- $cjkMatches := findRE `[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]` $plain -}}
+{{- $cjk := len $cjkMatches -}}
+{{- $latinOnly := replaceRE `[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]` " " $plain -}}
+{{- $latinMatches := findRE `[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*` $latinOnly -}}
+{{- $latin := len $latinMatches -}}
+{{- $total := add $cjk $latin -}}
+{{- $rawMin := add (div (float $cjk) 350.0) (div (float $latin) 220.0) -}}
+{{- $minutes := int (math.Ceil $rawMin) -}}
+{{- if lt $minutes 1 -}}
+  {{- $minutes = 1 -}}
+{{- end -}}
+{{- return (dict "cjk" $cjk "latin" $latin "words" $total "minutes" $minutes) -}}

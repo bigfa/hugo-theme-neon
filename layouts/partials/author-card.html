@@ -1,0 +1,76 @@
+{{- $show := partial "fn/opt-bool.html" (dict "key" "showAuthor" "default" true) -}}
+{{- if $show -}}
+  {{- $authorName := strings.TrimSpace (printf "%v" (.Params.author | default site.Params.authorName | default "")) -}}
+  {{- if ne $authorName "" -}}
+    {{- $authorBio := strings.TrimSpace (printf "%v" (.Params.authorDescription | default site.Params.authorDescription | default "")) -}}
+    {{- $authorAvatar := strings.TrimSpace (printf "%v" (.Params.authorAvatar | default site.Params.authorAvatar | default "")) -}}
+    {{- $authorUrl := strings.TrimSpace (printf "%v" (.Params.authorURL | default site.Params.authorURL | default "")) -}}
+    {{- $hasBio := ne $authorBio "" -}}
+    {{- $hasAvatar := ne $authorAvatar "" -}}
+    {{- $archivesUrl := partial "fn/page-url.html" (dict "layout" "archives") -}}
+    {{- if eq $archivesUrl "" -}}
+      {{- with (site.GetPage "section" "post") -}}
+        {{- $archivesUrl = .RelPermalink -}}
+      {{- else -}}
+        {{- $archivesUrl = site.Home.RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $mainPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+    {{- $essayCount := 0 -}}
+    {{- range $mainPages -}}
+      {{- if not (partial "fn/is-status.html" .) -}}
+        {{- $essayCount = add $essayCount 1 -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+    {{- $arrow := cond $isRTL "←" "→" -}}
+    {{- $extArrow := cond $isRTL "↖" "↗" -}}
+    {{- $cls := slice "author-card" -}}
+    {{- if $hasAvatar -}}{{- $cls = $cls | append "has-avatar" -}}{{- end -}}
+    {{- if not $hasBio -}}{{- $cls = $cls | append "has-no-bio" -}}{{- end -}}
+    <aside class="{{ delimit $cls " " }}" aria-label="{{ i18n "neon_about_author" | default "About the author" }}">
+      {{- if $hasAvatar }}
+      <div class="author-card-avatar">
+        <a href="{{ $archivesUrl }}" tabindex="-1" aria-hidden="true">
+          <img class="neon-avatar-img" src="{{ $authorAvatar | safeURL }}" alt="" width="56" height="56" loading="lazy" decoding="async">
+        </a>
+      </div>
+      {{- end }}
+
+      <div class="author-card-body">
+        <div class="author-card-head">
+          <div class="author-card-identity">
+            <span class="author-card-name">
+              <a href="{{ $archivesUrl }}" rel="author">{{ $authorName }}</a>
+            </span>
+            <span class="author-card-role">{{ i18n "neon_author" | default "Author" }}</span>
+          </div>
+
+          {{- if gt $essayCount 0 }}
+          <span class="author-card-count">{{ printf (i18n "neon_essay_count" $essayCount | default "%s essays") (lang.FormatNumber 0 $essayCount) }}</span>
+          {{- end }}
+        </div>
+
+        {{- if $hasBio }}
+        <div class="author-card-bio">
+          <p>{{ $authorBio }}</p>
+        </div>
+        {{- end }}
+
+        <div class="author-card-links">
+          <a class="author-card-link" href="{{ $archivesUrl }}">
+            <span>{{ i18n "neon_more_essays" | default "More essays" }}</span>
+            <span class="arrow" aria-hidden="true">{{ $arrow }}</span>
+          </a>
+          {{- if and (ne $authorUrl "") (ne (strings.TrimSuffix "/" (lower $authorUrl)) (strings.TrimSuffix "/" (lower site.BaseURL))) }}
+            <span class="neon-meta-sep" aria-hidden="true">·</span>
+            <a class="author-card-link" href="{{ $authorUrl | safeURL }}" target="_blank" rel="noopener noreferrer">
+              <span>{{ i18n "neon_website" | default "Website" }}</span>
+              <span aria-hidden="true">{{ $extArrow }}</span>
+            </a>
+          {{- end }}
+        </div>
+      </div>
+    </aside>
+  {{- end -}}
+{{- end -}}

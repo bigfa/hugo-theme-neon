@@ -1,0 +1,65 @@
+{{ define "main" }}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
+{{- $coverRaw := strings.TrimSpace (printf "%v" (.Params.cover | default .Params.image | default "")) -}}
+{{- $coverSrc := "" -}}
+{{- $coverW := 0 -}}
+{{- $coverH := 0 -}}
+{{- if ne $coverRaw "" -}}
+  {{- if eq (len (findRE `(?i)^(https?://|//|data:)` $coverRaw)) 0 -}}
+    {{- with .Resources.Get $coverRaw -}}
+      {{- if eq .ResourceType "image" -}}
+        {{- $coverSrc = .RelPermalink -}}
+        {{- if not (in (slice "svg" "ico") .MediaType.SubType) -}}
+          {{- $coverW = .Width -}}
+          {{- $coverH = .Height -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- if strings.HasPrefix $coverRaw "/" -}}{{- $coverSrc = $coverRaw -}}{{- end -}}
+    {{- end -}}
+  {{- else if gt (len (findRE `(?i)^(https?://|//)` $coverRaw)) 0 -}}
+    {{- $coverSrc = $coverRaw -}}
+  {{- end -}}
+{{- end -}}
+{{- $commentsOpen := false -}}
+{{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
+<div class="neon-sheet">
+  <article class="single-page">
+    <header class="single-header">
+      <div class="neon-eyebrow">
+        <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+        <span>{{ i18n "neon_page" | default "Page" }}</span>
+      </div>
+
+      <h1 class="single-title">{{ .Title }}</h1>
+
+      {{- if ne $desc "" }}
+      <div class="single-deck">
+        <p>{{ $desc }}</p>
+      </div>
+      {{- end }}
+    </header>
+
+    {{- if ne $coverSrc "" }}
+    <figure class="single-plate">
+      <img src="{{ $coverSrc | safeURL }}" alt="{{ .Title }}"{{ if gt $coverW 0 }} width="{{ $coverW }}" height="{{ $coverH }}"{{ end }} loading="eager" fetchpriority="high" decoding="async">
+      {{- with .Params.coverCaption }}
+        <figcaption>{{ . }}</figcaption>
+      {{- end }}
+    </figure>
+    {{- end }}
+
+    <div class="single-stage">
+      <div class="single-column">
+        <div class="neon-prose">
+          {{ .Content }}
+        </div>
+
+        {{- if $commentsOpen }}
+          {{- partial "comments.html" . -}}
+        {{- end }}
+      </div>
+    </div>
+  </article>
+</div>
+{{ end }}

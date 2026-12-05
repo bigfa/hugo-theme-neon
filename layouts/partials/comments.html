@@ -1,0 +1,109 @@
+{{- $api := strings.TrimSpace (printf "%v" (site.Params.actionDomain | default site.Params.commentDomain | default "")) -}}
+{{- $postId := "" -}}
+{{- with .Params.ID -}}
+  {{- $postId = printf "%v" . -}}
+{{- else -}}
+  {{- with .File -}}
+    {{- $postId = .UniqueID -}}
+  {{- else -}}
+    {{- $postId = md5 $.RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- $siteAuthor := strings.TrimSpace (printf "%v" (.Params.author | default site.Params.authorName | default "")) -}}
+{{- $postLink := strings.TrimSuffix "/" .Permalink -}}
+{{- $replyTitle := i18n "neon_leave_response" | default "Leave a response" -}}
+{{- $submitLabel := i18n "neon_post_response" | default "Post response" -}}
+
+{{- if ne $api "" -}}
+<section
+  id="comments"
+  class="comments-area has-no-comments"
+  aria-label="{{ i18n "neon_comments" | default "Comments" }}"
+  data-api="{{ $api }}"
+  data-id="{{ $postId }}"
+  data-author="{{ $siteAuthor }}"
+  data-count-one="{{ i18n "neon_response_count" 1 | default "%s response" }}"
+  data-count-other="{{ i18n "neon_response_count" 2 | default "%s responses" }}"
+  data-reply="{{ i18n "neon_reply" | default "Reply" }}"
+  data-reply-title="{{ $replyTitle }}"
+  data-reply-to="{{ i18n "neon_reply_to" | default "Reply to %s" }}"
+  data-in-reply-to="{{ i18n "neon_in_reply_to" | default "In reply to %s" }}"
+  data-author-badge="{{ i18n "neon_author" | default "Author" }}"
+  data-older="{{ i18n "neon_older_responses" | default "Older responses" }}"
+  data-newer="{{ i18n "neon_newer_responses" | default "Newer responses" }}"
+  data-submit="{{ $submitLabel }}"
+  data-submitting="{{ i18n "neon_posting_response" | default "Posting…" }}"
+  data-success="{{ i18n "neon_comment_success" | default "Response posted." }}"
+  data-error="{{ i18n "neon_comment_error" | default "Unable to post response. Please try again." }}"
+  data-required="{{ i18n "neon_comment_required" | default "Please fill in all required fields." }}"
+>
+  <header class="comments-header" hidden>
+    <h2 class="comments-title">
+      <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+      <span>{{ i18n "neon_responses" | default "Responses" }}</span>
+    </h2>
+    <div class="comments-header-meta">
+      <span class="comments-count-meta"></span>
+      <span class="comments-jump-wrap" hidden>
+        <span class="neon-meta-sep" aria-hidden="true">·</span>
+        <a class="comments-jump-reply" href="#respond">{{ i18n "neon_write_response" | default "Write a response" }} <span aria-hidden="true">↓</span></a>
+      </span>
+    </div>
+  </header>
+
+  <ol class="comment-list" hidden></ol>
+
+  <nav class="comment-navigation" aria-label="{{ i18n "neon_comments_pagination" | default "Comments pagination" }}" hidden></nav>
+
+  <span class="neon-respond-anchor" aria-hidden="true"></span>
+
+  <div id="respond" class="comment-respond">
+    <h2 id="reply-title" class="comment-reply-title" role="heading" aria-level="2">
+      <span class="neon-reply-title-text">{{ $replyTitle }}</span>
+      <small>
+        <button type="button" id="cancel-comment-reply-link" hidden>{{ i18n "neon_cancel_reply" | default "Cancel reply" }}</button>
+      </small>
+    </h2>
+
+    <p class="neon-comment-notice" role="status" aria-live="polite" hidden></p>
+
+    <form method="post" id="commentform" class="comment-form" novalidate>
+      <p class="comment-notes">{{ i18n "neon_comment_notes" | default "Your email address will not be published. Required fields are marked *." }}</p>
+
+      <p class="comment-form-comment">
+        <label for="comment">{{ i18n "neon_comment_label" | default "Comment" }} <span class="required" aria-hidden="true">*</span></label>
+        <textarea id="comment" name="comment_content" rows="5" maxlength="65525" required aria-required="true" placeholder="{{ i18n "neon_comment_placeholder" | default "Write your thoughts…" }}"></textarea>
+      </p>
+
+      <div class="comment-form-fields-row">
+        <p class="comment-form-author">
+          <label for="author">{{ i18n "neon_name_label" | default "Name" }} <span class="required" aria-hidden="true">*</span></label>
+          <input id="author" name="comment_author_name" type="text" value="" maxlength="245" autocomplete="name" required aria-required="true">
+        </p>
+        <p class="comment-form-email">
+          <label for="email">{{ i18n "neon_email_label" | default "Email" }} <span class="required" aria-hidden="true">*</span></label>
+          <input id="email" name="comment_author_email" type="email" value="" maxlength="100" autocomplete="email" required aria-required="true">
+        </p>
+        <p class="comment-form-url">
+          <label for="url">{{ i18n "neon_website_optional" | default "Website (optional)" }}</label>
+          <input id="url" name="url" type="url" value="" maxlength="200" autocomplete="url" placeholder="https://">
+        </p>
+      </div>
+
+      <p class="form-submit">
+        <input name="submit" type="submit" id="submit" class="submit" value="{{ $submitLabel }}">
+        <input type="hidden" name="post_id" id="comment_post_ID" value="{{ $postId }}">
+        <input type="hidden" name="comment_parent" id="comment_parent" value="">
+        <input type="hidden" name="post_title" id="comment_post_title" value="{{ partial "fn/post-label.html" . }}">
+        <input type="hidden" name="post_link" id="comment_post_link" value="{{ $postLink }}">
+      </p>
+    </form>
+
+    <noscript>
+      <p class="neon-comments-status">{{ i18n "neon_comments_noscript" | default "Enable JavaScript to view and post responses." }}</p>
+    </noscript>
+  </div>
+</section>
+{{- else -}}
+  {{- partial "comments-custom.html" . -}}
+{{- end -}}

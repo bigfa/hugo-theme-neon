@@ -1,0 +1,38 @@
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $paper := lower (printf "%v" (site.Params.paperTone | default "washi")) -}}
+{{- if not (in (slice "washi" "shiro" "asagi") $paper) -}}{{- $paper = "washi" -}}{{- end -}}
+{{- $font := lower (printf "%v" (site.Params.fontPreset | default "system")) -}}
+{{- if not (in (slice "system" "mono-meta") $font) -}}{{- $font = "system" -}}{{- end -}}
+{{- $verticalMark := i18n "neon_vertical_mark" | default "Essay Notes" -}}
+{{- if isset site.Params "verticalMark" -}}
+  {{- $verticalMark = strings.TrimSpace (printf "%v" (site.Params.verticalMark | default "")) -}}
+{{- end -}}
+{{- $bodyClasses := slice (printf "neon-paper-%s" $paper) (printf "neon-font-%s" $font) -}}
+{{- if .IsHome -}}{{- $bodyClasses = $bodyClasses | append "home" -}}{{- end -}}
+{{- if .IsPage -}}{{- $bodyClasses = $bodyClasses | append "single" -}}{{- end -}}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale | default site.Language.Lang }}"{{ if $isRTL }} dir="rtl"{{ end }}>
+<head>
+  {{- partial "head.html" (dict "page" . "paper" $paper "isRTL" $isRTL) -}}
+</head>
+<body id="top" class="{{ delimit $bodyClasses " " }}">
+<a class="skip-link" href="#main-content">{{ i18n "neon_skip_to_content" | default "Skip to content" }}</a>
+
+{{- if ne $verticalMark "" }}
+<div class="neon-vertical-mark" aria-hidden="true">
+  <span>{{ $verticalMark }}</span>
+</div>
+{{- end }}
+
+{{- partial "header.html" . }}
+
+<main id="main-content" class="site-main" tabindex="-1">
+  {{- block "main" . }}{{ end }}
+</main>
+
+{{- partial "footer.html" . }}
+
+{{- $js := resources.Get "js/neon.js" | minify | fingerprint -}}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+</body>
+</html>

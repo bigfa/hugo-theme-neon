@@ -1,0 +1,56 @@
+{{- $dest := .Destination -}}
+{{- $regex := `(?i)^https?://(movie|book|music)\.douban\.com/subject/(\d+)/?$` -}}
+{{- $isStandalone := eq (strings.TrimSpace .PlainText) (strings.TrimSpace $dest) -}}
+{{- $renderedCard := false -}}
+{{- $dbApiBase := strings.TrimSpace (printf "%v" (site.Params.dbAPIBase | default "")) -}}
+
+{{- if and $isStandalone (ne $dbApiBase "") (gt (len (findRE $regex $dest)) 0) -}}
+  {{- $dbType := lower (replaceRE $regex "$1" $dest) -}}
+  {{- $dbId := replaceRE $regex "$2" $dest -}}
+  {{- $apiUrl := printf "%s/%s/%s" (strings.TrimSuffix "/" $dbApiBase) $dbType $dbId -}}
+  {{- with try (resources.GetRemote $apiUrl (dict "timeout" "5s")) -}}
+    {{- if not .Err -}}
+      {{- with .Value -}}
+        {{- with try (. | transform.Unmarshal) -}}
+          {{- if and (not .Err) .Value -}}
+            {{- $sub := .Value -}}
+            {{- if $sub.name -}}
+              {{- $score := float ($sub.douban_score | default 0) -}}
+              {{- $pct := math.Min 100 (math.Max 0 (mul $score 10)) -}}
+              {{- $renderedCard = true -}}
+<div class="doulist-item">
+  <div class="doulist-subject">
+    {{- with $sub.poster }}
+    <div class="doulist-post">
+      <img decoding="async" loading="lazy" referrerpolicy="no-referrer" src="{{ . | safeURL }}" alt="{{ $sub.name }}">
+    </div>
+    {{- end }}
+    <div class="doulist-content">
+      <span class="doulist-eyebrow">Douban · {{ i18n (printf "neon_db_%s" $dbType) | default $dbType }}</span>
+      <div class="doulist-title">
+        <a href="{{ ($sub.link | default $dest) | safeURL }}" target="_blank" rel="external nofollow noopener noreferrer">{{ $sub.name }}</a>
+      </div>
+      {{- if gt $score 0 }}
+      <div class="doulist-rating">
+        <span class="doulist-bar" aria-hidden="true"><span class="doulist-bar-fill" style="width: {{ printf "%.0f" $pct }}%;"></span></span>
+        <span class="doulist-score">{{ $sub.douban_score }}</span>
+      </div>
+      {{- end }}
+      {{- with $sub.card_subtitle }}
+      <div class="doulist-abstract">{{ . }}</div>
+      {{- end }}
+    </div>
+  </div>
+</div>
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $renderedCard -}}
+  {{- $isExt := gt (len (findRE `(?i)^https?://` $dest)) 0 -}}
+  <a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $isExt }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- end -}}

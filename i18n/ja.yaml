@@ -1,0 +1,385 @@
+neon_vertical_mark:
+  other: "随筆ノート"
+neon_skip_to_content:
+  other: "本文へ移動"
+
+neon_primary_nav:
+  other: "メインナビゲーション"
+neon_mobile_nav:
+  other: "モバイルナビゲーション"
+neon_more:
+  other: "その他"
+neon_more_nav:
+  other: "その他のナビゲーション項目"
+neon_open_search:
+  other: "サイト内検索を開く"
+neon_search:
+  other: "検索"
+neon_menu:
+  other: "メニュー"
+neon_close:
+  other: "閉じる"
+neon_home:
+  other: "ホーム"
+
+neon_find:
+  other: "検索"
+neon_search_articles:
+  other: "記事を検索"
+neon_search_placeholder:
+  other: "キーワードを入力…"
+neon_go:
+  other: "実行"
+
+neon_sns_github:
+  other: "GitHub"
+neon_sns_x:
+  other: "X (Twitter)"
+neon_sns_instagram:
+  other: "Instagram"
+neon_sns_threads:
+  other: "Threads"
+neon_sns_telegram:
+  other: "Telegram"
+neon_sns_mastodon:
+  other: "Mastodon"
+neon_sns_bluesky:
+  other: "Bluesky"
+neon_sns_weibo:
+  other: "Weibo"
+neon_sns_douban:
+  other: "Douban"
+neon_sns_bilibili:
+  other: "Bilibili"
+neon_sns_email:
+  other: "メール"
+neon_rss_feed:
+  other: "RSS フィード"
+neon_social_links:
+  other: "ソーシャルリンク"
+
+neon_typeset_with:
+  other: "Typeset with Neon"
+neon_languages:
+  other: "言語"
+neon_back_top:
+  other: "↑ 先頭へ"
+
+neon_serial_fmt:
+  other: "No. %03d"
+neon_word_unit_mode:
+  other: "myriad"
+neon_words_myriad:
+  other: "%s 万"
+neon_words_thousand:
+  other: "%sk"
+neon_word_count:
+  other: "%s 字"
+neon_min_read:
+  other: "約 %d 分"
+
+neon_date_fmt:
+  other: "2006.01.02"
+neon_datetime_fmt:
+  other: "2006.01.02 15:04"
+neon_time_fmt:
+  other: "15:04"
+neon_short_date_fmt:
+  other: "01.02"
+
+neon_status:
+  other: "つぶやき"
+neon_essay:
+  other: "随筆"
+neon_page:
+  other: "ページ"
+neon_index:
+  other: "目録"
+
+neon_featured_pinned:
+  other: "注目 · 固定"
+neon_latest:
+  other: "最新記事"
+neon_pinned:
+  other: "固定"
+neon_read_essay:
+  other: "記事を読む"
+neon_read_more:
+  other: "続きを読む"
+
+neon_essay_count:
+  other: "%s 篇"
+neon_edition_since:
+  other: "全 %s 篇 · %d 年より"
+neon_essays_page:
+  other: "記事 · 第 %02d 頁"
+
+neon_empty:
+  other: "空"
+neon_empty_title:
+  other: "まだ記事がありません"
+neon_empty_desc:
+  other: "公開されている記事はまだありません。"
+neon_return_home:
+  other: "ホームに戻る"
+neon_search_no_results:
+  other: "該当する記事が見つかりませんでした"
+neon_search_try_again:
+  other: "短いキーワードをお試しいただくか、アーカイブからご覧ください。"
+
+neon_posts_pagination:
+  other: "記事のページ送り"
+neon_prev_page:
+  other: "前へ"
+neon_next_page:
+  other: "次へ"
+
+neon_contents:
+  other: "目次"
+neon_contents_en:
+  other: "CONTENTS"
+neon_toc_aria:
+  other: "目次"
+neon_section_count:
+  other: "%d 節"
+
+neon_about_author:
+  other: "著者について"
+neon_author:
+  other: "著者"
+neon_more_essays:
+  other: "記事一覧"
+neon_website:
+  other: "ウェブサイト"
+
+neon_further_reading:
+  other: "あわせて読む"
+neon_further_reading_en:
+  other: "FURTHER READING"
+
+neon_updated_on:
+  other: "%s 更新"
+neon_comment_count:
+  other: "%s 件のコメント"
+neon_fin:
+  other: "了"
+neon_tags:
+  other: "タグ"
+neon_copy_link:
+  other: "リンクをコピー"
+neon_link_copied:
+  other: "リンクをコピーしました"
+neon_link_copy_failed:
+  other: "リンクをコピーできませんでした"
+
+neon_adjacent_nav:
+  other: "前後の記事"
+neon_prev_post:
+  other: "前の記事"
+neon_next_post:
+  other: "次の記事"
+neon_first_essay:
+  other: "最初の記事です"
+neon_latest_essay:
+  other: "最新の記事です"
+
+neon_archive:
+  other: "アーカイブ"
+neon_category:
+  other: "カテゴリー"
+neon_tag:
+  other: "タグ"
+neon_categories:
+  other: "カテゴリー"
+neon_entry_count:
+  other: "%s 件"
+neon_browse_archives:
+  other: "すべてのアーカイブを見る"
+neon_browse_tags:
+  other: "すべてのタグを見る"
+neon_browse_categories:
+  other: "すべてのカテゴリーを見る"
+neon_cat_num:
+  other: "%s カテゴリー"
+neon_tag_num:
+  other: "%s タグ"
+neon_min_short:
+  other: "%d 分"
+neon_category_stats:
+  other: "カテゴリー統計"
+neon_term_count:
+  other: "全 %s タグ"
+neon_category_count:
+  other: "全 %s カテゴリー"
+
+neon_404_label:
+  other: "欠頁"
+neon_404_title:
+  other: "お探しのページは見つかりませんでした"
+neon_404_desc:
+  other: "URL が変更または削除された可能性があります。検索するか、最近の記事からお探しください。"
+neon_recent_essays:
+  other: "最近の記事"
+neon_recent:
+  other: "最近の記事"
+
+neon_comments:
+  other: "コメント"
+neon_responses:
+  other: "コメント"
+neon_response_count:
+  other: "%s 件"
+neon_write_response:
+  other: "コメントを書く"
+neon_comments_pagination:
+  other: "コメントのページ送り"
+neon_older_responses:
+  other: "古いコメント"
+neon_newer_responses:
+  other: "新しいコメント"
+neon_leave_response:
+  other: "コメントを残す"
+neon_reply:
+  other: "返信"
+neon_reply_to:
+  other: "%s に返信"
+neon_in_reply_to:
+  other: "%s への返信"
+neon_cancel_reply:
+  other: "返信をキャンセル"
+neon_comment_notes:
+  other: "メールアドレスは公開されません。* が付いている欄は必須項目です。"
+neon_comment_label:
+  other: "コメント"
+neon_comment_placeholder:
+  other: "感想をお書きください…"
+neon_name_label:
+  other: "お名前"
+neon_email_label:
+  other: "メールアドレス"
+neon_website_optional:
+  other: "ウェブサイト（任意）"
+neon_post_response:
+  other: "送信"
+neon_posting_response:
+  other: "送信中…"
+neon_comment_success:
+  other: "コメントを投稿しました。"
+neon_comment_error:
+  other: "投稿に失敗しました。しばらくしてからお試しください。"
+neon_comment_required:
+  other: "必須項目を正しく入力してください。"
+neon_comments_noscript:
+  other: "コメントの表示と投稿には JavaScript が必要です。"
+
+neon_archives:
+  other: "アーカイブ"
+neon_site_stats:
+  other: "サイト統計"
+neon_essays:
+  other: "記事数"
+neon_total_words:
+  other: "総文字数"
+neon_span:
+  other: "期間"
+neon_jump_to_year:
+  other: "年別ジャンプ"
+neon_tax_index:
+  other: "カテゴリー・タグ索引"
+neon_year:
+  other: "年"
+
+neon_links:
+  other: "リンク集"
+neon_links_other:
+  other: "その他"
+neon_sites:
+  other: "サイト"
+neon_groups:
+  other: "グループ"
+neon_feeds:
+  other: "フィード"
+neon_updated:
+  other: "更新"
+neon_link_groups:
+  other: "リンクグループ"
+neon_site_count:
+  other: "%s サイト"
+neon_site_rss:
+  other: "%s の RSS フィード"
+neon_links_empty:
+  other: "Front Matter の links、data/links.yaml、または通常の箇条書きを追加してください。"
+
+neon_about:
+  other: "プロフィール"
+neon_pub_title:
+  other: "誌名"
+neon_since:
+  other: "創刊"
+neon_since_essays:
+  other: "%d · %s 篇"
+neon_feed:
+  other: "購読"
+neon_doing_now:
+  other: "近況"
+
+neon_now:
+  other: "いま"
+neon_last_updated:
+  other: "最終更新 %s"
+neon_updated_today:
+  other: "本日更新"
+neon_updated_days_ago:
+  other: "%d 日前に更新"
+neon_updated_months_ago:
+  other: "約 %d か月前に更新"
+neon_updated_years_ago:
+  other: "%d 年以上前に更新"
+neon_now_footnote:
+  other: 'これは <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">/now</a> ページです。いま関心を持っていることを季節ごとにゆるやかに更新しています。'
+
+neon_site_search:
+  other: "サイト内検索"
+neon_results_for:
+  other: "「%s」の検索結果"
+neon_search_count:
+  other: "%s 件見つかりました"
+neon_loading_index:
+  other: "索引を読み込み中…"
+neon_search_prompt:
+  other: "キーワードを入力して記事を検索します。"
+neon_search_noscript:
+  other: "検索には JavaScript を有効にしてください。"
+
+neon_gears:
+  other: "道具"
+neon_item_count:
+  other: "全 %s 点"
+neon_shelf:
+  other: "本棚・鑑賞記録"
+neon_db_movie:
+  other: "映画"
+neon_db_book:
+  other: "書籍"
+neon_db_music:
+  other: "音楽"
+neon_db_game:
+  other: "ゲーム"
+neon_db_drama:
+  other: "ドラマ"
+neon_db_done:
+  other: "完了"
+neon_db_doing:
+  other: "進行中"
+neon_db_mark:
+  other: "気になる"
+neon_loading:
+  other: "読み込み中…"
+neon_load_more:
+  other: "もっと見る"
+neon_db_empty:
+  other: "記録がありません。"
+neon_db_end:
+  other: "最後まで表示しました。"
+neon_db_noscript:
+  other: "表示するには JavaScript を有効にしてください。"

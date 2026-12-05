@@ -1,0 +1,306 @@
+{{ define "main" }}
+{{- $page := . -}}
+{{- $allPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+{{- $serialMap := partialCached "fn/serial-map.html" . site.Language.Lang -}}
+{{- $totalPosts := len $allPages -}}
+{{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+{{- $mdFmt := i18n "neon_short_date_fmt" | default "01.02" -}}
+{{- $timeFmt := i18n "neon_time_fmt" | default "15:04" -}}
+{{- $statusLabel := i18n "neon_status" | default "Status" -}}
+{{- $essayLabel := i18n "neon_essay" | default "Essay" -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $arrow := cond $isRTL "←" "→" -}}
+
+{{- $monthAbbrMap := dict "01" "JAN" "02" "FEB" "03" "MAR" "04" "APR" "05" "MAY" "06" "JUN" "07" "JUL" "08" "AUG" "09" "SEP" "10" "OCT" "11" "NOV" "12" "DEC" -}}
+
+{{- $totalWords := 0 -}}
+{{- $statusCount := 0 -}}
+{{- $postMins := dict -}}
+{{- $yearWords := dict -}}
+{{- range $allPages -}}
+  {{- $wc := partial "fn/word-count.html" . -}}
+  {{- $totalWords = add $totalWords $wc.words -}}
+  {{- $postMins = merge $postMins (dict .RelPermalink $wc.minutes) -}}
+  {{- $yr := .Date.Format "2006" -}}
+  {{- $prevW := index $yearWords $yr | default 0 -}}
+  {{- $yearWords = merge $yearWords (dict $yr (add $prevW $wc.words)) -}}
+  {{- if partial "fn/is-status.html" . -}}
+    {{- $statusCount = add $statusCount 1 -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $wordsDisplay := partial "fn/format-words.html" $totalWords -}}
+{{- $firstYear := now.Year -}}
+{{- $lastYear := now.Year -}}
+{{- if gt $totalPosts 0 -}}
+  {{- $lastYear = (index $allPages 0).Date.Year -}}
+  {{- $firstYear = (index ($allPages.ByDate) 0).Date.Year -}}
+{{- end -}}
+{{- $span := "—" -}}
+{{- if gt $totalPosts 0 -}}
+  {{- $span = cond (eq $firstYear $lastYear) (printf "%d" $lastYear) (printf "%d–%d" $firstYear $lastYear) -}}
+{{- end -}}
+
+{{- $yearGroups := $allPages.GroupByDate "2006" -}}
+
+{{- $categories := slice -}}
+{{- range site.Taxonomies.categories.ByCount -}}
+  {{- $cnt := len (where .Pages "Params.hidden" "ne" true) -}}
+  {{- if gt $cnt 0 -}}
+    {{- $categories = $categories | append (dict "page" .Page "count" $cnt) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $allTags := slice -}}
+{{- range site.Taxonomies.tags.ByCount -}}
+  {{- $cnt := len (where .Pages "Params.hidden" "ne" true) -}}
+  {{- if gt $cnt 0 -}}
+    {{- $allTags = $allTags | append (dict "page" .Page "count" $cnt) -}}
+  {{- end -}}
+{{- end -}}
+{{- $tags := first 48 $allTags -}}
+
+{{- $memoSec := site.GetPage "section" "memo" -}}
+{{- $statusUrl := "" -}}
+{{- if and (gt $statusCount 0) $memoSec -}}
+  {{- $statusUrl = $memoSec.RelPermalink -}}
+{{- end -}}
+
+{{- $catsPage := site.GetPage "/categories" -}}
+{{- $tagsPage := site.GetPage "/tags" -}}
+{{- $hasCats := or (gt (len $categories) 0) (ne $statusUrl "") -}}
+{{- $hasTags := gt (len $tags) 0 -}}
+{{- $hasTax := or $hasCats $hasTags -}}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
+{{- $introBody := strings.TrimSpace (.Content | plainify) -}}
+{{- $commentsOpen := false -}}
+{{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
+
+<div class="neon-sheet">
+  <article class="archives-page">
+    <header class="archives-head has-stats">
+      <div class="archives-head-main">
+        <p class="neon-eyebrow">
+          <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+          <span>{{ i18n "neon_archives" | default "Archives" }}</span>
+        </p>
+        <h1 class="section-title">{{ .Title }}</h1>
+
+        {{- if ne $desc "" }}
+          <div class="section-desc"><p>{{ $desc }}</p></div>
+        {{- end }}
+
+        {{- if or (and $catsPage (gt (len $categories) 0)) (and $tagsPage $hasTags) }}
+        <div class="section-header-foot">
+          {{- if and $catsPage (gt (len $categories) 0) }}
+            <a href="{{ $catsPage.RelPermalink }}">
+              {{ i18n "neon_browse_categories" | default "Browse all categories" }} <span aria-hidden="true">{{ $arrow }}</span>
+            </a>
+          {{- end }}
+          {{- if and $catsPage (gt (len $categories) 0) $tagsPage $hasTags }}
+            <span class="neon-meta-sep" aria-hidden="true">·</span>
+          {{- end }}
+          {{- if and $tagsPage $hasTags }}
+            <a href="{{ $tagsPage.RelPermalink }}">
+              {{ i18n "neon_browse_tags" | default "Browse all tags" }} <span aria-hidden="true">{{ $arrow }}</span>
+            </a>
+          {{- end }}
+        </div>
+        {{- end }}
+      </div>
+
+      <dl class="archives-colophon" aria-label="{{ i18n "neon_site_stats" | default "Site statistics" }}">
+        <div class="archives-colophon-item">
+          <dt>{{ i18n "neon_essays" | default "Essays" }}</dt>
+          <dd class="archives-stat-val">{{ lang.FormatNumber 0 $totalPosts }}</dd>
+        </div>
+        <div class="archives-colophon-item">
+          <dt>{{ i18n "neon_total_words" | default "Total words" }}</dt>
+          <dd class="archives-stat-val">{{ $wordsDisplay }}</dd>
+        </div>
+        <div class="archives-colophon-item">
+          <dt>{{ i18n "neon_categories" | default "Categories" }}</dt>
+          <dd class="archives-stat-val">{{ lang.FormatNumber 0 (len $categories) }}</dd>
+        </div>
+        <div class="archives-colophon-item">
+          <dt>{{ i18n "neon_span" | default "Span" }}</dt>
+          <dd class="archives-stat-val">{{ $span }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    {{- if gt (len $yearGroups) 1 }}
+    <nav class="archives-cadence" aria-label="{{ i18n "neon_jump_to_year" | default "Jump to year" }}">
+      {{- range $yearGroups -}}
+        <a class="archives-cadence-link" href="#catalog-{{ .Key }}">
+          <span class="archives-cadence-year">{{ .Key }}</span>
+          <span class="archives-cadence-count">{{ printf "%02d" (len .Pages) }}</span>
+        </a>
+      {{- end }}
+    </nav>
+    {{- end }}
+
+    {{- if $hasTax }}
+    <details class="archives-index-drawer">
+      <summary class="archives-index-summary">
+        <span class="archives-index-label">{{ i18n "neon_tax_index" | default "Category and tag index" }}</span>
+        <span class="archives-index-meta">
+          {{- if gt (len $categories) 0 }}
+            <span>{{ printf (i18n "neon_cat_num" (len $categories) | default "%s categories") (lang.FormatNumber 0 (len $categories)) }}</span>
+          {{- end }}
+          {{- if and (gt (len $categories) 0) $hasTags }}
+            <span class="neon-meta-sep" aria-hidden="true">·</span>
+          {{- end }}
+          {{- if $hasTags }}
+            <span>{{ printf (i18n "neon_tag_num" (len $tags) | default "%s tags") (lang.FormatNumber 0 (len $tags)) }}</span>
+          {{- end }}
+        </span>
+      </summary>
+      <div class="archives-index-panel{{ if and $hasCats $hasTags }} has-two-cols{{ end }}">
+        {{- if $hasCats }}
+        <section class="archives-index-group">
+          <h2 class="archives-rail-title">{{ i18n "neon_categories" | default "Categories" }}</h2>
+          <ul class="archives-cat-list">
+            {{- range $categories }}
+            <li>
+              <a href="{{ .page.RelPermalink }}">
+                <span class="archives-cat-name">{{ .page.Title }}</span>
+                <span class="archives-cat-leader" aria-hidden="true"></span>
+                <span class="archives-cat-count">{{ lang.FormatNumber 0 .count }}</span>
+              </a>
+            </li>
+            {{- end }}
+            {{- if ne $statusUrl "" }}
+            <li class="is-status-link">
+              <a href="{{ $statusUrl }}">
+                <span class="archives-cat-name"><span class="entry-status-dot" aria-hidden="true"></span>{{ $statusLabel }}</span>
+                <span class="archives-cat-leader" aria-hidden="true"></span>
+                <span class="archives-cat-count">{{ lang.FormatNumber 0 $statusCount }}</span>
+              </a>
+            </li>
+            {{- end }}
+          </ul>
+        </section>
+        {{- end }}
+
+        {{- if $hasTags }}
+        <section class="archives-index-group">
+          <h2 class="archives-rail-title">{{ i18n "neon_tags" | default "Tags" }}</h2>
+          <ul class="archives-tag-list">
+            {{- range $tags }}
+            <li>
+              <a href="{{ .page.RelPermalink }}">#{{ .page.Title }}<span class="archives-tag-count">{{ .count }}</span></a>
+            </li>
+            {{- end }}
+          </ul>
+        </section>
+        {{- end }}
+      </div>
+    </details>
+    {{- end }}
+
+    {{- if gt (len $yearGroups) 0 }}
+    <div class="archives-ledger">
+      {{- range $yearGroups -}}
+        {{- $yr := .Key -}}
+        {{- $yrCnt := len .Pages -}}
+        {{- $yrW := index $yearWords $yr | default 0 -}}
+        {{- $monthGroups := .Pages.GroupByDate "01" -}}
+        <section id="catalog-{{ $yr }}" class="archives-year" aria-labelledby="catalog-heading-{{ $yr }}">
+          <header class="archives-year-head">
+            <h2 id="catalog-heading-{{ $yr }}" class="archives-year-num">{{ $yr }}</h2>
+
+            <span class="archives-year-count">
+              {{ printf (i18n "neon_essay_count" $yrCnt | default "%s essays") (lang.FormatNumber 0 $yrCnt) }}
+              {{- if gt $yrW 0 -}}
+                <span class="neon-meta-sep" aria-hidden="true">·</span>
+                {{ printf (i18n "neon_word_count" $yrW | default "%s words") (partial "fn/format-words.html" $yrW) }}
+              {{- end -}}
+            </span>
+          </header>
+
+          <div class="archives-months">
+            {{- range $monthGroups -}}
+              {{- $mNum := .Key -}}
+              {{- $mAbbr := index $monthAbbrMap $mNum | default "" -}}
+              {{- $mCnt := len .Pages -}}
+              <div class="archives-month">
+                <div class="archives-month-stamp" aria-hidden="true">
+                  <div class="archives-month-sticky">
+                    <span class="archives-month-num">{{ $mNum }}</span>
+                    {{- if ne $mAbbr "" }}
+                      <span class="archives-month-abbr">{{ $mAbbr }}</span>
+                    {{- end }}
+                    <span class="archives-month-cnt">{{ printf "%02d" $mCnt }}</span>
+                  </div>
+                </div>
+
+                <ul class="archives-month-grid">
+                  {{- range .Pages -}}
+                    {{- $isStatus := partial "fn/is-status.html" . -}}
+                    {{- $serial := cond $isStatus "" (index $serialMap .RelPermalink | default "") -}}
+                    {{- $mins := index $postMins .RelPermalink | default 1 -}}
+                    {{- $footLeft := $essayLabel -}}
+                    {{- if $isStatus -}}
+                      {{- $footLeft = $statusLabel -}}
+                    {{- else -}}
+                      {{- with (partial "fn/primary-category.html" .) -}}
+                        {{- $footLeft = .Title -}}
+                      {{- end -}}
+                    {{- end -}}
+                    <li class="archives-card{{ if $isStatus }} is-status{{ end }}">
+                      <a class="archives-card-link" href="{{ .RelPermalink }}">
+                        <span class="archives-card-kicker">
+                          <time class="archives-card-date" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+                            {{- if $isStatus }}<span class="entry-status-dot" aria-hidden="true"></span>{{ end -}}
+                            <span class="screen-reader-text">{{ .Date.Format $dateFmt }}</span>
+                            <span aria-hidden="true">{{ .Date.Format $mdFmt }}</span>
+                          </time>
+                          {{- if ne $serial "" }}
+                            <span class="neon-meta-sep" aria-hidden="true">/</span>
+                            <span class="archives-card-serial">{{ $serial }}</span>
+                          {{- else if $isStatus }}
+                            <span class="neon-meta-sep" aria-hidden="true">·</span>
+                            <span class="archives-card-serial">{{ .Date.Format $timeFmt }}</span>
+                          {{- end }}
+                        </span>
+
+                        <span class="archives-card-title">{{ partial "fn/post-label.html" . }}</span>
+
+                        <span class="archives-card-meta">
+                          <span class="archives-card-cat">{{ $footLeft }}</span>
+                          {{- if not $isStatus }}
+                            <span class="neon-meta-sep" aria-hidden="true">·</span>
+                            <span class="archives-card-read">{{ printf (i18n "neon_min_short" | default "%d min") $mins }}</span>
+                          {{- end }}
+                        </span>
+                      </a>
+                    </li>
+                  {{- end }}
+                </ul>
+              </div>
+            {{- end }}
+          </div>
+        </section>
+      {{- end }}
+    </div>
+    {{- else }}
+      {{- partial "content-none.html" (dict "isSearch" false) -}}
+    {{- end }}
+
+    {{- if ne $introBody "" }}
+    <div class="single-column archives-prose">
+      <div class="neon-prose">
+        {{ $page.Content }}
+      </div>
+    </div>
+    {{- end }}
+
+    {{- if $commentsOpen }}
+    <div class="single-column archives-comments">
+      {{- partial "comments.html" $page -}}
+    </div>
+    {{- end }}
+  </article>
+</div>
+{{ end }}

@@ -1,0 +1,258 @@
+{{ define "main" }}
+{{- $page := . -}}
+{{- $isStatus := partial "fn/is-status.html" . -}}
+{{- $memoSec := cond $isStatus (site.GetPage "section" "memo") nil -}}
+{{- $hasTitle := ne (strings.TrimSpace (.Title | plainify)) "" -}}
+{{- $serialMap := partialCached "fn/serial-map.html" . site.Language.Lang -}}
+{{- $serial := cond $isStatus "" (index $serialMap .RelPermalink | default "") -}}
+{{- $cat := partial "fn/primary-category.html" . -}}
+{{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+{{- $dtFmt := i18n "neon_datetime_fmt" | default "2006.01.02 15:04" -}}
+{{- $isModified := and (not .Lastmod.IsZero) (gt (sub .Lastmod.Unix .Date.Unix) 86400) -}}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default "")) -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $prevArrow := cond $isRTL "→" "←" -}}
+{{- $nextArrow := cond $isRTL "←" "→" -}}
+
+{{- /* Optional explicit cover plate (skip section-cascaded default & images already repeated in prose) */ -}}
+{{- $showSingleCover := partial "fn/opt-bool.html" (dict "key" "showSingleCover" "default" true) -}}
+{{- if isset .Params "showCover" -}}{{- $showSingleCover = .Params.showCover -}}{{- end -}}
+{{- $secCover := "" -}}
+{{- with .CurrentSection -}}
+  {{- with .Params.cover -}}{{- $secCover = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+{{- end -}}
+{{- $coverRaw := strings.TrimSpace (printf "%v" (.Params.cover | default .Params.image | default "")) -}}
+{{- if and (ne $coverRaw "") (not (.Params.showCover | default false)) -}}
+  {{- if or (and (ne $secCover "") (eq $coverRaw $secCover)) (strings.Contains .RawContent $coverRaw) -}}
+    {{- $coverRaw = "" -}}
+  {{- end -}}
+{{- end -}}
+{{- $coverSrc := "" -}}
+{{- $coverW := 0 -}}
+{{- $coverH := 0 -}}
+{{- $coverCaption := strings.TrimSpace (printf "%v" (.Params.coverCaption | default "")) -}}
+{{- if and $showSingleCover (ne $coverRaw "") -}}
+  {{- if eq (len (findRE `(?i)^(https?://|//|data:)` $coverRaw)) 0 -}}
+    {{- with .Resources.Get $coverRaw -}}
+      {{- if eq .ResourceType "image" -}}
+        {{- $coverSrc = .RelPermalink -}}
+        {{- if not (in (slice "svg" "ico") .MediaType.SubType) -}}
+          {{- $coverW = .Width -}}
+          {{- $coverH = .Height -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- if strings.HasPrefix $coverRaw "/" -}}{{- $coverSrc = $coverRaw -}}{{- end -}}
+    {{- end -}}
+  {{- else if gt (len (findRE `(?i)^(https?://|//)` $coverRaw)) 0 -}}
+    {{- $coverSrc = $coverRaw -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Table of Contents */ -}}
+{{- $showToc := partial "fn/opt-bool.html" (dict "key" "toc" "default" true) -}}
+{{- if isset .Params "toc" -}}{{- $showToc = .Params.toc -}}{{- end -}}
+{{- $tocItems := slice -}}
+{{- if and $showToc (not $isStatus) -}}
+  {{- $tocItems = partial "fn/toc-items.html" . -}}
+{{- end -}}
+{{- $hasToc := ge (len $tocItems) 2 -}}
+
+{{- /* Adjacent posts within visible mainSections */ -}}
+{{- $mainPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+{{- $prevPost := false -}}
+{{- $nextPost := false -}}
+{{- $totalMain := len $mainPages -}}
+{{- range $idx, $item := $mainPages -}}
+  {{- if eq $item.RelPermalink $page.RelPermalink -}}
+    {{- if gt $idx 0 -}}{{- $nextPost = index $mainPages (sub $idx 1) -}}{{- end -}}
+    {{- if lt (add $idx 1) $totalMain -}}{{- $prevPost = index $mainPages (add $idx 1) -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $articleClasses := slice "single-essay" -}}
+{{- if $isStatus -}}{{- $articleClasses = $articleClasses | append "single-essay--status" -}}{{- end -}}
+{{- if $hasToc -}}{{- $articleClasses = $articleClasses | append "has-neon-toc" -}}{{- end -}}
+{{- $commentsOpen := true -}}
+{{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
+
+<div class="neon-sheet">
+  <article class="{{ delimit $articleClasses " " }}">
+    <div class="single-header-wrap">
+      <header class="single-header">
+        <div class="neon-eyebrow">
+          <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+          {{- if $isStatus }}
+            {{- with $memoSec }}
+              <a href="{{ .RelPermalink }}">{{ i18n "neon_status" | default "Status" }}</a>
+            {{- else }}
+              <span>{{ i18n "neon_status" | default "Status" }}</span>
+            {{- end }}
+            {{- with $cat }}
+              <span class="neon-meta-sep" aria-hidden="true">/</span>
+              <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            {{- end }}
+          {{- else if $cat }}
+            <a href="{{ $cat.RelPermalink }}">{{ $cat.Title }}</a>
+          {{- else }}
+            <span>{{ i18n "neon_essay" | default "Essay" }}</span>
+          {{- end }}
+
+          {{- if ne $serial "" }}
+            <span class="neon-meta-sep" aria-hidden="true">/</span>
+            <span>{{ $serial }}</span>
+          {{- end }}
+        </div>
+
+        {{- if not $isStatus }}
+          <h1 class="single-title">{{ partial "fn/post-label.html" . }}</h1>
+        {{- else if $hasTitle }}
+          <h1 class="single-title single-title--status">{{ .Title }}</h1>
+        {{- else }}
+          <h1 class="screen-reader-text">{{ partial "fn/post-label.html" . }}</h1>
+        {{- end }}
+
+        {{- if and (not $isStatus) (ne $desc "") }}
+        <div class="single-deck">
+          <p>{{ $desc }}</p>
+        </div>
+        {{- end }}
+
+        <div class="single-meta">
+          <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format (cond $isStatus $dtFmt $dateFmt) }}</time>
+          {{- if $isModified }}
+            <span class="neon-meta-sep" aria-hidden="true">·</span>
+            <span class="single-meta-updated">{{ printf (i18n "neon_updated_on" | default "Updated %s") (.Lastmod.Format $dateFmt) }}</span>
+          {{- end }}
+          {{- if not $isStatus }}
+            <span class="neon-meta-sep" aria-hidden="true">·</span>
+            <span>{{ partial "fn/reading-summary.html" . }}</span>
+          {{- end }}
+          <span
+            data-neon-comment-meta
+            data-one="{{ i18n "neon_comment_count" 1 | default "%s comment" }}"
+            data-other="{{ i18n "neon_comment_count" 2 | default "%s comments" }}"
+            hidden
+          >
+            <span class="neon-meta-sep" aria-hidden="true">·</span>
+            <a href="#comments"></a>
+          </span>
+        </div>
+      </header>
+    </div>
+
+    {{- if ne $coverSrc "" }}
+    <div class="single-plate-wrap">
+      <figure class="single-plate">
+        <img
+          src="{{ $coverSrc | safeURL }}"
+          alt="{{ $coverCaption | default .Title }}"
+          {{- if gt $coverW 0 }} width="{{ $coverW }}" height="{{ $coverH }}"{{ end }}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        >
+        {{- if ne $coverCaption "" }}
+          <figcaption>{{ $coverCaption }}</figcaption>
+        {{- end }}
+      </figure>
+    </div>
+    {{- end }}
+
+    <div class="single-stage{{ if $hasToc }} single-stage--with-toc{{ end }}">
+      <div class="single-column">
+        {{- if $hasToc }}
+          {{- partial "toc.html" (dict "items" $tocItems "variant" "inline") -}}
+        {{- end }}
+
+        <div class="neon-prose{{ if $isStatus }} neon-prose--status{{ end }}">
+          {{ .Content }}
+        </div>
+
+        {{- if not $isStatus }}
+        <p class="single-end-mark" aria-hidden="true">
+          {{ i18n "neon_fin" | default "Fin" }}<span></span>
+        </p>
+        {{- end }}
+      </div>
+
+      {{- if $hasToc }}
+        {{- partial "toc.html" (dict "items" $tocItems "variant" "rail") -}}
+      {{- end }}
+    </div>
+
+    <div class="single-after-wrap">
+      <div class="single-column">
+        {{- $tags := .GetTerms "tags" -}}
+        <footer class="single-colophon">
+          {{- if gt (len $tags) 0 }}
+          <div class="single-tags">
+            <span class="single-tags-label">{{ i18n "neon_tags" | default "Tags" }}</span>
+            {{- range $tags }}
+              <a href="{{ .RelPermalink }}" rel="tag">{{ .Title }}</a>
+            {{- end }}
+          </div>
+          {{- end }}
+
+          <div class="single-share" hidden>
+            <button
+              type="button"
+              class="neon-copy-link"
+              data-url="{{ .Permalink }}"
+              data-copied="{{ i18n "neon_link_copied" | default "Link copied" }}"
+              data-failed="{{ i18n "neon_link_copy_failed" | default "Could not copy link" }}"
+            >{{ i18n "neon_copy_link" | default "Copy link" }}</button>
+            <span class="neon-copy-status" role="status"></span>
+          </div>
+        </footer>
+
+        {{- if not $isStatus }}
+          {{- partial "author-card.html" . -}}
+        {{- end }}
+
+        {{- if or $prevPost $nextPost }}
+        <nav class="post-spread-nav" aria-label="{{ i18n "neon_adjacent_nav" | default "Adjacent posts navigation" }}">
+          <div class="post-spread-item post-spread-item--prev">
+            {{- with $prevPost }}
+              <a class="post-spread-link" href="{{ .RelPermalink }}" rel="prev">
+                <span class="post-spread-dir">
+                  <span aria-hidden="true">{{ $prevArrow }}</span> {{ i18n "neon_prev_post" | default "Previous" }}
+                  <span class="neon-meta-sep" aria-hidden="true">·</span>
+                  {{ .Date.Format $dateFmt }}
+                </span>
+                <span class="post-spread-title">{{ partial "fn/post-label.html" . }}</span>
+              </a>
+            {{- else }}
+              <span class="post-spread-empty">{{ i18n "neon_first_essay" | default "First essay in archive" }}</span>
+            {{- end }}
+          </div>
+
+          <div class="post-spread-item post-spread-item--next">
+            {{- with $nextPost }}
+              <a class="post-spread-link" href="{{ .RelPermalink }}" rel="next">
+                <span class="post-spread-dir">
+                  {{ .Date.Format $dateFmt }}
+                  <span class="neon-meta-sep" aria-hidden="true">·</span>
+                  {{ i18n "neon_next_post" | default "Next" }} <span aria-hidden="true">{{ $nextArrow }}</span>
+                </span>
+                <span class="post-spread-title">{{ partial "fn/post-label.html" . }}</span>
+              </a>
+            {{- else }}
+              <span class="post-spread-empty">{{ i18n "neon_latest_essay" | default "Latest essay" }}</span>
+            {{- end }}
+          </div>
+        </nav>
+        {{- end }}
+
+        {{- if not $isStatus }}
+          {{- partial "related-posts.html" . -}}
+        {{- end }}
+
+        {{- if $commentsOpen }}
+          {{- partial "comments.html" . -}}
+        {{- end }}
+      </div>
+    </div>
+  </article>
+</div>
+{{ end }}

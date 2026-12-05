@@ -1,0 +1,49 @@
+{{ define "main" }}
+{{- $jsonUrl := "index.json" | relLangURL -}}
+{{- with site.Home.OutputFormats.Get "JSON" -}}
+  {{- $jsonUrl = .RelPermalink -}}
+{{- end -}}
+{{- $defaultTitle := .Title | default (i18n "neon_site_search" | default "Site Search") -}}
+<div
+  class="neon-sheet"
+  data-neon-search
+  data-index="{{ $jsonUrl }}"
+  data-title-default="{{ $defaultTitle }}"
+  data-title-query="{{ i18n "neon_results_for" | default "Results for “%s”" }}"
+  data-count-one="{{ i18n "neon_search_count" 1 | default "%s result found" }}"
+  data-count-other="{{ i18n "neon_search_count" 2 | default "%s results found" }}"
+  data-status-label="{{ i18n "neon_status" | default "Status" }}"
+  data-loading="{{ i18n "neon_loading_index" | default "Loading index…" }}"
+  data-prompt="{{ i18n "neon_search_prompt" | default "Enter keywords to search the archive." }}"
+  data-words-one="{{ i18n "neon_word_count" 1 | default "%s word" }}"
+  data-words-other="{{ i18n "neon_word_count" 2 | default "%s words" }}"
+  data-read-tpl="{{ replace (i18n "neon_min_read" 2 | default "%d min read") "%d" "%s" }}"
+>
+  <header class="section-header">
+    <p class="neon-eyebrow">
+      <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+      <span>{{ i18n "neon_search" | default "Search" }}</span>
+    </p>
+
+    <h1 class="section-title" data-search-heading>{{ $defaultTitle }}</h1>
+
+    <div class="section-header-foot">
+      <span data-search-count>{{ i18n "neon_search_prompt" | default "Enter keywords to search the archive." }}</span>
+    </div>
+
+    <div class="search-page-form-wrap">
+      {{- partial "searchform.html" (dict "page" . "id" "neon-search-page" "action" .RelPermalink) -}}
+    </div>
+  </header>
+
+  <div class="entry-stream" data-search-results hidden></div>
+
+  <div class="neon-search-empty" data-search-empty hidden>
+    {{- partial "content-none.html" (dict "isSearch" true) -}}
+  </div>
+
+  <noscript>
+    <p class="empty-state-desc">{{ i18n "neon_search_noscript" | default "Enable JavaScript to search entries." }}</p>
+  </noscript>
+</div>
+{{ end }}

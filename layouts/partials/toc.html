@@ -1,0 +1,51 @@
+{{- $items := .items -}}
+{{- $variant := .variant | default "rail" -}}
+{{- $count := len $items -}}
+{{- if ge $count 2 -}}
+  {{- $primaryLabel := i18n "neon_contents" | default "Contents" -}}
+  {{- $secondaryLabel := i18n "neon_contents_en" | default "CONTENTS" -}}
+  {{- $ariaLabel := i18n "neon_toc_aria" | default "Table of contents" -}}
+  {{- if eq $variant "inline" }}
+  <details class="neon-toc-inline">
+    <summary class="neon-toc-summary">
+      <span class="neon-toc-heading">{{ $primaryLabel }}</span>
+      <span class="neon-toc-count">{{ printf (i18n "neon_section_count" $count | default "%d sections") $count }}</span>
+    </summary>
+    <nav aria-label="{{ $ariaLabel }}">
+      <ol class="neon-toc-list">
+        {{- range $items }}
+        <li class="neon-toc-item is-level-{{ .level }}">
+          <a class="neon-toc-link" href="#{{ .id }}">
+            <span class="neon-toc-num">{{ .num }}</span>
+            <span class="neon-toc-text">{{ .text }}</span>
+          </a>
+        </li>
+        {{- end }}
+      </ol>
+    </nav>
+  </details>
+  {{- else }}
+  <aside class="neon-toc-rail" aria-label="{{ $ariaLabel }}">
+    <div class="neon-toc-sticky">
+      <p class="neon-toc-label">
+        <span>{{ $primaryLabel }}</span>
+        {{- if ne (lower $primaryLabel) (lower $secondaryLabel) }}
+          <span class="neon-toc-label-en" aria-hidden="true">{{ $secondaryLabel }}</span>
+        {{- end }}
+      </p>
+      <nav>
+        <ol class="neon-toc-list">
+          {{- range $items }}
+          <li class="neon-toc-item is-level-{{ .level }}">
+            <a class="neon-toc-link" href="#{{ .id }}">
+              <span class="neon-toc-num">{{ .num }}</span>
+              <span class="neon-toc-text">{{ .text }}</span>
+            </a>
+          </li>
+          {{- end }}
+        </ol>
+      </nav>
+    </div>
+  </aside>
+  {{- end -}}
+{{- end -}}

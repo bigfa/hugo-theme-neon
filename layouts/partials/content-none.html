@@ -1,0 +1,22 @@
+{{- $isSearch := .isSearch | default false -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $arrow := cond $isRTL "←" "→" -}}
+<section class="empty-state">
+  <p class="neon-eyebrow">
+    <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+    <span>{{ i18n "neon_empty" | default "Empty" }}</span>
+  </p>
+
+  {{- if $isSearch }}
+    <h2 class="empty-state-title">{{ i18n "neon_search_no_results" | default "No matching entries found" }}</h2>
+    <p class="empty-state-desc">{{ i18n "neon_search_try_again" | default "Try a shorter keyword, or browse slowly from the homepage and archives." }}</p>
+  {{- else }}
+    <h2 class="empty-state-title">{{ i18n "neon_empty_title" | default "Nothing written here yet" }}</h2>
+    <p class="empty-state-desc">{{ i18n "neon_empty_desc" | default "There are currently no published essays available to read." }}</p>
+  {{- end }}
+
+  <a class="neon-inline-link" href="{{ site.Home.RelPermalink }}">
+    <span>{{ i18n "neon_return_home" | default "Return home" }}</span>
+    <span class="arrow" aria-hidden="true">{{ $arrow }}</span>
+  </a>
+</section>

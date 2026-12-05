@@ -1,0 +1,70 @@
+{{ define "main" }}
+{{- $homeLayout := lower (printf "%v" (site.Params.homeLayout | default "editorial")) -}}
+{{- $homeIntro := strings.TrimSpace (printf "%v" (site.Params.homeIntro | default "")) -}}
+{{- $showLead := partial "fn/opt-bool.html" (dict "key" "showLeadPost" "default" true) -}}
+{{- $allPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+{{- $homePages := partialCached "fn/home-pages.html" . site.Language.Lang -}}
+{{- $paginator := .Paginate $homePages -}}
+{{- $isFirst := eq $paginator.PageNumber 1 -}}
+{{- $totalCount := len $allPages -}}
+{{- $firstYear := now.Year -}}
+{{- if gt $totalCount 0 -}}
+  {{- $firstYear = (index ($allPages.ByDate) 0).Date.Year -}}
+{{- end -}}
+
+<div class="neon-sheet">
+  {{- if and $isFirst (or (ne $homeIntro "") (eq $homeLayout "index")) }}
+  <header class="home-colophon-bar">
+    {{- if ne $homeIntro "" }}
+      <div class="home-intro-text">{{ $homeIntro | markdownify }}</div>
+    {{- else }}
+      <p class="neon-eyebrow" style="margin:0;">
+        <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+        <span>{{ i18n "neon_index" | default "Index" }}</span>
+      </p>
+    {{- end }}
+
+    {{- if gt $totalCount 0 }}
+      <p class="home-edition-meta" style="margin:0;">
+        {{ printf (i18n "neon_edition_since" $totalCount | default "%s essays · since %d") (lang.FormatNumber 0 $totalCount) $firstYear }}
+      </p>
+    {{- end }}
+  </header>
+  {{- else if not $isFirst }}
+  <header class="home-colophon-bar">
+    <p class="neon-eyebrow" style="margin:0;">
+      <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+      <span>{{ printf (i18n "neon_essays_page" | default "Essays · Page %02d") $paginator.PageNumber }}</span>
+    </p>
+  </header>
+  {{- end }}
+
+  {{- if gt (len $paginator.Pages) 0 }}
+    {{- if eq $homeLayout "index" }}
+      {{- partial "loop-index.html" (dict "pages" $paginator.Pages "idPrefix" "year" "showCat" true "isHome" true) -}}
+    {{- else }}
+      {{- $firstPage := index $paginator.Pages 0 -}}
+      {{- $hasLead := and $isFirst $showLead (not (partial "fn/is-status.html" $firstPage)) -}}
+      {{- if $hasLead }}
+        {{- partial "content-lead.html" $firstPage -}}
+      {{- end }}
+      {{- $rest := cond $hasLead (after 1 $paginator.Pages) $paginator.Pages -}}
+      {{- if gt (len $rest) 0 }}
+      <div class="entry-stream">
+        {{- range $rest }}
+          {{- if partial "fn/is-status.html" . }}
+            {{- partial "content-status.html" (dict "page" . "isHome" true) -}}
+          {{- else }}
+            {{- partial "content-entry.html" (dict "page" . "isHome" true) -}}
+          {{- end }}
+        {{- end }}
+      </div>
+      {{- end }}
+    {{- end }}
+
+    {{- partial "pagination.html" $paginator -}}
+  {{- else }}
+    {{- partial "content-none.html" (dict "isSearch" false) -}}
+  {{- end }}
+</div>
+{{ end }}

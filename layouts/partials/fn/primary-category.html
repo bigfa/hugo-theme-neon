@@ -1,0 +1,5 @@
+{{- $term := false -}}
+{{- with (.GetTerms "categories") -}}
+  {{- $term = index . 0 -}}
+{{- end -}}
+{{- return $term -}}

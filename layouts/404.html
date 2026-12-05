@@ -1,0 +1,40 @@
+{{ define "main" }}
+{{- $mainPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+{{- $recent := first 5 $mainPages -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $arrow := cond $isRTL "←" "→" -}}
+{{- $searchUrl := partial "fn/page-url.html" (dict "layout" "search") -}}
+<div class="neon-sheet">
+  <section class="empty-state">
+    <p class="empty-state-code" aria-hidden="true">404</p>
+    <p class="neon-eyebrow">
+      <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+      <span>{{ i18n "neon_404_label" | default "Not Found" }}</span>
+    </p>
+    <h1 class="empty-state-title" style="margin-top:0.75rem;">{{ i18n "neon_404_title" | default "This page has not been printed, or has been removed" }}</h1>
+    <p class="empty-state-desc">{{ i18n "neon_404_desc" | default "The address may have changed. Try searching below, or pick up from a recent essay." }}</p>
+
+    {{- if ne $searchUrl "" }}
+    <div style="margin-bottom:2rem;">
+      {{- partial "searchform.html" (dict "page" . "id" "neon-search-404" "action" $searchUrl) -}}
+    </div>
+    {{- end }}
+
+    <a class="neon-inline-link" href="{{ site.Home.RelPermalink }}">
+      <span>{{ i18n "neon_return_home" | default "Return home" }}</span>
+      <span class="arrow" aria-hidden="true">{{ $arrow }}</span>
+    </a>
+  </section>
+
+  {{- if gt (len $recent) 0 }}
+  <section class="empty-recent" aria-label="{{ i18n "neon_recent_essays" | default "Recent essays" }}">
+    <h2 class="empty-recent-title">{{ i18n "neon_recent" | default "Recent" }}</h2>
+    <ul class="index-list">
+      {{- range $recent }}
+        {{- partial "content-index-row.html" (dict "page" . "showCat" true) -}}
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+</div>
+{{ end }}

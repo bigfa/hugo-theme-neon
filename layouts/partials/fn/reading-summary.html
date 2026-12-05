@@ -1,0 +1,5 @@
+{{- $counts := partial "fn/word-count.html" . -}}
+{{- $wordsNum := lang.FormatNumber 0 $counts.words -}}
+{{- $wordsLabel := printf (i18n "neon_word_count" $counts.words | default "%s words") $wordsNum -}}
+{{- $minLabel := printf (i18n "neon_min_read" $counts.minutes | default "%d min read") $counts.minutes -}}
+{{- return (printf "%s · %s" $wordsLabel $minLabel) -}}

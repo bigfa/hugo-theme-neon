@@ -1,0 +1,78 @@
+{{- $tagline := "" -}}
+{{- if isset site.Params "tagline" -}}
+  {{- $tagline = strings.TrimSpace (printf "%v" (site.Params.tagline | default "")) -}}
+{{- else if partial "fn/opt-bool.html" (dict "key" "showTagline" "default" false) -}}
+  {{- $tagline = strings.TrimSpace (printf "%v" (site.Params.description | default site.Params.SiteDescription | default "")) -}}
+{{- end -}}
+{{- $showSearch := partial "fn/opt-bool.html" (dict "key" "search" "default" true) -}}
+{{- $searchUrl := partial "fn/page-url.html" (dict "layout" "search") -}}
+{{- $hasSearch := and $showSearch (ne $searchUrl "") -}}
+{{- $homeUrl := site.Home.RelPermalink -}}
+<header class="site-header" role="banner">
+  <div class="neon-sheet">
+    <div class="site-header-inner">
+      <div class="site-branding">
+        {{- if site.Params.logo }}
+          <a class="custom-logo-link" href="{{ $homeUrl }}" rel="home">
+            <img class="custom-logo" src="{{ site.Params.logo | relURL }}" alt="{{ site.Title }}">
+          </a>
+        {{- else if .IsHome }}
+          <h1 class="site-title">
+            <a href="{{ $homeUrl }}" rel="home">
+              <span class="site-seal" aria-hidden="true"></span>
+              <span>{{ site.Title }}</span>
+            </a>
+          </h1>
+        {{- else }}
+          <p class="site-title">
+            <a href="{{ $homeUrl }}" rel="home">
+              <span class="site-seal" aria-hidden="true"></span>
+              <span>{{ site.Title }}</span>
+            </a>
+          </p>
+        {{- end }}
+
+        {{- if ne $tagline "" }}
+          <p class="site-tagline">{{ $tagline }}</p>
+        {{- end }}
+      </div>
+
+      <div class="site-header-controls">
+        <nav
+          class="site-nav"
+          aria-label="{{ i18n "neon_primary_nav" | default "Primary navigation" }}"
+          data-more-label="{{ i18n "neon_more" | default "More" }}"
+          data-more-aria="{{ i18n "neon_more_nav" | default "More navigation items" }}"
+        >
+          {{- partial "menu-list.html" . -}}
+        </nav>
+
+        {{- if $hasSearch }}
+        <details class="site-search-details">
+          <summary aria-label="{{ i18n "neon_open_search" | default "Open site search" }}">{{ i18n "neon_search" | default "Search" }}</summary>
+          <div class="site-search-panel">
+            {{- partial "searchform.html" (dict "page" . "id" "neon-search-header" "action" $searchUrl) -}}
+          </div>
+        </details>
+        {{- end }}
+      </div>
+
+      <details class="site-mobile-nav">
+        <summary>
+          <span class="label-open">{{ i18n "neon_menu" | default "Menu" }}</span>
+          <span class="label-close">{{ i18n "neon_close" | default "Close" }}</span>
+        </summary>
+        <div class="site-mobile-drawer">
+          <nav aria-label="{{ i18n "neon_mobile_nav" | default "Mobile navigation" }}">
+            {{- partial "menu-list.html" . -}}
+          </nav>
+          {{- if $hasSearch }}
+          <div class="site-mobile-search">
+            {{- partial "searchform.html" (dict "page" . "id" "neon-search-mobile" "action" $searchUrl) -}}
+          </div>
+          {{- end }}
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

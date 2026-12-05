@@ -1,0 +1,48 @@
+{{- $dest := .Destination -}}
+{{- $alt := .PlainText | default .Text -}}
+{{- $title := .Title -}}
+{{- $coverRaw := strings.TrimSpace (printf "%v" (.Page.Params.cover | default .Page.Params.image | default "")) -}}
+{{- $secCover := "" -}}
+{{- with .Page.CurrentSection -}}
+  {{- with .Params.cover -}}{{- $secCover = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+{{- end -}}
+{{- $hasCover := and (partial "fn/opt-bool.html" (dict "key" "showSingleCover" "default" true)) (ne $coverRaw "") (or (.Page.Params.showCover | default false) (and (not (and (ne $secCover "") (eq $coverRaw $secCover))) (not (strings.Contains .Page.RawContent $coverRaw)))) -}}
+{{- $isFirst := and (eq .Ordinal 0) (not $hasCover) -}}
+{{- $w := 0 -}}
+{{- $h := 0 -}}
+{{- if eq (len (findRE `(?i)^(https?://|//|data:)` $dest)) 0 -}}
+  {{- with .Page.Resources.Get $dest -}}
+    {{- if eq .ResourceType "image" -}}
+      {{- $dest = .RelPermalink -}}
+      {{- if not (in (slice "svg" "ico") .MediaType.SubType) -}}
+        {{- $w = .Width -}}
+        {{- $h = .Height -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $isBlock := .IsBlock -}}
+{{- if $isBlock -}}
+<figure class="grap--figure">
+  <img
+    src="{{ $dest | safeURL }}"
+    alt="{{ $alt }}"
+    {{- with $title }} title="{{ . }}"{{ end }}
+    {{- if gt $w 0 }} width="{{ $w }}" height="{{ $h }}"{{ end }}
+    {{- if $isFirst }} loading="eager" fetchpriority="high"{{ else }} loading="lazy"{{ end }}
+    decoding="async"
+  >
+  {{- with $title }}
+    <figcaption>{{ . }}</figcaption>
+  {{- end }}
+</figure>
+{{- else -}}
+<img
+  src="{{ $dest | safeURL }}"
+  alt="{{ $alt }}"
+  {{- with $title }} title="{{ . }}"{{ end }}
+  {{- if gt $w 0 }} width="{{ $w }}" height="{{ $h }}"{{ end }}
+  {{- if $isFirst }} loading="eager" fetchpriority="high"{{ else }} loading="lazy"{{ end }}
+  decoding="async"
+>
+{{- end -}}

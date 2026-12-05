@@ -1,0 +1,77 @@
+{{- $show := partial "fn/opt-bool.html" (dict "key" "showRelatedPosts" "default" true) -}}
+{{- if $show -}}
+  {{- $current := . -}}
+  {{- $limit := 4 -}}
+  {{- $picked := slice -}}
+  {{- $seen := dict .RelPermalink true -}}
+
+  {{- /* 1. Hugo built-in related posts (excludes hidden & status entries) */ -}}
+  {{- $rel := site.RegularPages.Related . -}}
+  {{- range $rel -}}
+    {{- if and (lt (len $picked) $limit) (not (index $seen .RelPermalink)) (ne .Params.hidden true) (not (partial "fn/is-status.html" .)) (in (site.Params.mainSections | default (slice "post" "memo")) .Section) -}}
+      {{- $picked = $picked | append . -}}
+      {{- $seen = merge $seen (dict .RelPermalink true) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* 2. Backfill from shared categories if fewer than 4 */ -}}
+  {{- if lt (len $picked) $limit -}}
+    {{- $cats := .GetTerms "categories" -}}
+    {{- range $cats -}}
+      {{- range .Pages.ByDate.Reverse -}}
+        {{- if and (lt (len $picked) $limit) (not (index $seen .RelPermalink)) (ne .Params.hidden true) (not (partial "fn/is-status.html" .)) -}}
+          {{- $picked = $picked | append . -}}
+          {{- $seen = merge $seen (dict .RelPermalink true) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if gt (len $picked) 0 -}}
+    {{- $primaryLabel := i18n "neon_further_reading" | default "Further Reading" -}}
+    {{- $secondaryLabel := i18n "neon_further_reading_en" | default "FURTHER READING" -}}
+    {{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+    <section class="related-essays" aria-label="{{ $primaryLabel }}">
+      <header class="related-header">
+        <h2 class="related-title">
+          <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+          <span>{{ $primaryLabel }}</span>
+        </h2>
+        {{- if ne (lower $primaryLabel) (lower $secondaryLabel) }}
+          <span class="related-label-en" aria-hidden="true">{{ $secondaryLabel }}</span>
+        {{- end }}
+      </header>
+
+      <ol class="related-list">
+        {{- range $idx, $item := $picked -}}
+          {{- $cat := partial "fn/primary-category.html" $item -}}
+          {{- $counts := partial "fn/word-count.html" $item -}}
+          {{- $thumb := partial "fn/thumb.html" (dict "page" $item "size" "neon-related-thumb") -}}
+          {{- $hasThumb := ne $thumb.src "" -}}
+          <li class="related-item">
+            <a class="related-link{{ if $hasThumb }} has-thumb{{ end }}" href="{{ $item.RelPermalink }}">
+              <span class="related-num" aria-hidden="true">{{ printf "%02d" (add $idx 1) }}</span>
+              <span class="related-body">
+                <span class="related-item-title">{{ partial "fn/post-label.html" $item }}</span>
+                <span class="related-meta">
+                  <time datetime="{{ $item.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $item.Date.Format $dateFmt }}</time>
+                  {{- with $cat }}
+                    <span class="neon-meta-sep" aria-hidden="true">·</span>
+                    <span>{{ .Title }}</span>
+                  {{- end }}
+                  <span class="neon-meta-sep" aria-hidden="true">·</span>
+                  <span>{{ printf (i18n "neon_min_read" $counts.minutes | default "%d min read") $counts.minutes }}</span>
+                </span>
+              </span>
+              {{- if $hasThumb }}
+              <span class="related-thumb" aria-hidden="true">
+                {{- partial "thumb-img.html" (dict "thumb" $thumb "loading" "lazy") -}}
+              </span>
+              {{- end }}
+            </a>
+          </li>
+        {{- end }}
+      </ol>
+    </section>
+  {{- end -}}
+{{- end -}}

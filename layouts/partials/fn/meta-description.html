@@ -1,0 +1,27 @@
+{{- $desc := "" -}}
+{{- if .IsHome -}}
+  {{- $desc = site.Params.description | default site.Params.SiteDescription | default "" -}}
+{{- else if .IsPage -}}
+  {{- with .Params.description -}}
+    {{- $desc = printf "%v" . -}}
+  {{- end -}}
+  {{- if eq (strings.TrimSpace $desc) "" -}}
+    {{- with .Params.subtitle -}}
+      {{- $desc = printf "%v" . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if eq (strings.TrimSpace $desc) "" -}}
+    {{- $desc = .Summary | plainify | htmlUnescape -}}
+  {{- end -}}
+{{- else -}}
+  {{- with .Params.description -}}
+    {{- $desc = printf "%v" . -}}
+  {{- else -}}
+    {{- $desc = site.Params.description | default site.Params.SiteDescription | default "" -}}
+  {{- end -}}
+{{- end -}}
+{{- $desc = strings.TrimSpace (replaceRE `\s+` " " ($desc | plainify | htmlUnescape)) -}}
+{{- if gt (strings.RuneCount $desc) 160 -}}
+  {{- $desc = $desc | strings.Truncate 158 "…" -}}
+{{- end -}}
+{{- return $desc -}}

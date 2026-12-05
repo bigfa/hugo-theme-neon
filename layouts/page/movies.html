@@ -1,0 +1,60 @@
+{{ define "main" }}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
+{{- $api := strings.TrimSpace (printf "%v" (site.Params.dbAPIBase | default "")) -}}
+{{- $contentRaw := strings.TrimSpace (.Content | plainify) -}}
+{{- $commentsOpen := false -}}
+{{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
+<div class="neon-sheet">
+  <article class="movies-page">
+    <header class="section-header">
+      <p class="neon-eyebrow">
+        <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+        <span>{{ i18n "neon_shelf" | default "Shelf" }}</span>
+      </p>
+      <h1 class="section-title">{{ .Title }}</h1>
+      {{- if ne $desc "" }}
+        <div class="section-desc"><p>{{ $desc }}</p></div>
+      {{- end }}
+    </header>
+
+    {{- if ne $api "" }}
+    <div
+      class="db--container"
+      data-api="{{ $api }}"
+      data-type-movie="{{ i18n "neon_db_movie" | default "Movie" }}"
+      data-type-book="{{ i18n "neon_db_book" | default "Book" }}"
+      data-type-music="{{ i18n "neon_db_music" | default "Music" }}"
+      data-type-game="{{ i18n "neon_db_game" | default "Game" }}"
+      data-type-drama="{{ i18n "neon_db_drama" | default "Drama" }}"
+      data-status-done="{{ i18n "neon_db_done" | default "Watched" }}"
+      data-status-doing="{{ i18n "neon_db_doing" | default "Watching" }}"
+      data-status-mark="{{ i18n "neon_db_mark" | default "Wish" }}"
+      data-loading="{{ i18n "neon_loading" | default "Loading…" }}"
+      data-load-more="{{ i18n "neon_load_more" | default "Load more" }}"
+      data-empty="{{ i18n "neon_db_empty" | default "No items to display." }}"
+      data-end="{{ i18n "neon_db_end" | default "End of shelf." }}"
+    >
+      <noscript>
+        <p class="db--status">{{ i18n "neon_db_noscript" | default "Enable JavaScript to load the shelf." }}</p>
+      </noscript>
+    </div>
+    {{- else }}
+      {{- partial "content-none.html" (dict "isSearch" false) -}}
+    {{- end }}
+
+    {{- if ne $contentRaw "" }}
+    <div class="single-column gears-prose">
+      <div class="neon-prose">
+        {{ .Content }}
+      </div>
+    </div>
+    {{- end }}
+
+    {{- if $commentsOpen }}
+    <div class="single-column">
+      {{- partial "comments.html" . -}}
+    </div>
+    {{- end }}
+  </article>
+</div>
+{{ end }}

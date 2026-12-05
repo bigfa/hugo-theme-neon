@@ -1,0 +1,116 @@
+{{- /*
+  Resolve list thumbnail image for a page (page resource Fill, external cover/image param,
+  or optional first <img> in rendered content), with CDN 1x/2x srcset support.
+  Input dict: page (Page), size ("neon-lead-plate" | "neon-entry-thumb" | "neon-related-thumb"), force (bool optional).
+*/ -}}
+{{- $page := .page -}}
+{{- $size := .size | default "neon-entry-thumb" -}}
+{{- $force := .force | default false -}}
+{{- $show := or $force (partial "fn/opt-bool.html" (dict "key" "showThumbs" "default" true)) -}}
+{{- $result := dict "src" "" "srcset" "" "width" 0 "height" 0 "raw" "" "isCdn" false -}}
+
+{{- if $show -}}
+  {{- $w := 360 -}}
+  {{- $h := 270 -}}
+  {{- if eq $size "neon-lead-plate" -}}
+    {{- $w = 480 -}}
+    {{- $h = 330 -}}
+  {{- else if eq $size "neon-cat-plate" -}}
+    {{- $w = 640 -}}
+    {{- $h = 400 -}}
+  {{- else if eq $size "neon-related-thumb" -}}
+    {{- $w = 180 -}}
+    {{- $h = 135 -}}
+  {{- end -}}
+
+  {{- $secCover := "" -}}
+  {{- with $page.CurrentSection -}}
+    {{- if ne .RelPermalink $page.RelPermalink -}}
+      {{- with .Params.cover -}}{{- $secCover = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $raw := "" -}}
+  {{- $cascadedCover := "" -}}
+  {{- with $page.Params.cover -}}
+    {{- $raw = strings.TrimSpace (printf "%v" .) -}}
+  {{- end -}}
+  {{- if and (ne $raw "") (ne $secCover "") (eq $raw $secCover) (not (strings.Contains $page.RawContent $raw)) -}}
+    {{- $cascadedCover = $raw -}}
+    {{- $raw = "" -}}
+  {{- end -}}
+  {{- if eq $raw "" -}}
+    {{- with $page.Params.image -}}
+      {{- $raw = strings.TrimSpace (printf "%v" .) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* Try local page bundle image resource first */ -}}
+  {{- $handled := false -}}
+  {{- if and (ne $raw "") (eq (len (findRE `(?i)^(https?://|//|data:)` $raw)) 0) -}}
+    {{- with $page.Resources.Get $raw -}}
+      {{- if eq .ResourceType "image" -}}
+        {{- if in (slice "svg" "gif" "ico") .MediaType.SubType -}}
+          {{- $result = dict "src" .RelPermalink "srcset" "" "width" $w "height" $h "raw" .RelPermalink "isCdn" false -}}
+        {{- else -}}
+          {{- $r1 := .Fill (printf "%dx%d Center webp q82" $w $h) -}}
+          {{- $srcset := "" -}}
+          {{- if and (ge .Width (mul $w 2)) (ge .Height (mul $h 2)) -}}
+            {{- $r2 := .Fill (printf "%dx%d Center webp q82" (mul $w 2) (mul $h 2)) -}}
+            {{- $srcset = printf "%s 1x, %s 2x" $r1.RelPermalink $r2.RelPermalink -}}
+          {{- end -}}
+          {{- $result = dict "src" $r1.RelPermalink "srcset" $srcset "width" $r1.Width "height" $r1.Height "raw" .RelPermalink "isCdn" false -}}
+        {{- end -}}
+        {{- $handled = true -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* Fallback to first <img> in rendered content if enabled */ -}}
+  {{- if and (not $handled) (eq $raw "") (partial "fn/opt-bool.html" (dict "key" "fallbackFirstImage" "default" true)) -}}
+    {{- $clean := replaceRE `(?is)<pre\b[^>]*>.*?</pre>` "" (printf "%s" $page.Content) -}}
+    {{- $clean = replaceRE `(?is)<code\b[^>]*>.*?</code>` "" $clean -}}
+    {{- $imgs := findRE `(?i)<img\b[^>]+>` $clean -}}
+    {{- range $imgs -}}
+      {{- if eq $raw "" -}}
+        {{- if eq (len (findRE `(?i)\b(emoji|wp-smiley)\b` .)) 0 -}}
+          {{- $m := findRE `(?i)\bsrc\s*=\s*"([^"]+)"` . 1 -}}
+          {{- if eq (len $m) 0 -}}
+            {{- $m = findRE `(?i)\bsrc\s*=\s*'([^']+)'` . 1 -}}
+          {{- end -}}
+          {{- if gt (len $m) 0 -}}
+            {{- $cand := replaceRE `(?i)^src\s*=\s*["']|["']$` "" (index $m 0) | htmlUnescape | strings.TrimSpace -}}
+            {{- if and (ne $cand "") (not (strings.HasPrefix (lower $cand) "data:")) (gt (len (findRE `(?i)^(https?://|//|/)` $cand)) 0) -}}
+              {{- $raw = $cand -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* Fall back to section-cascaded cover only when no inline content image exists */ -}}
+  {{- if and (not $handled) (eq $raw "") (ne $cascadedCover "") -}}
+    {{- $raw = $cascadedCover -}}
+  {{- end -}}
+
+  {{- /* Optional defaultCover when explicitly opted in */ -}}
+  {{- if and (not $handled) (eq $raw "") (partial "fn/opt-bool.html" (dict "key" "useDefaultCover" "default" false)) -}}
+    {{- with site.Params.defaultCover -}}
+      {{- $raw = strings.TrimSpace (printf "%v" .) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* Apply CDN image resizing or return original URL */ -}}
+  {{- if and (not $handled) (ne $raw "") (gt (len (findRE `(?i)^(https?://|//|/)` $raw)) 0) -}}
+    {{- $s1 := partial "fn/cdn-url.html" (dict "url" $raw "width" $w "height" $h "crop" true) -}}
+    {{- if ne $s1 $raw -}}
+      {{- $s2 := partial "fn/cdn-url.html" (dict "url" $raw "width" (mul $w 2) "height" (mul $h 2) "crop" true) -}}
+      {{- $srcset := cond (ne $s2 $s1) (printf "%s 1x, %s 2x" $s1 $s2) "" -}}
+      {{- $result = dict "src" $s1 "srcset" $srcset "width" $w "height" $h "raw" $raw "isCdn" true -}}
+    {{- else -}}
+      {{- $result = dict "src" $raw "srcset" "" "width" 0 "height" 0 "raw" $raw "isCdn" false -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

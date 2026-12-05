@@ -1,0 +1,17 @@
+{{- /* Returns true if a page is pinned via Hugo native weight > 0 or sticky/pinned/top front matter */ -}}
+{{- $pinned := false -}}
+{{- if gt (int (.Weight | default 0)) 0 -}}
+  {{- $pinned = true -}}
+{{- else -}}
+  {{- range (slice "sticky" "pinned" "top") -}}
+    {{- if not $pinned -}}
+      {{- with (index $.Params .) -}}
+        {{- $s := lower (strings.TrimSpace (printf "%v" .)) -}}
+        {{- if or (eq $s "true") (gt (len (findRE `^[1-9][0-9]*(\.[0-9]+)?$` $s)) 0) (gt (len (findRE `^0\.[0-9]*[1-9][0-9]*$` $s)) 0) -}}
+          {{- $pinned = true -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pinned -}}

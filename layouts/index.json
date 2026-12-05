@@ -1,0 +1,51 @@
+{{- $pages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+{{- $serialMap := partialCached "fn/serial-map.html" . site.Language.Lang -}}
+{{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+{{- $timeFmt := i18n "neon_time_fmt" | default "15:04" -}}
+{{- $index := slice -}}
+{{- range $idx, $el := $pages -}}
+  {{- $isStatus := partial "fn/is-status.html" $el -}}
+  {{- $cat := partial "fn/primary-category.html" $el -}}
+  {{- $counts := partial "fn/word-count.html" $el -}}
+  {{- $thumb := partial "fn/thumb.html" (dict "page" $el "size" "neon-entry-thumb") -}}
+  {{- $catNames := slice -}}
+  {{- range ($el.GetTerms "categories") -}}
+    {{- $catNames = $catNames | append .Title -}}
+  {{- end -}}
+  {{- $tagNames := slice -}}
+  {{- range ($el.GetTerms "tags") -}}
+    {{- $tagNames = $tagNames | append .Title -}}
+  {{- end -}}
+  {{- $catTitle := "" -}}
+  {{- with $cat -}}{{- $catTitle = .Title -}}{{- end -}}
+  {{- $entry := dict
+    "id" $idx
+    "title" (partial "fn/post-label.html" $el)
+    "summary" (partial "fn/excerpt.html" $el)
+    "permalink" $el.RelPermalink
+    "date" ($el.Date.Format $dateFmt)
+    "dateISO" ($el.Date.Format "2006-01-02T15:04:05Z07:00")
+    "time" ($el.Date.Format $timeFmt)
+    "section" $el.Section
+    "isStatus" $isStatus
+    "serial" (cond $isStatus "" (index $serialMap $el.RelPermalink | default ""))
+    "category" $catTitle
+    "categories" (delimit $catNames " ")
+    "tags" (delimit $tagNames " ")
+    "cover" ($el.Params.cover | default $thumb.raw | default "")
+    "thumb" ($thumb.src | default "")
+    "words" $counts.words
+    "readingMinutes" $counts.minutes
+  -}}
+  {{- with $el.Params.latitude -}}
+    {{- $entry = merge $entry (dict "latitude" .) -}}
+  {{- end -}}
+  {{- with $el.Params.longitude -}}
+    {{- $entry = merge $entry (dict "longitude" .) -}}
+  {{- end -}}
+  {{- with $el.Params.city -}}
+    {{- $entry = merge $entry (dict "city" .) -}}
+  {{- end -}}
+  {{- $index = $index | append $entry -}}
+{{- end -}}
+{{- $index | jsonify -}}

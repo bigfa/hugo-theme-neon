@@ -1,0 +1,78 @@
+{{- /* Shared list view for sections (post, memo, etc.) and taxonomy term pages */ -}}
+{{- $page := . -}}
+{{- $visible := where .Pages "Params.hidden" "ne" true -}}
+{{- $visible = $visible.ByDate.Reverse -}}
+{{- $total := len $visible -}}
+{{- $paginator := .Paginate $visible -}}
+{{- $homeLayout := lower (printf "%v" (site.Params.homeLayout | default "editorial")) -}}
+{{- $isStream := ne $homeLayout "index" -}}
+{{- $archivesUrl := partial "fn/page-url.html" (dict "layout" "archives") -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $arrow := cond $isRTL "←" "→" -}}
+{{- $isCat := eq .Data.Singular "category" -}}
+{{- $isTag := eq .Data.Singular "tag" -}}
+{{- $isMemo := eq .Section "memo" -}}
+
+{{- $eyebrow := i18n "neon_archive" | default "Archive" -}}
+{{- if $isCat -}}
+  {{- $eyebrow = i18n "neon_category" | default "Category" -}}
+{{- else if $isTag -}}
+  {{- $eyebrow = i18n "neon_tag" | default "Tag" -}}
+{{- else if $isMemo -}}
+  {{- $eyebrow = i18n "neon_status" | default "Status" -}}
+{{- end -}}
+
+{{- $heading := .Title -}}
+{{- if and $isMemo (in (slice "memo" "memos" "memoes") (lower $heading)) -}}
+  {{- $heading = i18n "neon_status" | default "Status" -}}
+{{- else if and (eq .Section "post") (eq (lower $heading) "posts") -}}
+  {{- $heading = i18n "neon_essays" | default "Essays" -}}
+{{- end -}}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default "")) -}}
+
+<div class="neon-sheet">
+  <header class="section-header{{ if and $isStream (gt $total 0) }} section-header--flush{{ end }}">
+    <p class="neon-eyebrow">
+      <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+      <span>{{ $eyebrow }}</span>
+    </p>
+
+    <h1 class="section-title">{{ if $isTag }}#{{ end }}{{ $heading }}</h1>
+
+    {{- if ne $desc "" }}
+      <div class="section-desc"><p>{{ $desc }}</p></div>
+    {{- else if ne (strings.TrimSpace (.Content | plainify)) "" }}
+      <div class="section-desc">{{ .Content }}</div>
+    {{- end }}
+
+    <div class="section-header-foot">
+      <span>{{ printf (i18n "neon_entry_count" $total | default "%s entries") (lang.FormatNumber 0 $total) }}</span>
+      {{- if and (ne $archivesUrl "") (ne $archivesUrl .RelPermalink) }}
+        <span class="neon-meta-sep" aria-hidden="true">·</span>
+        <a href="{{ $archivesUrl }}">
+          {{ i18n "neon_browse_archives" | default "Browse all archives" }} <span aria-hidden="true">{{ $arrow }}</span>
+        </a>
+      {{- end }}
+    </div>
+  </header>
+
+  {{- if gt (len $paginator.Pages) 0 }}
+    {{- if $isStream }}
+    <div class="entry-stream">
+      {{- range $paginator.Pages }}
+        {{- if partial "fn/is-status.html" . }}
+          {{- partial "content-status.html" (dict "page" . "hideCat" $isCat "onMemoSection" $isMemo) -}}
+        {{- else }}
+          {{- partial "content-entry.html" (dict "page" . "hideCat" $isCat) -}}
+        {{- end }}
+      {{- end }}
+    </div>
+    {{- else }}
+      {{- partial "loop-index.html" (dict "pages" $paginator.Pages "idPrefix" "archive-year" "showCat" (not $isCat)) -}}
+    {{- end }}
+
+    {{- partial "pagination.html" $paginator -}}
+  {{- else }}
+    {{- partial "content-none.html" (dict "isSearch" false) -}}
+  {{- end }}
+</div>

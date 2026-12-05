@@ -1,0 +1,5 @@
+{{- $t := .thumb -}}
+{{- $loading := .loading | default "lazy" -}}
+{{- if and $t $t.src -}}
+<img src="{{ $t.src | safeURL }}"{{ with $t.srcset }} {{ printf `srcset="%s"` (htmlEscape .) | safeHTMLAttr }}{{ end }}{{ if gt (int $t.width) 0 }} width="{{ $t.width }}" height="{{ $t.height }}"{{ end }} alt="" loading="{{ $loading }}"{{ if eq $loading "eager" }} fetchpriority="high"{{ end }} decoding="async">
+{{- end -}}

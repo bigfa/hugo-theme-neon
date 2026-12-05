@@ -1,0 +1,15 @@
+{{- $show := partial "fn/opt-bool.html" (dict "key" "showSerialNum" "default" true) -}}
+{{- $map := dict -}}
+{{- if $show -}}
+  {{- $pages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+  {{- $asc := $pages.ByDate -}}
+  {{- $num := 0 -}}
+  {{- range $asc -}}
+    {{- if not (partial "fn/is-status.html" .) -}}
+      {{- $num = add $num 1 -}}
+      {{- $label := printf (i18n "neon_serial_fmt" | default "No. %03d") $num -}}
+      {{- $map = merge $map (dict .RelPermalink $label) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $map -}}

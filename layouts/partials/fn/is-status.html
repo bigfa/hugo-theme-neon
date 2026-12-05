@@ -1,0 +1,2 @@
+{{- $isStatus := or (eq .Section "memo") (eq (lower (printf "%v" (.Params.format | default ""))) "status") -}}
+{{- return $isStatus -}}

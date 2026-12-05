@@ -1,0 +1,27 @@
+{{- $page := .page | default . -}}
+{{- $showCat := true -}}
+{{- if isset . "showCat" -}}{{- $showCat = .showCat -}}{{- end -}}
+{{- $showYear := .showYear | default false -}}
+{{- $isStatus := partial "fn/is-status.html" $page -}}
+{{- $cat := cond $showCat (partial "fn/primary-category.html" $page) false -}}
+{{- $meta := "" -}}
+{{- if $isStatus -}}
+  {{- $meta = i18n "neon_status" | default "Status" -}}
+{{- else if $cat -}}
+  {{- $meta = $cat.Title -}}
+{{- else -}}
+  {{- $counts := partial "fn/word-count.html" $page -}}
+  {{- $meta = printf (i18n "neon_word_count" $counts.words | default "%s words") (lang.FormatNumber 0 $counts.words) -}}
+{{- end -}}
+{{- if $showYear -}}
+  {{- $meta = printf "%s · %s" $meta ($page.Date.Format "2006") -}}
+{{- end -}}
+{{- $mdFmt := i18n "neon_short_date_fmt" | default "01.02" -}}
+<li class="index-row{{ if $isStatus }} is-status{{ end }}">
+  <a class="index-row-link" href="{{ $page.RelPermalink }}">
+    <time class="index-row-date" datetime="{{ $page.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $page.Date.Format $mdFmt }}</time>
+    <span class="index-row-title">{{ partial "fn/post-label.html" $page }}</span>
+    <span class="index-row-leader" aria-hidden="true"></span>
+    <span class="index-row-meta">{{ $meta }}</span>
+  </a>
+</li>

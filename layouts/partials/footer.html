@@ -1,0 +1,72 @@
+{{- $mainPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+{{- $nowYear := now.Year -}}
+{{- $firstYear := $nowYear -}}
+{{- if gt (len $mainPages) 0 -}}
+  {{- $earliest := index ($mainPages.ByDate) 0 -}}
+  {{- $firstYear = $earliest.Date.Year -}}
+{{- end -}}
+{{- $yearSpan := cond (and (gt $firstYear 0) (lt $firstYear $nowYear)) (printf "%d — %d" $firstYear $nowYear) (printf "%d" $nowYear) -}}
+{{- $footerNote := strings.TrimSpace (printf "%v" (site.Params.footerNote | default "")) -}}
+<footer class="site-footer" role="contentinfo">
+  <div class="neon-sheet">
+    <div class="site-footer-inner">
+      <div class="footer-grid">
+        <div class="footer-colophon">
+          <p class="footer-brand">
+            <a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+          </p>
+          <p>
+            &copy; {{ $yearSpan }} {{ site.Title }}
+            <span class="neon-meta-sep" aria-hidden="true">·</span>
+            <span>{{ i18n "neon_typeset_with" | default "Typeset with Neon" }}</span>
+          </p>
+          {{- if ne $footerNote "" }}
+            <div class="footer-note">{{ $footerNote | markdownify }}</div>
+          {{- end }}
+        </div>
+
+        <div class="footer-aside">
+          <div class="footer-links-wrap">
+            {{- with site.Menus.footer }}
+            <ul class="footer-nav-list">
+              {{- range . }}
+              <li><a href="{{ .URL | safeURL }}">{{ .Name }}</a></li>
+              {{- end }}
+            </ul>
+            {{- end }}
+
+            {{- if hugo.IsMultilingual }}
+              {{- $curLang := site.Language.Lang -}}
+              {{- $pageTrans := dict -}}
+              {{- range .AllTranslations -}}
+                {{- $pageTrans = merge $pageTrans (dict .Language.Lang .RelPermalink) -}}
+              {{- end -}}
+              <ul class="footer-lang-list" aria-label="{{ i18n "neon_languages" | default "Languages" }}">
+                {{- range hugo.Sites -}}
+                  {{- $langObj := .Language -}}
+                  {{- $lang := $langObj.Lang -}}
+                  {{- $label := $langObj.Label | default $lang -}}
+                  {{- $target := index $pageTrans $lang -}}
+                  {{- if not $target -}}
+                    {{- $target = .Home.RelPermalink -}}
+                  {{- end -}}
+                  <li>
+                    {{- if eq $lang $curLang -}}
+                      <span class="is-current" aria-current="true">{{ $label }}</span>
+                    {{- else if $target -}}
+                      <a href="{{ $target }}" hreflang="{{ $langObj.Locale | default $lang }}">{{ $label }}</a>
+                    {{- end -}}
+                  </li>
+                {{- end -}}
+              </ul>
+            {{- end }}
+
+            <a class="footer-back-top" href="#top">{{ i18n "neon_back_top" | default "↑ Top" }}</a>
+          </div>
+
+          {{- partial "sns.html" . -}}
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

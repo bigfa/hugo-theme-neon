@@ -1,0 +1,72 @@
+{{ define "main" }}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
+{{- $items := .Params.faves | default .Params.gears | default slice -}}
+{{- $total := len $items -}}
+{{- $contentRaw := strings.TrimSpace (.Content | plainify) -}}
+{{- $commentsOpen := false -}}
+{{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
+<div class="neon-sheet">
+  <article class="gears-page">
+    <header class="section-header">
+      <p class="neon-eyebrow">
+        <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+        <span>{{ i18n "neon_gears" | default "Gears" }}</span>
+      </p>
+      <h1 class="section-title">{{ .Title }}</h1>
+      {{- if ne $desc "" }}
+        <div class="section-desc"><p>{{ $desc }}</p></div>
+      {{- end }}
+      {{- if gt $total 0 }}
+      <div class="section-header-foot">
+        <span>{{ printf (i18n "neon_item_count" $total | default "%s items") (lang.FormatNumber 0 $total) }}</span>
+      </div>
+      {{- end }}
+    </header>
+
+    {{- if gt $total 0 }}
+    <ol class="gears-grid">
+      {{- range $idx, $item := $items -}}
+        {{- $title := strings.TrimSpace (printf "%v" ($item.title | default "")) -}}
+        {{- $brand := strings.TrimSpace (printf "%v" ($item.brand | default $item.cat | default "")) -}}
+        {{- $cover := strings.TrimSpace (printf "%v" ($item.cover | default "")) -}}
+        <li class="gears-item">
+          <div class="gears-plate">
+            {{- if ne $cover "" }}
+              {{- $cdnSrc := partial "fn/cdn-url.html" (dict "url" $cover "width" 480 "height" 0 "crop" false) -}}
+              <img
+                src="{{ $cdnSrc | safeURL }}"
+                alt="{{ $title }}"
+                loading="{{ if lt $idx 3 }}eager{{ else }}lazy{{ end }}"
+                {{- if eq $idx 0 }} fetchpriority="high"{{ end }}
+                decoding="async"
+              >
+            {{- end }}
+          </div>
+          <div class="gears-meta">
+            <span>{{ printf "%02d" (add $idx 1) }}</span>
+            {{- if ne $brand "" }}<span>{{ $brand }}</span>{{ end }}
+          </div>
+          <h2 class="gears-title">{{ $title }}</h2>
+        </li>
+      {{- end }}
+    </ol>
+    {{- else }}
+      {{- partial "content-none.html" (dict "isSearch" false) -}}
+    {{- end }}
+
+    {{- if ne $contentRaw "" }}
+    <div class="single-column gears-prose">
+      <div class="neon-prose">
+        {{ .Content }}
+      </div>
+    </div>
+    {{- end }}
+
+    {{- if $commentsOpen }}
+    <div class="single-column">
+      {{- partial "comments.html" . -}}
+    </div>
+    {{- end }}
+  </article>
+</div>
+{{ end }}

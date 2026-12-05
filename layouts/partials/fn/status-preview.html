@@ -1,0 +1,23 @@
+{{- $result := dict "inline" false "summary" "" -}}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default "")) -}}
+{{- if ne $desc "" -}}
+  {{- $result = dict "inline" false "summary" ($desc | plainify | htmlUnescape) -}}
+{{- else -}}
+  {{- $html := printf "%s" .Content -}}
+  {{- $hasMore := strings.Contains .RawContent "<!--more-->" -}}
+  {{- $hasRich := gt (len (findRE `(?i)<(img|figure|video|audio|iframe|embed|object|pre|table|ul|ol|blockquote|hr|h[1-6])\b` $html)) 0 -}}
+  {{- $paraCount := len (findRE `(?i)<(p|div)\b` $html) -}}
+  {{- $plain := strings.TrimSpace (replaceRE `\s+` " " (.Plain | htmlUnescape)) -}}
+  {{- $cjkCount := len (findRE `[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]` $plain) -}}
+  {{- $runeCount := strings.RuneCount $plain -}}
+  {{- $visualWidth := add $runeCount $cjkCount -}}
+  {{- if and (not $hasMore) (not $hasRich) (le $paraCount 2) (ne $plain "") (le $visualWidth 240) -}}
+    {{- $result = dict "inline" true "summary" "" -}}
+  {{- else if eq $plain "" -}}
+    {{- $result = dict "inline" false "summary" (partial "fn/post-label.html" .) -}}
+  {{- else -}}
+    {{- $summary := $plain | strings.Truncate 115 "…" -}}
+    {{- $result = dict "inline" false "summary" $summary -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

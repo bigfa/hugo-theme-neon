@@ -1,0 +1,49 @@
+{{ define "main" }}
+{{- $terms := .Data.Terms.ByCount -}}
+{{- $total := len $terms -}}
+{{- $isTag := eq .Data.Singular "tag" -}}
+{{- $archivesUrl := partial "fn/page-url.html" (dict "layout" "archives") -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $arrow := cond $isRTL "←" "→" -}}
+<div class="neon-sheet">
+  <header class="section-header">
+    <p class="neon-eyebrow">
+      <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+      <span>{{ if $isTag }}{{ i18n "neon_tags" | default "Tags" }}{{ else }}{{ i18n "neon_index" | default "Index" }}{{ end }}</span>
+    </p>
+    <h1 class="section-title">{{ if and $isTag (eq (lower .Title) "tags") }}{{ i18n "neon_tags" | default "Tags" }}{{ else }}{{ .Title }}{{ end }}</h1>
+    {{- with .Params.description }}
+      <div class="section-desc"><p>{{ . }}</p></div>
+    {{- end }}
+    <div class="section-header-foot">
+      <span>{{ printf (i18n "neon_term_count" $total | default "%s topics") (lang.FormatNumber 0 $total) }}</span>
+      {{- if ne $archivesUrl "" }}
+        <span class="neon-meta-sep" aria-hidden="true">·</span>
+        <a href="{{ $archivesUrl }}">
+          {{ i18n "neon_browse_archives" | default "Browse all archives" }} <span aria-hidden="true">{{ $arrow }}</span>
+        </a>
+      {{- end }}
+    </div>
+  </header>
+
+  {{- if gt $total 0 }}
+  <div class="neon-topics-wrap">
+    <ul class="neon-topics-list">
+      {{- range $terms }}
+        {{- $cnt := len (where .Pages "Params.hidden" "ne" true) -}}
+        {{- if gt $cnt 0 }}
+        <li>
+          <a class="neon-topic-link" href="{{ .Page.RelPermalink }}">
+            <span><span class="neon-topic-hash" aria-hidden="true">#</span>{{ .Page.Title }}</span>
+            <span class="neon-topic-count">{{ lang.FormatNumber 0 $cnt }}</span>
+          </a>
+        </li>
+        {{- end }}
+      {{- end }}
+    </ul>
+  </div>
+  {{- else }}
+    {{- partial "content-none.html" (dict "isSearch" false) -}}
+  {{- end }}
+</div>
+{{ end }}

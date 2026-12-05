@@ -1,0 +1,101 @@
+{{ define "main" }}
+{{- $mainPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+{{- $totalPosts := len $mainPages -}}
+{{- $firstYear := now.Year -}}
+{{- if gt $totalPosts 0 -}}
+  {{- $firstYear = (index ($mainPages.ByDate) 0).Date.Year -}}
+{{- end -}}
+{{- $authorName := strings.TrimSpace (printf "%v" (.Params.author | default site.Params.authorName | default "")) -}}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
+{{- $nowUrl := partial "fn/page-url.html" (dict "layout" "now") -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $arrow := cond $isRTL "←" "→" -}}
+{{- $portraitRaw := strings.TrimSpace (printf "%v" (.Params.cover | default .Params.image | default "")) -}}
+{{- $portraitSrc := "" -}}
+{{- if ne $portraitRaw "" -}}
+  {{- if eq (len (findRE `(?i)^(https?://|//|data:)` $portraitRaw)) 0 -}}
+    {{- with .Resources.Get $portraitRaw -}}
+      {{- $portraitSrc = .RelPermalink -}}
+    {{- else -}}
+      {{- if strings.HasPrefix $portraitRaw "/" -}}{{- $portraitSrc = $portraitRaw -}}{{- end -}}
+    {{- end -}}
+  {{- else if gt (len (findRE `(?i)^(https?://|//)` $portraitRaw)) 0 -}}
+    {{- $portraitSrc = $portraitRaw -}}
+  {{- end -}}
+{{- end -}}
+{{- $hasPortrait := ne $portraitSrc "" -}}
+{{- $rssHref := "" -}}
+{{- with site.Home.OutputFormats.Get "RSS" -}}{{- $rssHref = .RelPermalink -}}{{- end -}}
+{{- $commentsOpen := false -}}
+{{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
+
+<div class="neon-sheet">
+  <article class="about-page">
+    <header class="about-hero{{ if $hasPortrait }} has-portrait{{ end }}">
+      {{- if $hasPortrait }}
+      <figure class="about-portrait">
+        <img src="{{ $portraitSrc | safeURL }}" alt="{{ .Title }}" loading="eager" fetchpriority="high" decoding="async">
+        {{- with .Params.coverCaption }}
+          <figcaption>{{ . }}</figcaption>
+        {{- end }}
+      </figure>
+      {{- end }}
+
+      <div>
+        <p class="neon-eyebrow">
+          <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+          <span>{{ i18n "neon_about" | default "About" }}</span>
+        </p>
+
+        <h1 class="section-title">{{ .Title }}</h1>
+
+        {{- if ne $desc "" }}
+        <div class="single-deck">
+          <p>{{ $desc }}</p>
+        </div>
+        {{- end }}
+
+        <dl class="about-facts">
+          <dt>{{ i18n "neon_pub_title" | default "Title" }}</dt>
+          <dd>{{ site.Title }}</dd>
+
+          {{- if ne $authorName "" }}
+            <dt>{{ i18n "neon_author" | default "Author" }}</dt>
+            <dd>{{ $authorName }}</dd>
+          {{- end }}
+
+          {{- if gt $totalPosts 0 }}
+            <dt>{{ i18n "neon_since" | default "Since" }}</dt>
+            <dd>{{ printf (i18n "neon_since_essays" $totalPosts | default "%d · %s essays") $firstYear (lang.FormatNumber 0 $totalPosts) }}</dd>
+          {{- end }}
+
+          {{- if or (ne $rssHref "") (ne $nowUrl "") }}
+            <dt>{{ i18n "neon_feed" | default "Feed" }}</dt>
+            <dd>
+              {{- if ne $rssHref "" }}
+                <a href="{{ $rssHref }}" type="application/rss+xml">RSS 2.0</a>
+              {{- end }}
+              {{- if and (ne $rssHref "") (ne $nowUrl "") }}
+                <span class="neon-meta-sep" aria-hidden="true">·</span>
+              {{- end }}
+              {{- if ne $nowUrl "" }}
+                <a href="{{ $nowUrl }}">{{ i18n "neon_doing_now" | default "What I’m doing now" }} <span aria-hidden="true">{{ $arrow }}</span></a>
+              {{- end }}
+            </dd>
+          {{- end }}
+        </dl>
+      </div>
+    </header>
+
+    <div class="single-column">
+      <div class="neon-prose">
+        {{ .Content }}
+      </div>
+
+      {{- if $commentsOpen }}
+        {{- partial "comments.html" . -}}
+      {{- end }}
+    </div>
+  </article>
+</div>
+{{ end }}

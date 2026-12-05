@@ -1,0 +1,67 @@
+{{- /*
+  Flatten .Fragments.Headings directly so TOC works even when site hugo.toml sets
+  markup.tableOfContents.startLevel = 3. Uses h2/h3 when present, else h3/h4.
+*/ -}}
+{{- $flat := slice -}}
+{{- $walk := dict -}}
+{{- /* Hugo templates can recurse via a tiny partial, so flatten 4 levels inline cleanly */ -}}
+{{- range .Fragments.Headings -}}
+  {{- if ne .Title "" -}}
+    {{- $flat = $flat | append (dict "id" .ID "level" .Level "text" (.Title | plainify | htmlUnescape | strings.TrimSpace)) -}}
+  {{- end -}}
+  {{- range .Headings -}}
+    {{- if ne .Title "" -}}
+      {{- $flat = $flat | append (dict "id" .ID "level" .Level "text" (.Title | plainify | htmlUnescape | strings.TrimSpace)) -}}
+    {{- end -}}
+    {{- range .Headings -}}
+      {{- if ne .Title "" -}}
+        {{- $flat = $flat | append (dict "id" .ID "level" .Level "text" (.Title | plainify | htmlUnescape | strings.TrimSpace)) -}}
+      {{- end -}}
+      {{- range .Headings -}}
+        {{- if ne .Title "" -}}
+          {{- $flat = $flat | append (dict "id" .ID "level" .Level "text" (.Title | plainify | htmlUnescape | strings.TrimSpace)) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $hasH2 := false -}}
+{{- range $flat -}}
+  {{- if eq .level 2 -}}{{- $hasH2 = true -}}{{- end -}}
+{{- end -}}
+{{- $primary := cond $hasH2 2 3 -}}
+{{- $secondary := add $primary 1 -}}
+
+{{- $filtered := slice -}}
+{{- range $flat -}}
+  {{- if and (ne .id "") (ne .text "") (or (eq .level $primary) (eq .level $secondary)) -}}
+    {{- $filtered = $filtered | append . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $items := slice -}}
+{{- if ge (len $filtered) 2 -}}
+  {{- $maj := 0 -}}
+  {{- $min := 0 -}}
+  {{- range $filtered -}}
+    {{- $visLevel := 2 -}}
+    {{- $num := "" -}}
+    {{- if eq .level $primary -}}
+      {{- $maj = add $maj 1 -}}
+      {{- $min = 0 -}}
+      {{- $num = printf "%02d" $maj -}}
+      {{- $visLevel = 2 -}}
+    {{- else -}}
+      {{- $min = add $min 1 -}}
+      {{- $visLevel = 3 -}}
+      {{- if gt $maj 0 -}}
+        {{- $num = printf "%02d.%d" $maj $min -}}
+      {{- else -}}
+        {{- $num = printf "%02d" $min -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $items = $items | append (dict "id" .id "level" $visLevel "text" .text "num" $num) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $items -}}

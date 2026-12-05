@@ -1,0 +1,62 @@
+{{ define "main" }}
+{{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
+{{- $mod := cond (not .Lastmod.IsZero) .Lastmod .Date -}}
+{{- $diffSec := sub now.Unix $mod.Unix -}}
+{{- if lt $diffSec 0 -}}{{- $diffSec = 0 -}}{{- end -}}
+{{- $diffDays := int (math.Floor (div (float $diffSec) 86400.0)) -}}
+{{- $freshness := i18n "neon_updated_today" | default "Updated today" -}}
+{{- if and (gt $diffDays 0) (lt $diffDays 30) -}}
+  {{- $freshness = printf (i18n "neon_updated_days_ago" $diffDays | default "Updated %d days ago") $diffDays -}}
+{{- else if and (ge $diffDays 30) (lt $diffDays 365) -}}
+  {{- $mo := int (math.Floor (div (float $diffDays) 30.0)) -}}
+  {{- $freshness = printf (i18n "neon_updated_months_ago" $mo | default "Updated about %d months ago") $mo -}}
+{{- else if ge $diffDays 365 -}}
+  {{- $yr := int (math.Floor (div (float $diffDays) 365.0)) -}}
+  {{- $freshness = printf (i18n "neon_updated_years_ago" $yr | default "Updated over %d years ago") $yr -}}
+{{- end -}}
+{{- $commentsOpen := false -}}
+{{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
+
+<div class="neon-sheet">
+  <article class="now-page">
+    <header class="single-header">
+      <p class="neon-eyebrow">
+        <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+        <span>{{ i18n "neon_now" | default "Now" }}</span>
+      </p>
+
+      <h1 class="single-title">{{ .Title }}</h1>
+
+      {{- if ne $desc "" }}
+      <div class="single-deck">
+        <p>{{ $desc }}</p>
+      </div>
+      {{- end }}
+
+      <div class="now-status-bar">
+        <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+        <span>{{ printf (i18n "neon_last_updated" | default "Last updated %s") ($mod.Format $dateFmt) }}</span>
+        <span class="neon-meta-sep" aria-hidden="true">·</span>
+        <span>{{ $freshness }}</span>
+      </div>
+    </header>
+
+    <div class="single-stage">
+      <div class="single-column">
+        <div class="neon-prose">
+          {{ .Content }}
+        </div>
+
+        <aside class="now-footnote">
+          <p style="margin:0;">{{ i18n "neon_now_footnote" | default `This is a <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">/now</a> page: unlike a static “About” page, it captures only what currently holds my focus, revised casually as seasons change.` | safeHTML }}</p>
+        </aside>
+
+        {{- if $commentsOpen }}
+          {{- partial "comments.html" . -}}
+        {{- end }}
+      </div>
+    </div>
+  </article>
+</div>
+{{ end }}

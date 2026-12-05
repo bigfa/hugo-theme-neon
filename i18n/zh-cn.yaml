@@ -1,0 +1,385 @@
+neon_vertical_mark:
+  other: "随笔札记"
+neon_skip_to_content:
+  other: "跳至正文"
+
+neon_primary_nav:
+  other: "主导航"
+neon_mobile_nav:
+  other: "移动端导航"
+neon_more:
+  other: "更多"
+neon_more_nav:
+  other: "更多导航项"
+neon_open_search:
+  other: "打开站内搜索"
+neon_search:
+  other: "搜索"
+neon_menu:
+  other: "菜单"
+neon_close:
+  other: "关闭"
+neon_home:
+  other: "首页"
+
+neon_find:
+  other: "检索"
+neon_search_articles:
+  other: "搜索文章"
+neon_search_placeholder:
+  other: "输入关键词…"
+neon_go:
+  other: "前往"
+
+neon_sns_github:
+  other: "GitHub"
+neon_sns_x:
+  other: "X (Twitter)"
+neon_sns_instagram:
+  other: "Instagram"
+neon_sns_threads:
+  other: "Threads"
+neon_sns_telegram:
+  other: "Telegram"
+neon_sns_mastodon:
+  other: "Mastodon"
+neon_sns_bluesky:
+  other: "Bluesky"
+neon_sns_weibo:
+  other: "微博"
+neon_sns_douban:
+  other: "豆瓣"
+neon_sns_bilibili:
+  other: "哔哩哔哩"
+neon_sns_email:
+  other: "电子邮箱"
+neon_rss_feed:
+  other: "RSS 订阅"
+neon_social_links:
+  other: "社交链接"
+
+neon_typeset_with:
+  other: "由 Neon 排印"
+neon_languages:
+  other: "切换语言"
+neon_back_top:
+  other: "↑ 回到顶部"
+
+neon_serial_fmt:
+  other: "No. %03d"
+neon_word_unit_mode:
+  other: "myriad"
+neon_words_myriad:
+  other: "%s 万"
+neon_words_thousand:
+  other: "%sk"
+neon_word_count:
+  other: "%s 字"
+neon_min_read:
+  other: "约 %d 分钟阅读"
+
+neon_date_fmt:
+  other: "2006.01.02"
+neon_datetime_fmt:
+  other: "2006.01.02 15:04"
+neon_time_fmt:
+  other: "15:04"
+neon_short_date_fmt:
+  other: "01.02"
+
+neon_status:
+  other: "状态"
+neon_essay:
+  other: "随笔"
+neon_page:
+  other: "页面"
+neon_index:
+  other: "目录"
+
+neon_featured_pinned:
+  other: "精选 · 置顶"
+neon_latest:
+  other: "最新刊载"
+neon_pinned:
+  other: "置顶"
+neon_read_essay:
+  other: "阅读全文"
+neon_read_more:
+  other: "展开全文"
+
+neon_essay_count:
+  other: "%s 篇"
+neon_edition_since:
+  other: "共 %s 篇 · 始于 %d"
+neon_essays_page:
+  other: "文章 · 第 %02d 页"
+
+neon_empty:
+  other: "暂无内容"
+neon_empty_title:
+  other: "此处尚未落笔"
+neon_empty_desc:
+  other: "当前还没有可阅读的已发布文章。"
+neon_return_home:
+  other: "返回首页"
+neon_search_no_results:
+  other: "未找到匹配的条目"
+neon_search_try_again:
+  other: "不妨换一个更简短的关键词，或从首页与归档慢慢翻阅。"
+
+neon_posts_pagination:
+  other: "文章分页"
+neon_prev_page:
+  other: "上一页"
+neon_next_page:
+  other: "下一页"
+
+neon_contents:
+  other: "目录"
+neon_contents_en:
+  other: "CONTENTS"
+neon_toc_aria:
+  other: "文章目录"
+neon_section_count:
+  other: "%d 节"
+
+neon_about_author:
+  other: "关于作者"
+neon_author:
+  other: "作者"
+neon_more_essays:
+  other: "更多文章"
+neon_website:
+  other: "主页"
+
+neon_further_reading:
+  other: "延伸阅读"
+neon_further_reading_en:
+  other: "FURTHER READING"
+
+neon_updated_on:
+  other: "修订于 %s"
+neon_comment_count:
+  other: "%s 条回应"
+neon_fin:
+  other: "完"
+neon_tags:
+  other: "标签"
+neon_copy_link:
+  other: "复制链接"
+neon_link_copied:
+  other: "已复制链接"
+neon_link_copy_failed:
+  other: "无法复制链接"
+
+neon_adjacent_nav:
+  other: "上下篇导航"
+neon_prev_post:
+  other: "上一篇"
+neon_next_post:
+  other: "下一篇"
+neon_first_essay:
+  other: "已是归档首篇"
+neon_latest_essay:
+  other: "已是最新一篇"
+
+neon_archive:
+  other: "归档"
+neon_category:
+  other: "分类"
+neon_tag:
+  other: "标签"
+neon_categories:
+  other: "分类"
+neon_entry_count:
+  other: "%s 篇"
+neon_browse_archives:
+  other: "浏览全部归档"
+neon_browse_tags:
+  other: "浏览全部标签"
+neon_browse_categories:
+  other: "浏览全部分类"
+neon_cat_num:
+  other: "%s 分类"
+neon_tag_num:
+  other: "%s 标签"
+neon_min_short:
+  other: "%d 分钟"
+neon_category_stats:
+  other: "分类统计"
+neon_term_count:
+  other: "共 %s 个标签"
+neon_category_count:
+  other: "共 %s 个分类"
+
+neon_404_label:
+  other: "欠页"
+neon_404_title:
+  other: "此页尚未刊印，或已被移去"
+neon_404_desc:
+  other: "地址可能已变更。可以试着在下方检索，或从近期的文章继续阅读。"
+neon_recent_essays:
+  other: "近期文章"
+neon_recent:
+  other: "近期"
+
+neon_comments:
+  other: "评论"
+neon_responses:
+  other: "回应"
+neon_response_count:
+  other: "%s 条回应"
+neon_write_response:
+  other: "写一条回应"
+neon_comments_pagination:
+  other: "评论分页"
+neon_older_responses:
+  other: "更早的回应"
+neon_newer_responses:
+  other: "更新的回应"
+neon_leave_response:
+  other: "发表回应"
+neon_reply:
+  other: "回复"
+neon_reply_to:
+  other: "回复 %s"
+neon_in_reply_to:
+  other: "回复 %s"
+neon_cancel_reply:
+  other: "取消回复"
+neon_comment_notes:
+  other: "电子邮箱地址不会被公开，必填项已用 * 标注。"
+neon_comment_label:
+  other: "内容"
+neon_comment_placeholder:
+  other: "写下你的想法…"
+neon_name_label:
+  other: "称呼"
+neon_email_label:
+  other: "邮箱"
+neon_website_optional:
+  other: "网站（选填）"
+neon_post_response:
+  other: "提交回应"
+neon_posting_response:
+  other: "提交中…"
+neon_comment_success:
+  other: "回应已发表。"
+neon_comment_error:
+  other: "提交失败，请稍后重试。"
+neon_comment_required:
+  other: "请完整填写称呼、有效邮箱与内容。"
+neon_comments_noscript:
+  other: "请启用 JavaScript 以浏览和发表回应。"
+
+neon_archives:
+  other: "归档"
+neon_site_stats:
+  other: "站点统计"
+neon_essays:
+  other: "文章"
+neon_total_words:
+  other: "总字数"
+neon_span:
+  other: "跨度"
+neon_jump_to_year:
+  other: "按年份跳转"
+neon_tax_index:
+  other: "分类与标签索引"
+neon_year:
+  other: "年份"
+
+neon_links:
+  other: "友人帐"
+neon_links_other:
+  other: "其他"
+neon_sites:
+  other: "收录"
+neon_groups:
+  other: "分组"
+neon_feeds:
+  other: "订阅源"
+neon_updated:
+  other: "更新"
+neon_link_groups:
+  other: "友链分组"
+neon_site_count:
+  other: "%s 站"
+neon_site_rss:
+  other: "%s 的 RSS 订阅源"
+neon_links_empty:
+  other: "在 Front Matter 的 links、data/links.yaml 或正文无序列表中添加链接，即可呈现名录。"
+
+neon_about:
+  other: "关于"
+neon_pub_title:
+  other: "刊名"
+neon_since:
+  other: "始于"
+neon_since_essays:
+  other: "%d · %s 篇"
+neon_feed:
+  other: "订阅"
+neon_doing_now:
+  other: "近况"
+
+neon_now:
+  other: "近况"
+neon_last_updated:
+  other: "最后更新于 %s"
+neon_updated_today:
+  other: "今日更新"
+neon_updated_days_ago:
+  other: "%d 天前更新"
+neon_updated_months_ago:
+  other: "约 %d 个月前更新"
+neon_updated_years_ago:
+  other: "%d 年前更新"
+neon_now_footnote:
+  other: '这是一页 <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">/now</a>：不同于静态的“关于”，它只记录眼下正在专注的事物，随季节更迭而偶尔修订。'
+
+neon_site_search:
+  other: "站内检索"
+neon_results_for:
+  other: "“%s”的检索结果"
+neon_search_count:
+  other: "找到 %s 条结果"
+neon_loading_index:
+  other: "正在载入索引…"
+neon_search_prompt:
+  other: "输入关键词以检索全站文章。"
+neon_search_noscript:
+  other: "请启用 JavaScript 以使用站内检索。"
+
+neon_gears:
+  other: "器物"
+neon_item_count:
+  other: "共 %s 件"
+neon_shelf:
+  other: "书影音"
+neon_db_movie:
+  other: "电影"
+neon_db_book:
+  other: "图书"
+neon_db_music:
+  other: "音乐"
+neon_db_game:
+  other: "游戏"
+neon_db_drama:
+  other: "剧集"
+neon_db_done:
+  other: "已看"
+neon_db_doing:
+  other: "在看"
+neon_db_mark:
+  other: "想看"
+neon_loading:
+  other: "载入中…"
+neon_load_more:
+  other: "加载更多"
+neon_db_empty:
+  other: "暂无记录。"
+neon_db_end:
+  other: "已至书架末尾。"
+neon_db_noscript:
+  other: "请启用 JavaScript 以加载书影音记录。"

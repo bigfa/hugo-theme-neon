@@ -1,0 +1,404 @@
+neon_vertical_mark:
+  other: "Essay Notes"
+neon_skip_to_content:
+  other: "Skip to content"
+
+neon_primary_nav:
+  other: "Primary navigation"
+neon_mobile_nav:
+  other: "Mobile navigation"
+neon_more:
+  other: "More"
+neon_more_nav:
+  other: "More navigation items"
+neon_open_search:
+  other: "Open site search"
+neon_search:
+  other: "Search"
+neon_menu:
+  other: "Menu"
+neon_close:
+  other: "Close"
+neon_home:
+  other: "Home"
+
+neon_find:
+  other: "Find"
+neon_search_articles:
+  other: "Search articles"
+neon_search_placeholder:
+  other: "Type keywords…"
+neon_go:
+  other: "Go"
+
+neon_sns_github:
+  other: "GitHub"
+neon_sns_x:
+  other: "X (Twitter)"
+neon_sns_instagram:
+  other: "Instagram"
+neon_sns_threads:
+  other: "Threads"
+neon_sns_telegram:
+  other: "Telegram"
+neon_sns_mastodon:
+  other: "Mastodon"
+neon_sns_bluesky:
+  other: "Bluesky"
+neon_sns_weibo:
+  other: "Weibo"
+neon_sns_douban:
+  other: "Douban"
+neon_sns_bilibili:
+  other: "Bilibili"
+neon_sns_email:
+  other: "Email"
+neon_rss_feed:
+  other: "RSS Feed"
+neon_social_links:
+  other: "Social links"
+
+neon_typeset_with:
+  other: "Typeset with Neon"
+neon_languages:
+  other: "Languages"
+neon_back_top:
+  other: "↑ Top"
+
+neon_serial_fmt:
+  other: "No. %03d"
+neon_word_unit_mode:
+  other: "thousand"
+neon_words_myriad:
+  other: "%s×10k"
+neon_words_thousand:
+  other: "%sk"
+neon_word_count:
+  one: "%s word"
+  other: "%s words"
+neon_min_read:
+  one: "%d min read"
+  other: "%d min read"
+
+neon_date_fmt:
+  other: "2006.01.02"
+neon_datetime_fmt:
+  other: "2006.01.02 15:04"
+neon_time_fmt:
+  other: "15:04"
+neon_short_date_fmt:
+  other: "01.02"
+
+neon_status:
+  other: "Status"
+neon_essay:
+  other: "Essay"
+neon_page:
+  other: "Page"
+neon_index:
+  other: "Index"
+
+neon_featured_pinned:
+  other: "Featured · Pinned"
+neon_latest:
+  other: "Latest"
+neon_pinned:
+  other: "Pinned"
+neon_read_essay:
+  other: "Read essay"
+neon_read_more:
+  other: "Read more"
+
+neon_essay_count:
+  one: "%s essay"
+  other: "%s essays"
+neon_edition_since:
+  one: "%s essay · since %d"
+  other: "%s essays · since %d"
+neon_essays_page:
+  other: "Essays · Page %02d"
+
+neon_empty:
+  other: "Empty"
+neon_empty_title:
+  other: "Nothing written here yet"
+neon_empty_desc:
+  other: "There are currently no published essays available to read."
+neon_return_home:
+  other: "Return home"
+neon_search_no_results:
+  other: "No matching entries found"
+neon_search_try_again:
+  other: "Try a shorter keyword, or browse slowly from the homepage and archives."
+
+neon_posts_pagination:
+  other: "Posts pagination"
+neon_prev_page:
+  other: "Previous"
+neon_next_page:
+  other: "Next"
+
+neon_contents:
+  other: "Contents"
+neon_contents_en:
+  other: "CONTENTS"
+neon_toc_aria:
+  other: "Table of contents"
+neon_section_count:
+  one: "%d section"
+  other: "%d sections"
+
+neon_about_author:
+  other: "About the author"
+neon_author:
+  other: "Author"
+neon_more_essays:
+  other: "More essays"
+neon_website:
+  other: "Website"
+
+neon_further_reading:
+  other: "Further Reading"
+neon_further_reading_en:
+  other: "FURTHER READING"
+
+neon_updated_on:
+  other: "Updated %s"
+neon_comment_count:
+  one: "%s comment"
+  other: "%s comments"
+neon_fin:
+  other: "Fin"
+neon_tags:
+  other: "Tags"
+neon_copy_link:
+  other: "Copy link"
+neon_link_copied:
+  other: "Link copied"
+neon_link_copy_failed:
+  other: "Could not copy link"
+
+neon_adjacent_nav:
+  other: "Adjacent posts navigation"
+neon_prev_post:
+  other: "Previous"
+neon_next_post:
+  other: "Next"
+neon_first_essay:
+  other: "First essay in archive"
+neon_latest_essay:
+  other: "Latest essay"
+
+neon_archive:
+  other: "Archive"
+neon_category:
+  other: "Category"
+neon_tag:
+  other: "Tag"
+neon_categories:
+  other: "Categories"
+neon_entry_count:
+  one: "%s entry"
+  other: "%s entries"
+neon_browse_archives:
+  other: "Browse all archives"
+neon_browse_tags:
+  other: "Browse all tags"
+neon_browse_categories:
+  other: "Browse all categories"
+neon_cat_num:
+  one: "%s category"
+  other: "%s categories"
+neon_tag_num:
+  one: "%s tag"
+  other: "%s tags"
+neon_min_short:
+  other: "%d min"
+neon_category_stats:
+  other: "Category overview"
+neon_term_count:
+  one: "%s topic"
+  other: "%s topics"
+neon_category_count:
+  one: "%s category"
+  other: "%s categories"
+
+neon_404_label:
+  other: "Not Found"
+neon_404_title:
+  other: "This page has not been printed, or has been removed"
+neon_404_desc:
+  other: "The address may have changed. Try searching below, or pick up from a recent essay."
+neon_recent_essays:
+  other: "Recent essays"
+neon_recent:
+  other: "Recent"
+
+neon_comments:
+  other: "Comments"
+neon_responses:
+  other: "Responses"
+neon_response_count:
+  one: "%s response"
+  other: "%s responses"
+neon_write_response:
+  other: "Write a response"
+neon_comments_pagination:
+  other: "Comments pagination"
+neon_older_responses:
+  other: "Older responses"
+neon_newer_responses:
+  other: "Newer responses"
+neon_leave_response:
+  other: "Leave a response"
+neon_reply:
+  other: "Reply"
+neon_reply_to:
+  other: "Reply to %s"
+neon_in_reply_to:
+  other: "In reply to %s"
+neon_cancel_reply:
+  other: "Cancel reply"
+neon_comment_notes:
+  other: "Your email address will not be published. Required fields are marked *."
+neon_comment_label:
+  other: "Comment"
+neon_comment_placeholder:
+  other: "Write your thoughts…"
+neon_name_label:
+  other: "Name"
+neon_email_label:
+  other: "Email"
+neon_website_optional:
+  other: "Website (optional)"
+neon_post_response:
+  other: "Post response"
+neon_posting_response:
+  other: "Posting…"
+neon_comment_success:
+  other: "Response posted."
+neon_comment_error:
+  other: "Unable to post response. Please try again."
+neon_comment_required:
+  other: "Please fill in all required fields."
+neon_comments_noscript:
+  other: "Enable JavaScript to view and post responses."
+
+neon_archives:
+  other: "Archives"
+neon_site_stats:
+  other: "Site statistics"
+neon_essays:
+  other: "Essays"
+neon_total_words:
+  other: "Total words"
+neon_span:
+  other: "Span"
+neon_jump_to_year:
+  other: "Jump to year"
+neon_tax_index:
+  other: "Category and tag index"
+neon_year:
+  other: "Year"
+
+neon_links:
+  other: "Links"
+neon_links_other:
+  other: "Other"
+neon_sites:
+  other: "Sites"
+neon_groups:
+  other: "Groups"
+neon_feeds:
+  other: "Feeds"
+neon_updated:
+  other: "Updated"
+neon_link_groups:
+  other: "Link groups"
+neon_site_count:
+  one: "%s site"
+  other: "%s sites"
+neon_site_rss:
+  other: "%s RSS feed"
+neon_links_empty:
+  other: "Add entries under front matter links, data/links.yaml, or ordinary Markdown lists to display a clean directory."
+
+neon_about:
+  other: "About"
+neon_pub_title:
+  other: "Title"
+neon_since:
+  other: "Since"
+neon_since_essays:
+  one: "%d · %s essay"
+  other: "%d · %s essays"
+neon_feed:
+  other: "Feed"
+neon_doing_now:
+  other: "What I’m doing now"
+
+neon_now:
+  other: "Now"
+neon_last_updated:
+  other: "Last updated %s"
+neon_updated_today:
+  other: "Updated today"
+neon_updated_days_ago:
+  one: "Updated %d day ago"
+  other: "Updated %d days ago"
+neon_updated_months_ago:
+  one: "Updated about %d month ago"
+  other: "Updated about %d months ago"
+neon_updated_years_ago:
+  one: "Updated over %d year ago"
+  other: "Updated over %d years ago"
+neon_now_footnote:
+  other: 'This is a <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">/now</a> page: unlike a static “About” page, it captures only what currently holds my focus, revised casually as seasons change.'
+
+neon_site_search:
+  other: "Site Search"
+neon_results_for:
+  other: "Results for “%s”"
+neon_search_count:
+  one: "%s result found"
+  other: "%s results found"
+neon_loading_index:
+  other: "Loading index…"
+neon_search_prompt:
+  other: "Enter keywords to search the archive."
+neon_search_noscript:
+  other: "Enable JavaScript to search entries."
+
+neon_gears:
+  other: "Gears"
+neon_item_count:
+  one: "%s item"
+  other: "%s items"
+neon_shelf:
+  other: "Shelf"
+neon_db_movie:
+  other: "Movies"
+neon_db_book:
+  other: "Books"
+neon_db_music:
+  other: "Music"
+neon_db_game:
+  other: "Games"
+neon_db_drama:
+  other: "Drama"
+neon_db_done:
+  other: "Done"
+neon_db_doing:
+  other: "In progress"
+neon_db_mark:
+  other: "Wish"
+neon_loading:
+  other: "Loading…"
+neon_load_more:
+  other: "Load more"
+neon_db_empty:
+  other: "No items to display."
+neon_db_end:
+  other: "End of shelf."
+neon_db_noscript:
+  other: "Enable JavaScript to load the shelf."

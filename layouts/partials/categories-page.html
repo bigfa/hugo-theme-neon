@@ -1,0 +1,216 @@
+{{- $page := . -}}
+{{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $arrow := cond $isRTL "←" "→" -}}
+
+{{- $rawTerms := site.Taxonomies.categories.ByCount -}}
+{{- $items := slice -}}
+{{- $maxCount := 1 -}}
+{{- $latestGlobal := time.AsTime "1970-01-01T00:00:00Z" -}}
+
+{{- range $rawTerms -}}
+  {{- $catPages := (where .Pages "Params.hidden" "ne" true).ByDate.Reverse -}}
+  {{- $cnt := len $catPages -}}
+  {{- if gt $cnt 0 -}}
+    {{- if gt $cnt $maxCount -}}{{- $maxCount = $cnt -}}{{- end -}}
+    {{- $tp := .Page -}}
+    {{- $latest := index $catPages 0 -}}
+    {{- if $latest.Date.After $latestGlobal -}}{{- $latestGlobal = $latest.Date -}}{{- end -}}
+
+    {{- /* Cover priority: term's own cover/image -> latest post's image -> letterpress monogram */ -}}
+    {{- $thumb := partial "fn/thumb.html" (dict "page" $tp "size" "neon-cat-plate" "force" true) -}}
+    {{- if eq $thumb.src "" -}}
+      {{- range first 5 $catPages -}}
+        {{- if eq $thumb.src "" -}}
+          {{- $thumb = partial "fn/thumb.html" (dict "page" . "size" "neon-cat-plate" "force" true) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $rawSlug := strings.TrimSpace ($tp.Slug | default (path.Base (strings.TrimSuffix "/" $tp.RelPermalink))) -}}
+    {{- $slugSpaced := replace (lower $rawSlug) "-" " " -}}
+    {{- $showSlug := "" -}}
+    {{- if and (ne $rawSlug "") (ne (lower $rawSlug) (lower $tp.Title)) (ne $slugSpaced (lower $tp.Title)) (gt (len (findRE `^[a-z0-9][a-z0-9-]*$` (lower $rawSlug))) 0) -}}
+      {{- $showSlug = $rawSlug -}}
+    {{- end -}}
+
+    {{- $items = $items | append (dict
+      "page" $tp
+      "count" $cnt
+      "latest" $latest
+      "thumb" $thumb
+      "slug" $showSlug
+      "desc" (strings.TrimSpace (printf "%v" ($tp.Params.description | default "")))
+    ) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $totalCats := len $items -}}
+{{- $mainPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+{{- $totalEssays := len $mainPages -}}
+
+{{- $totalTags := 0 -}}
+{{- range site.Taxonomies.tags -}}
+  {{- if gt (len (where .Pages "Params.hidden" "ne" true)) 0 -}}
+    {{- $totalTags = add $totalTags 1 -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $colophon := slice -}}
+{{- if gt $totalCats 0 -}}
+  {{- $colophon = $colophon | append (dict "label" (i18n "neon_categories" | default "Categories") "value" (lang.FormatNumber 0 $totalCats)) -}}
+  {{- $colophon = $colophon | append (dict "label" (i18n "neon_essays" | default "Essays") "value" (lang.FormatNumber 0 $totalEssays)) -}}
+  {{- if gt $totalTags 0 -}}
+    {{- $colophon = $colophon | append (dict "label" (i18n "neon_tags" | default "Tags") "value" (lang.FormatNumber 0 $totalTags)) -}}
+  {{- end -}}
+  {{- if eq (mod (len $colophon) 2) 1 -}}
+    {{- $colophon = $colophon | append (dict "label" (i18n "neon_updated" | default "Updated") "value" ($latestGlobal.Format $dateFmt)) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $tagsPage := site.GetPage "/tags" -}}
+{{- $archivesUrl := partial "fn/page-url.html" (dict "layout" "archives") -}}
+{{- $pageDesc := strings.TrimSpace (printf "%v" ($page.Params.description | default $page.Params.subtitle | default "")) -}}
+{{- $contentRaw := strings.TrimSpace ($page.Content | plainify) -}}
+{{- $heading := $page.Title -}}
+{{- if eq (lower $heading) "categories" -}}
+  {{- $heading = i18n "neon_categories" | default "Categories" -}}
+{{- end -}}
+{{- $commentsOpen := false -}}
+{{- if and $page.IsPage (isset $page.Params "comments") -}}{{- $commentsOpen = $page.Params.comments -}}{{- end -}}
+
+<div class="neon-sheet">
+  <article class="cats-page">
+    <header class="cats-head{{ if gt (len $colophon) 0 }} has-stats{{ end }}">
+      <div class="cats-head-main">
+        <p class="neon-eyebrow">
+          <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+          <span>{{ i18n "neon_categories" | default "Categories" }}</span>
+        </p>
+        <h1 class="section-title">{{ $heading }}</h1>
+        {{- if ne $pageDesc "" }}
+          <div class="section-desc"><p>{{ $pageDesc }}</p></div>
+        {{- end }}
+        {{- if or (and $tagsPage (gt $totalTags 0)) (ne $archivesUrl "") }}
+        <div class="section-header-foot">
+          {{- if and $tagsPage (gt $totalTags 0) }}
+            <a href="{{ $tagsPage.RelPermalink }}">
+              {{ i18n "neon_browse_tags" | default "Browse all tags" }} <span aria-hidden="true">{{ $arrow }}</span>
+            </a>
+          {{- end }}
+          {{- if and $tagsPage (gt $totalTags 0) (ne $archivesUrl "") }}
+            <span class="neon-meta-sep" aria-hidden="true">·</span>
+          {{- end }}
+          {{- if ne $archivesUrl "" }}
+            <a href="{{ $archivesUrl }}">
+              {{ i18n "neon_browse_archives" | default "Browse all archives" }} <span aria-hidden="true">{{ $arrow }}</span>
+            </a>
+          {{- end }}
+        </div>
+        {{- end }}
+      </div>
+
+      {{- if gt (len $colophon) 0 }}
+      <dl class="cats-colophon" aria-label="{{ i18n "neon_category_stats" | default "Category overview" }}">
+        {{- range $colophon }}
+        <div class="cats-colophon-item">
+          <dt>{{ .label }}</dt>
+          <dd>{{ .value }}</dd>
+        </div>
+        {{- end }}
+      </dl>
+      {{- end }}
+    </header>
+
+    {{- if gt $totalCats 0 }}
+    <ol class="cats-grid">
+      {{- range $idx, $item := $items -}}
+        {{- $tp := $item.page -}}
+        {{- $cnt := $item.count -}}
+        {{- $latest := $item.latest -}}
+        {{- $thumb := $item.thumb -}}
+        {{- $hasCover := ne $thumb.src "" -}}
+        {{- $pct := int (math.Round (mul (div (float $cnt) (float $maxCount)) 100.0)) -}}
+        {{- if lt $pct 8 -}}{{- $pct = 8 -}}{{- end -}}
+        {{- $initial := upper (strings.Substr $tp.Title 0 1) -}}
+        {{- $loading := cond (lt $idx 3) "eager" "lazy" -}}
+        <li class="cats-card{{ if not $hasCover }} is-monogram{{ end }}" data-count="{{ $cnt }}">
+          <a class="cats-card-plate" href="{{ $tp.RelPermalink }}" tabindex="-1" aria-hidden="true">
+            {{- if $hasCover }}
+              <img
+                src="{{ $thumb.src | safeURL }}"
+                {{- with $thumb.srcset }} {{ printf `srcset="%s"` (htmlEscape .) | safeHTMLAttr }}{{ end }}
+                {{- if gt (int $thumb.width) 0 }} width="{{ $thumb.width }}" height="{{ $thumb.height }}"{{ end }}
+                alt=""
+                loading="{{ $loading }}"
+                {{- if eq $idx 0 }} fetchpriority="high"{{ end }}
+                decoding="async"
+              >
+            {{- else }}
+              <span class="cats-card-fallback">
+                <span class="cats-card-monogram">{{ $initial }}</span>
+                {{- if ne $item.slug "" }}
+                  <span class="cats-card-fallback-slug">{{ $item.slug }}</span>
+                {{- end }}
+              </span>
+            {{- end }}
+          </a>
+
+          <div class="cats-card-body">
+            <div class="cats-card-kicker">
+              <span class="cats-card-index">
+                <span class="cats-card-num" aria-hidden="true">{{ printf "%02d" (add $idx 1) }}</span>
+                {{- if ne $item.slug "" }}
+                  <span class="neon-meta-sep" aria-hidden="true">/</span>
+                  <span class="cats-card-slug">{{ $item.slug }}</span>
+                {{- end }}
+              </span>
+              <span class="cats-card-count">{{ printf (i18n "neon_entry_count" $cnt | default "%s entries") (lang.FormatNumber 0 $cnt) }}</span>
+            </div>
+
+            <h2 class="cats-card-title">
+              <a href="{{ $tp.RelPermalink }}">
+                <span>{{ $tp.Title }}</span>
+                <span class="cats-card-arrow" aria-hidden="true">{{ $arrow }}</span>
+              </a>
+            </h2>
+
+            {{- if ne $item.desc "" }}
+              <p class="cats-card-desc">{{ $item.desc }}</p>
+            {{- end }}
+
+            <div class="cats-card-foot">
+              <span class="cats-card-bar" aria-hidden="true">
+                <span class="cats-card-bar-fill" style="width: {{ $pct }}%;"></span>
+              </span>
+              {{- with $latest }}
+              <a class="cats-card-latest" href="{{ .RelPermalink }}">
+                <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format $dateFmt }}</time>
+                <span class="neon-meta-sep" aria-hidden="true">·</span>
+                <span class="cats-card-latest-title">{{ partial "fn/post-label.html" . }}</span>
+              </a>
+              {{- end }}
+            </div>
+          </div>
+        </li>
+      {{- end }}
+    </ol>
+    {{- else }}
+      {{- partial "content-none.html" (dict "isSearch" false) -}}
+    {{- end }}
+
+    {{- if ne $contentRaw "" }}
+    <div class="single-column cats-prose">
+      <div class="neon-prose">
+        {{ $page.Content }}
+      </div>
+    </div>
+    {{- end }}
+
+    {{- if $commentsOpen }}
+    <div class="single-column cats-comments">
+      {{- partial "comments.html" $page -}}
+    </div>
+    {{- end }}
+  </article>
+</div>

@@ -1,0 +1,51 @@
+{{- $page := .page | default . -}}
+{{- $hideCat := .hideCat | default false -}}
+{{- $isHome := .isHome | default false -}}
+{{- $serialMap := partialCached "fn/serial-map.html" $page site.Language.Lang -}}
+{{- $serial := index $serialMap $page.RelPermalink | default "" -}}
+{{- $cat := cond $hideCat false (partial "fn/primary-category.html" $page) -}}
+{{- $thumb := partial "fn/thumb.html" (dict "page" $page "size" "neon-entry-thumb") -}}
+{{- $hasThumb := ne $thumb.src "" -}}
+{{- $showExcerpt := partial "fn/opt-bool.html" (dict "key" "showExcerpts" "default" true) -}}
+{{- $excerpt := cond $showExcerpt (partial "fn/excerpt.html" $page) "" -}}
+{{- $isPinned := and $isHome (partial "fn/is-pinned.html" $page) -}}
+{{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+<article class="entry-row{{ if $hasThumb }} has-thumb{{ end }}">
+  <div class="entry-row-aside">
+    <time class="entry-date" datetime="{{ $page.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $page.Date.Format $dateFmt }}</time>
+
+    {{- if ne $serial "" }}
+      <span class="entry-serial">{{ $serial }}</span>
+    {{- end }}
+
+    {{- with $cat }}
+      <a class="entry-cat" href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{- end }}
+
+    {{- if $isPinned }}
+      <span class="entry-sticky-tag">{{ i18n "neon_pinned" | default "Pinned" }}</span>
+    {{- end }}
+  </div>
+
+  <div class="entry-row-main">
+    <h2 class="entry-title">
+      <a href="{{ $page.RelPermalink }}">{{ partial "fn/post-label.html" $page }}</a>
+    </h2>
+
+    {{- if ne $excerpt "" }}
+    <div class="entry-excerpt">
+      <p>{{ $excerpt }}</p>
+    </div>
+    {{- end }}
+
+    <div class="entry-meta-line">
+      <span>{{ partial "fn/reading-summary.html" $page }}</span>
+    </div>
+  </div>
+
+  {{- if $hasThumb }}
+  <a class="entry-thumb" href="{{ $page.RelPermalink }}" tabindex="-1" aria-hidden="true">
+    {{- partial "thumb-img.html" (dict "thumb" $thumb "loading" "lazy") -}}
+  </a>
+  {{- end }}
+</article>

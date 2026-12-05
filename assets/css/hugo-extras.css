@@ -1,0 +1,810 @@
+/* ==========================================================================
+   Neon for Hugo — Theme Extensions
+   Calm Japanese editorial / book-page extensions matching main.css tokens:
+   zero border-radius, zero box-shadow, 1px hairline rules, WCAG AA contrast.
+   ========================================================================== */
+
+/* ---- Prose figure & Goldmark syntax block refinements -------------------- */
+.neon-prose p:empty {
+	display: none;
+}
+
+.neon-prose .grap--figure {
+	margin: 2.15rem 0;
+}
+
+.neon-prose .grap--figure img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.neon-prose .highlight {
+	margin: 1.9rem 0;
+}
+
+.neon-prose .highlight pre {
+	margin: 0;
+	padding: 1.15rem 1.35rem;
+	background: var(--neon-paper-alt);
+	color: var(--neon-ink);
+	border: 1px solid var(--neon-rule);
+	overflow-x: auto;
+	font-family: var(--neon-font-mono);
+	font-size: 0.875rem;
+	line-height: 1.65;
+}
+
+.neon-prose .highlight pre code {
+	background: transparent;
+	border: 0;
+	padding: 0;
+	font-size: inherit;
+	color: inherit;
+}
+
+/* ---- Internal Post Embed Card ({{< link "slug" >}}) ---------------------- */
+.neon-mixtape {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	margin: 1.85rem 0;
+	border: 1px solid var(--neon-rule);
+	background: var(--neon-surface);
+	transition: border-color var(--neon-transition);
+}
+
+.neon-mixtape.has-thumb {
+	grid-template-columns: minmax(0, 1fr) 136px;
+}
+
+.neon-mixtape:hover {
+	border-color: var(--neon-faint);
+}
+
+.neon-prose .neon-mixtape a.neon-mixtape-body,
+.neon-mixtape-body {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 0.34rem;
+	padding: 0.95rem 1.2rem;
+	text-decoration: none;
+	border-bottom: 0;
+	color: inherit;
+	min-width: 0;
+}
+
+.neon-prose .neon-mixtape a.neon-mixtape-body:hover,
+.neon-prose .neon-mixtape a.neon-mixtape-thumb:hover {
+	border-bottom: 0;
+	color: inherit;
+}
+
+.neon-mixtape-meta {
+	font-family: var(--neon-font-ui);
+	font-size: 0.72rem;
+	line-height: 1.35;
+	letter-spacing: 0.06em;
+	color: var(--neon-faint);
+	font-variant-numeric: tabular-nums;
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.neon-mixtape-meta .neon-meta-sep {
+	margin: 0;
+}
+
+.neon-mixtape-title {
+	font-family: var(--neon-font-display);
+	font-size: 0.96rem;
+	font-weight: 500;
+	line-height: 1.48;
+	letter-spacing: 0.01em;
+	color: var(--neon-ink);
+	transition: color var(--neon-transition);
+}
+
+.neon-mixtape:hover .neon-mixtape-title {
+	color: var(--neon-accent);
+}
+
+.neon-mixtape-desc {
+	font-size: 0.78rem;
+	line-height: 1.62;
+	color: var(--neon-muted);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.neon-prose .neon-mixtape a.neon-mixtape-thumb,
+.neon-mixtape-thumb {
+	display: block;
+	position: relative;
+	border-inline-start: 1px solid var(--neon-rule-soft);
+	border-bottom: 0;
+	padding: 0;
+	background: var(--neon-paper-alt);
+	overflow: hidden;
+	min-height: 108px;
+}
+
+.neon-prose .neon-mixtape-thumb img,
+.neon-mixtape-thumb img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	margin: 0;
+	transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.neon-mixtape:hover .neon-mixtape-thumb img {
+	transform: scale(1.03);
+}
+
+@media (max-width: 560px) {
+	.neon-mixtape.has-thumb {
+		grid-template-columns: minmax(0, 1fr) 96px;
+	}
+
+	.neon-prose .neon-mixtape a.neon-mixtape-body,
+	.neon-mixtape-body {
+		padding: 0.85rem 1rem;
+	}
+}
+
+/* ---- Douban Subject Card (render-link hook & collections) ---------------- */
+.neon-prose .doulist-item,
+.doulist-item {
+	margin: 1.9rem 0;
+	border: 1px solid var(--neon-rule);
+	background: var(--neon-surface);
+	padding: 1rem 1.2rem;
+	transition: border-color var(--neon-transition);
+}
+
+.doulist-item:hover {
+	border-color: var(--neon-faint);
+}
+
+.doulist-subject {
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr);
+	gap: 1.15rem;
+	align-items: start;
+}
+
+.doulist-post {
+	background: var(--neon-paper-alt);
+	border: 1px solid var(--neon-rule-soft);
+	aspect-ratio: 2 / 3;
+	overflow: hidden;
+}
+
+.doulist-post img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	margin: 0 !important;
+}
+
+.doulist-content {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+
+.doulist-eyebrow {
+	font-size: 0.72rem;
+	line-height: 1.35;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--neon-faint);
+}
+
+.doulist-title {
+	font-size: 0.98rem;
+	font-weight: 500;
+	line-height: 1.45;
+}
+
+.neon-prose .doulist-title a,
+.doulist-title a {
+	color: var(--neon-ink);
+	text-decoration: none;
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+.doulist-title a:hover {
+	color: var(--neon-accent);
+}
+
+.doulist-rating {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	font-size: 0.72rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--neon-muted);
+}
+
+.doulist-bar {
+	position: relative;
+	width: 64px;
+	height: 3px;
+	background: var(--neon-rule);
+	display: inline-block;
+	overflow: hidden;
+}
+
+.doulist-bar-fill {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	background: var(--neon-accent);
+}
+
+.doulist-score {
+	color: var(--neon-ink);
+	font-weight: 600;
+}
+
+.doulist-abstract {
+	font-size: var(--neon-text-xs);
+	line-height: 1.65;
+	color: var(--neon-muted);
+}
+
+@media (max-width: 520px) {
+	.doulist-subject {
+		grid-template-columns: 62px minmax(0, 1fr);
+		gap: 0.9rem;
+	}
+}
+
+/* ---- Tags Ledger (/topics/) ---------------------------------------------- */
+.neon-topics-wrap {
+	margin-top: 2.25rem;
+}
+
+.neon-topics-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65rem 0.75rem;
+}
+
+.neon-topic-link {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.4rem;
+	padding: 0.42rem 0.78rem;
+	border: 1px solid var(--neon-rule);
+	background: var(--neon-surface);
+	font-size: var(--neon-text-xs);
+	color: var(--neon-ink-soft);
+	text-decoration: none;
+	transition: border-color var(--neon-transition), color var(--neon-transition);
+}
+
+.neon-topic-link:hover {
+	border-color: var(--neon-accent);
+	color: var(--neon-accent);
+}
+
+.neon-topic-hash {
+	color: var(--neon-faint);
+}
+
+.neon-topic-count {
+	font-size: 0.72rem;
+	color: var(--neon-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---- Gears Page (layout: "gears") ---------------------------------------- */
+.gears-grid {
+	list-style: none;
+	margin: 2.5rem 0 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 2.25rem 1.75rem;
+}
+
+.gears-item {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.gears-plate {
+	aspect-ratio: 4 / 3;
+	border: 1px solid var(--neon-rule);
+	background: var(--neon-surface);
+	padding: 1.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	transition: border-color var(--neon-transition);
+}
+
+.gears-item:hover .gears-plate {
+	border-color: var(--neon-faint);
+}
+
+.gears-plate img {
+	max-width: 100%;
+	max-height: 100%;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+	display: block;
+	transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gears-item:hover .gears-plate img {
+	transform: scale(1.03);
+}
+
+.gears-meta {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-top: 0.85rem;
+	padding-bottom: 0.45rem;
+	border-bottom: 1px solid var(--neon-rule-soft);
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--neon-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.gears-title {
+	margin: 0.55rem 0 0;
+	font-size: 0.96rem;
+	font-weight: 500;
+	line-height: 1.45;
+	color: var(--neon-ink);
+}
+
+.gears-prose {
+	margin-top: 3rem;
+	padding-top: 2rem;
+	border-top: 1px solid var(--neon-rule-soft);
+}
+
+@media (max-width: 900px) {
+	.gears-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.85rem 1.35rem;
+	}
+}
+
+@media (max-width: 520px) {
+	.gears-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.75rem;
+	}
+}
+
+/* ---- Movies / Douban Shelf Page (layout: "movies") ----------------------- */
+.db--controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem 2rem;
+	margin-top: 1.75rem;
+	padding-bottom: 0.85rem;
+	border-bottom: 1px solid var(--neon-rule);
+}
+
+.db--nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1.5rem;
+}
+
+.db--navItem {
+	appearance: none;
+	background: transparent;
+	border: 0;
+	border-bottom: 1.5px solid transparent;
+	padding: 0.35rem 0;
+	margin-bottom: -0.92rem;
+	font: inherit;
+	font-size: var(--neon-text-sm);
+	color: var(--neon-muted);
+	cursor: pointer;
+	transition: color var(--neon-transition), border-color var(--neon-transition);
+}
+
+.db--navItem:hover {
+	color: var(--neon-ink);
+}
+
+.db--navItem.current {
+	color: var(--neon-ink);
+	font-weight: 600;
+	border-bottom-color: var(--neon-accent);
+}
+
+.db--genres {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+
+.db--genreItem {
+	appearance: none;
+	background: transparent;
+	border: 1px solid var(--neon-rule);
+	padding: 0.22rem 0.65rem;
+	font: inherit;
+	font-size: 0.72rem;
+	letter-spacing: 0.04em;
+	color: var(--neon-muted);
+	cursor: pointer;
+	transition: border-color var(--neon-transition), color var(--neon-transition), background-color var(--neon-transition);
+}
+
+.db--genreItem:hover {
+	border-color: var(--neon-ink-soft);
+	color: var(--neon-ink);
+}
+
+.db--genreItem.is-active {
+	border-color: var(--neon-ink);
+	background: var(--neon-ink);
+	color: var(--neon-paper);
+}
+
+.db--list {
+	margin-top: 2.25rem;
+}
+
+.db--listBydate {
+	display: grid;
+	grid-template-columns: 78px minmax(0, 1fr);
+	gap: 1.25rem 2rem;
+	padding: 1.85rem 0;
+	border-bottom: 1px solid var(--neon-rule-soft);
+}
+
+.db--listBydate:first-child {
+	padding-top: 0;
+}
+
+.db--listBydate:last-child {
+	border-bottom: 0;
+}
+
+.db--titleDate {
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+}
+
+.db--titleDate__month {
+	font-size: 1.65rem;
+	font-weight: 300;
+	color: var(--neon-ink);
+	letter-spacing: -0.02em;
+}
+
+.db--titleDate__year {
+	margin-top: 0.2rem;
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	color: var(--neon-faint);
+}
+
+.db--dateList__card {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 1.5rem 1.1rem;
+}
+
+.db--item {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.db--poster {
+	display: block;
+	aspect-ratio: 2 / 3;
+	border: 1px solid var(--neon-rule-soft);
+	background: var(--neon-paper-alt);
+	overflow: hidden;
+}
+
+.db--item__music .db--poster {
+	aspect-ratio: 1 / 1;
+}
+
+.db--image {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.db--item:hover .db--image {
+	transform: scale(1.03);
+}
+
+.db--score {
+	margin-top: 0.5rem;
+	font-size: 0.72rem;
+	color: var(--neon-faint);
+	font-variant-numeric: tabular-nums;
+	display: flex;
+	align-items: center;
+	gap: 0.28rem;
+}
+
+.db--score-val {
+	color: var(--neon-accent);
+	font-weight: 600;
+}
+
+.db--title {
+	margin-top: 0.22rem;
+	font-size: var(--neon-text-xs);
+	line-height: 1.45;
+}
+
+.db--title a {
+	color: var(--neon-ink);
+	text-decoration: none;
+}
+
+.db--title a:hover {
+	color: var(--neon-accent);
+}
+
+.db--foot {
+	margin-top: 2.25rem;
+	text-align: center;
+}
+
+.db--load-more {
+	appearance: none;
+	background: transparent;
+	border: 1px solid var(--neon-rule);
+	padding: 0.62rem 1.75rem;
+	font: inherit;
+	font-size: var(--neon-text-xs);
+	letter-spacing: 0.06em;
+	color: var(--neon-ink);
+	cursor: pointer;
+	transition: border-color var(--neon-transition), color var(--neon-transition);
+}
+
+.db--load-more:hover:not(:disabled) {
+	border-color: var(--neon-accent);
+	color: var(--neon-accent);
+}
+
+.db--load-more:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
+.db--status {
+	margin: 1.5rem 0;
+	font-size: var(--neon-text-xs);
+	color: var(--neon-muted);
+}
+
+@media (max-width: 960px) {
+	.db--dateList__card {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 720px) {
+	.db--listBydate {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.85rem;
+	}
+
+	.db--titleDate {
+		display: flex;
+		align-items: baseline;
+		gap: 0.55rem;
+	}
+
+	.db--dateList__card {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.2rem 0.8rem;
+	}
+
+	.db--navItem {
+		margin-bottom: 0;
+	}
+}
+
+@media (max-width: 460px) {
+	.db--dateList__card {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* ---- Respect HTML [hidden] over main.css flex/grid rules ----------------- */
+.comments-header[hidden],
+.comment-list[hidden],
+.comment-navigation[hidden],
+.neon-comment-notice[hidden],
+.comments-jump-wrap[hidden],
+[data-neon-comment-meta][hidden],
+[data-search-results][hidden],
+[data-search-empty][hidden],
+#cancel-comment-reply-link[hidden],
+.db--load-more[hidden],
+.db--status[hidden] {
+	display: none !important;
+}
+
+/* ---- Dynamic Comments (REST API client) ---------------------------------- */
+.neon-comments-status {
+	margin: 0 0 1.25rem;
+	font-size: var(--neon-text-xs);
+	color: var(--neon-muted);
+}
+
+.neon-comment-notice {
+	margin: 0 0 1.25rem;
+	padding: 0.7rem 0.95rem;
+	border: 1px solid var(--neon-rule);
+	border-inline-start: 2px solid var(--neon-ink);
+	background: var(--neon-surface);
+	font-size: var(--neon-text-xs);
+	line-height: 1.6;
+	color: var(--neon-ink-soft);
+}
+
+.neon-comment-notice.is-error {
+	border-inline-start-color: var(--neon-accent);
+	color: var(--neon-accent);
+}
+
+.neon-comment-reply button.comment-reply-link {
+	appearance: none;
+	background: transparent;
+	border: 0;
+	padding: 0;
+	font: inherit;
+	font-size: 0.72rem;
+	letter-spacing: 0.06em;
+	color: var(--neon-muted);
+	cursor: pointer;
+	transition: color var(--neon-transition);
+}
+
+.neon-comment-reply button.comment-reply-link:hover {
+	color: var(--neon-accent);
+}
+
+.comment-reply-title button#cancel-comment-reply-link {
+	appearance: none;
+	background: transparent;
+	border: 0;
+	padding: 0;
+	font: inherit;
+	font-size: 0.72rem;
+	color: var(--neon-muted);
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.comment-reply-title button#cancel-comment-reply-link:hover {
+	color: var(--neon-accent);
+}
+
+.comment-navigation button.neon-cnav-btn {
+	appearance: none;
+	background: transparent;
+	border: 0;
+	padding: 0.35rem 0;
+	font: inherit;
+	font-size: var(--neon-text-xs);
+	color: var(--neon-ink-soft);
+	cursor: pointer;
+	transition: color var(--neon-transition);
+}
+
+.comment-navigation button.neon-cnav-btn:hover:not(:disabled) {
+	color: var(--neon-accent);
+}
+
+.comment-navigation button.neon-cnav-btn:disabled {
+	color: var(--neon-faint);
+	opacity: 0.45;
+	cursor: default;
+}
+
+.neon-comment-avatar--mono {
+	width: 40px;
+	height: 40px;
+	border: 1px solid var(--neon-rule);
+	background: var(--neon-paper-alt);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.85rem;
+	font-weight: 500;
+	color: var(--neon-muted);
+}
+
+/* ---- Single-page comment offset when comments-header is hidden ----------- */
+.comments-area.has-no-comments > .comment-respond {
+	margin-top: 0;
+}
+
+/* ---- Footer Multilingual Switcher ---------------------------------------- */
+.footer-lang-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.7rem;
+	font-size: var(--neon-text-xs);
+}
+
+.footer-lang-list a {
+	color: var(--neon-muted);
+	text-decoration: none;
+	transition: color var(--neon-transition);
+}
+
+.footer-lang-list a:hover,
+.footer-lang-list .is-current {
+	color: var(--neon-ink);
+}
+
+.footer-lang-list .is-current {
+	border-bottom: 1px solid var(--neon-accent);
+	padding-bottom: 0.1rem;
+}
+
+/* ---- Mono-meta font preset additions ------------------------------------- */
+body.neon-font-mono-meta .neon-topic-count,
+body.neon-font-mono-meta .gears-meta,
+body.neon-font-mono-meta .db--titleDate,
+body.neon-font-mono-meta .db--score,
+body.neon-font-mono-meta .neon-mixtape-meta {
+	font-family: var(--neon-font-mono);
+}
+
+/* ---- Search status spacing ----------------------------------------------- */
+.neon-search-empty {
+	margin-top: 0.5rem;
+}
+
+@media print {
+	.db--controls,
+	.db--foot,
+	.neon-comment-notice,
+	.footer-lang-list {
+		display: none !important;
+	}
+}

@@ -1,0 +1,13 @@
+{{- $words := int . -}}
+{{- $out := lang.FormatNumber 0 $words -}}
+{{- if ge $words 10000 -}}
+  {{- $mode := i18n "neon_word_unit_mode" | default "thousand" -}}
+  {{- if eq $mode "myriad" -}}
+    {{- $val := lang.FormatNumber 1 (div (float $words) 10000.0) -}}
+    {{- $out = printf (i18n "neon_words_myriad" | default "%s×10k") $val -}}
+  {{- else -}}
+    {{- $val := lang.FormatNumber 1 (div (float $words) 1000.0) -}}
+    {{- $out = printf (i18n "neon_words_thousand" | default "%sk") $val -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

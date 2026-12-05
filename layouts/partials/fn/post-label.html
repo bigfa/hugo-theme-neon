@@ -1,0 +1,13 @@
+{{- $title := strings.TrimSpace (.Title | plainify | htmlUnescape) -}}
+{{- $label := $title -}}
+{{- if eq $label "" -}}
+  {{- $plain := strings.TrimSpace (replaceRE `\s+` " " (.Plain | htmlUnescape)) -}}
+  {{- if ne $plain "" -}}
+    {{- $label = $plain | strings.Truncate 46 "…" -}}
+  {{- else -}}
+    {{- $statusText := i18n "neon_status" | default "Status" -}}
+    {{- $dtFmt := i18n "neon_datetime_fmt" | default "2006.01.02 15:04" -}}
+    {{- $label = printf "%s · %s" $statusText (.Date.Format $dtFmt) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $label -}}

@@ -1,0 +1,44 @@
+{{- $p := . -}}
+{{- if gt $p.TotalPages 1 -}}
+  {{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+  {{- $prevArrow := cond $isRTL "→" "←" -}}
+  {{- $nextArrow := cond $isRTL "←" "→" -}}
+  {{- $cur := $p.PageNumber -}}
+  {{- $total := $p.TotalPages -}}
+  <nav class="folio-pagination" aria-label="{{ i18n "neon_posts_pagination" | default "Posts pagination" }}">
+    <ul class="folio-pagination-list">
+      {{- if $p.HasPrev }}
+      <li class="folio-pagination-item">
+        <a class="prev page-numbers" href="{{ $p.Prev.URL }}" rel="prev">
+          <span class="page-arrow" aria-hidden="true">{{ $prevArrow }}</span> {{ i18n "neon_prev_page" | default "Previous" }}
+        </a>
+      </li>
+      {{- end }}
+
+      {{- $prevShown := 0 -}}
+      {{- range $p.Pagers -}}
+        {{- $n := .PageNumber -}}
+        {{- $show := or (eq $n 1) (eq $n $total) (and (ge $n (sub $cur 1)) (le $n (add $cur 1))) -}}
+        {{- if $show -}}
+          {{- if and (gt $prevShown 0) (gt (sub $n $prevShown) 1) }}
+          <li class="folio-pagination-item"><span class="page-numbers dots" aria-hidden="true">&hellip;</span></li>
+          {{- end -}}
+          {{- if eq $n $cur }}
+          <li class="folio-pagination-item is-current"><span aria-current="page" class="page-numbers current">{{ $n }}</span></li>
+          {{- else }}
+          <li class="folio-pagination-item"><a class="page-numbers" href="{{ .URL }}">{{ $n }}</a></li>
+          {{- end -}}
+          {{- $prevShown = $n -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- if $p.HasNext }}
+      <li class="folio-pagination-item">
+        <a class="next page-numbers" href="{{ $p.Next.URL }}" rel="next">
+          {{ i18n "neon_next_page" | default "Next" }} <span class="page-arrow" aria-hidden="true">{{ $nextArrow }}</span>
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+  </nav>
+{{- end -}}

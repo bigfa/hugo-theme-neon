@@ -1,0 +1,74 @@
+{{- $page := .page | default . -}}
+{{- $hideCat := .hideCat | default false -}}
+{{- $onMemoSection := .onMemoSection | default false -}}
+{{- $isHome := .isHome | default false -}}
+{{- $cat := cond $hideCat false (partial "fn/primary-category.html" $page) -}}
+{{- $memoSec := site.GetPage "section" "memo" -}}
+{{- $thumb := partial "fn/thumb.html" (dict "page" $page "size" "neon-entry-thumb") -}}
+{{- $hasThumb := ne $thumb.src "" -}}
+{{- $preview := partial "fn/status-preview.html" $page -}}
+{{- $isCollapsed := not $preview.inline -}}
+{{- $isPinned := and $isHome (partial "fn/is-pinned.html" $page) -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $arrow := cond $isRTL "←" "→" -}}
+{{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+{{- $timeFmt := i18n "neon_time_fmt" | default "15:04" -}}
+{{- $statusLabel := i18n "neon_status" | default "Status" -}}
+<article class="entry-row entry-row--status{{ if $hasThumb }} has-thumb{{ end }}">
+  <div class="entry-row-aside">
+    <a class="entry-date" href="{{ $page.RelPermalink }}">
+      <time datetime="{{ $page.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $page.Date.Format $dateFmt }}</time>
+    </a>
+
+    {{- if and (not $onMemoSection) $memoSec }}
+      <a class="entry-status-mark" href="{{ $memoSec.RelPermalink }}">
+        <span class="entry-status-dot" aria-hidden="true"></span>
+        <span>{{ $statusLabel }}</span>
+      </a>
+    {{- else }}
+      <span class="entry-status-mark">
+        <span class="entry-status-dot" aria-hidden="true"></span>
+        <span>{{ $statusLabel }}</span>
+      </span>
+    {{- end }}
+
+    {{- with $cat }}
+      <a class="entry-cat" href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{- end }}
+
+    {{- if $isPinned }}
+      <span class="entry-sticky-tag">{{ i18n "neon_pinned" | default "Pinned" }}</span>
+    {{- end }}
+  </div>
+
+  <div class="entry-row-main">
+    <div class="entry-status-body">
+      <div class="entry-status-content neon-prose">
+        {{- if $preview.inline }}
+          {{ $page.Content }}
+        {{- else }}
+          <p>{{ $preview.summary }}</p>
+        {{- end }}
+      </div>
+
+      <div class="entry-meta-line">
+        <a href="{{ $page.RelPermalink }}">
+          <time datetime="{{ $page.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $page.Date.Format $timeFmt }}</time>
+          <span class="screen-reader-text"> — {{ partial "fn/post-label.html" $page }}</span>
+        </a>
+        {{- if $isCollapsed }}
+          <span class="neon-meta-sep" aria-hidden="true">·</span>
+          <a class="entry-status-more" href="{{ $page.RelPermalink }}">
+            {{ i18n "neon_read_more" | default "Read more" }} <span aria-hidden="true">{{ $arrow }}</span>
+          </a>
+        {{- end }}
+      </div>
+    </div>
+  </div>
+
+  {{- if $hasThumb }}
+  <a class="entry-thumb" href="{{ $page.RelPermalink }}" tabindex="-1" aria-hidden="true">
+    {{- partial "thumb-img.html" (dict "thumb" $thumb "loading" "lazy") -}}
+  </a>
+  {{- end }}
+</article>

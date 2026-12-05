@@ -1,0 +1,8 @@
+{{- $targetLayout := .layout -}}
+{{- $url := "" -}}
+{{- range where site.RegularPages "Layout" $targetLayout -}}
+  {{- if eq $url "" -}}
+    {{- $url = .RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

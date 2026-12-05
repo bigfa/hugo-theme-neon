@@ -1,0 +1,33 @@
+{{- $slug := strings.TrimSpace (.Get 0) -}}
+{{- $target := site.GetPage $slug -}}
+{{- if not $target -}}
+  {{- $target = site.GetPage (printf "post/%s" $slug) -}}
+{{- end -}}
+{{- with $target -}}
+  {{- $serialMap := partialCached "fn/serial-map.html" . site.Language.Lang -}}
+  {{- $serial := index $serialMap .RelPermalink | default "" -}}
+  {{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+  {{- $thumb := partial "fn/thumb.html" (dict "page" . "size" "neon-related-thumb") -}}
+  {{- $hasThumb := ne $thumb.src "" -}}
+  {{- $desc := partial "fn/excerpt.html" . -}}
+<aside class="neon-mixtape{{ if $hasThumb }} has-thumb{{ end }}">
+  <a href="{{ .RelPermalink }}" class="neon-mixtape-body">
+    <span class="neon-mixtape-meta">
+      <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format $dateFmt }}</time>
+      {{- if ne $serial "" }}
+        <span class="neon-meta-sep" aria-hidden="true">·</span>
+        <span>{{ $serial }}</span>
+      {{- end }}
+    </span>
+    <span class="neon-mixtape-title">{{ partial "fn/post-label.html" . }}</span>
+    {{- if ne $desc "" }}
+      <span class="neon-mixtape-desc">{{ $desc | strings.Truncate 96 "…" }}</span>
+    {{- end }}
+  </a>
+  {{- if $hasThumb }}
+  <a href="{{ .RelPermalink }}" class="neon-mixtape-thumb" tabindex="-1" aria-hidden="true">
+    {{- partial "thumb-img.html" (dict "thumb" $thumb "loading" "lazy") -}}
+  </a>
+  {{- end }}
+</aside>
+{{- end -}}

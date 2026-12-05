@@ -1,0 +1,4 @@
+{{- $sections := site.Params.mainSections | default (slice "post" "memo") -}}
+{{- $pages := where site.RegularPages "Section" "in" $sections -}}
+{{- $visible := where $pages "Params.hidden" "ne" true -}}
+{{- return ($visible.ByDate.Reverse) -}}

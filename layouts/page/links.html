@@ -1,0 +1,250 @@
+{{ define "main" }}
+{{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $extArrow := cond $isRTL "↖" "↗" -}}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
+{{- $contentRaw := strings.TrimSpace (.Content | plainify) -}}
+
+{{- /* Collect groups from .Params.linkGroups, .Params.links (flat or .group), or site.Data.links */ -}}
+{{- $groups := slice -}}
+{{- $rawGrouped := .Params.linkGroups -}}
+{{- $rawFlat := .Params.links -}}
+{{- if and (not $rawGrouped) (not $rawFlat) site.Data.links -}}
+  {{- if reflect.IsSlice site.Data.links -}}
+    {{- $first := index site.Data.links 0 -}}
+    {{- if and $first (isset $first "items") -}}
+      {{- $rawGrouped = site.Data.links -}}
+    {{- else -}}
+      {{- $rawFlat = site.Data.links -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $totalLinks := 0 -}}
+{{- $rssCount := 0 -}}
+
+{{- if $rawGrouped -}}
+  {{- range $gi, $g := $rawGrouped -}}
+    {{- $valid := slice -}}
+    {{- range ($g.items | default slice) -}}
+      {{- $u := strings.TrimSpace (printf "%v" (.link | default .url | default "")) -}}
+      {{- if gt (len (findRE `(?i)^https?://` $u)) 0 -}}
+        {{- $valid = $valid | append . -}}
+        {{- $totalLinks = add $totalLinks 1 -}}
+        {{- $r := strings.TrimSpace (printf "%v" (.rss | default .feed | default "")) -}}
+        {{- if gt (len (findRE `(?i)^https?://` $r)) 0 -}}{{- $rssCount = add $rssCount 1 -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if gt (len $valid) 0 -}}
+      {{- $groups = $groups | append (dict "id" (printf "links-group-%d" (add $gi 1)) "name" (strings.TrimSpace (printf "%v" ($g.name | default $g.title | default ""))) "description" (strings.TrimSpace (printf "%v" ($g.description | default ""))) "items" $valid) -}}
+    {{- end -}}
+  {{- end -}}
+{{- else if $rawFlat -}}
+  {{- $hasNamedGroup := false -}}
+  {{- $groupOrder := slice -}}
+  {{- $groupMap := dict -}}
+  {{- range $rawFlat -}}
+    {{- $u := strings.TrimSpace (printf "%v" (.link | default .url | default "")) -}}
+    {{- if gt (len (findRE `(?i)^https?://` $u)) 0 -}}
+      {{- $totalLinks = add $totalLinks 1 -}}
+      {{- $r := strings.TrimSpace (printf "%v" (.rss | default .feed | default "")) -}}
+      {{- if gt (len (findRE `(?i)^https?://` $r)) 0 -}}{{- $rssCount = add $rssCount 1 -}}{{- end -}}
+      {{- $gName := strings.TrimSpace (printf "%v" (.group | default .category | default "")) -}}
+      {{- if ne $gName "" -}}{{- $hasNamedGroup = true -}}{{- end -}}
+      {{- $key := cond (ne $gName "") $gName "__default__" -}}
+      {{- if not (isset $groupMap $key) -}}
+        {{- $groupOrder = $groupOrder | append $key -}}
+        {{- $groupMap = merge $groupMap (dict $key (slice .)) -}}
+      {{- else -}}
+        {{- $prev := index $groupMap $key -}}
+        {{- $groupMap = merge $groupMap (dict $key ($prev | append .)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $gi, $key := $groupOrder -}}
+    {{- $label := cond (eq $key "__default__") (cond $hasNamedGroup (i18n "neon_links_other" | default "Other") "") $key -}}
+    {{- $groups = $groups | append (dict "id" (printf "links-group-%d" (add $gi 1)) "name" $label "description" "" "items" (index $groupMap $key)) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $hasLinks := gt (len $groups) 0 -}}
+{{- $groupCount := len $groups -}}
+{{- $showJump := gt $groupCount 1 -}}
+{{- $isFlat := false -}}
+{{- if eq $groupCount 1 -}}
+  {{- $isFlat = eq (index $groups 0).name "" -}}
+{{- end -}}
+
+{{- $colophon := slice -}}
+{{- if $hasLinks -}}
+  {{- $colophon = $colophon | append (dict "label" (i18n "neon_sites" | default "Sites") "value" (lang.FormatNumber 0 $totalLinks)) -}}
+  {{- if gt $groupCount 1 -}}
+    {{- $colophon = $colophon | append (dict "label" (i18n "neon_groups" | default "Groups") "value" (lang.FormatNumber 0 $groupCount)) -}}
+  {{- end -}}
+  {{- if gt $rssCount 0 -}}
+    {{- $colophon = $colophon | append (dict "label" (i18n "neon_feeds" | default "Feeds") "value" (lang.FormatNumber 0 $rssCount)) -}}
+  {{- end -}}
+  {{- if eq (mod (len $colophon) 2) 1 -}}
+    {{- $updated := cond (not .Lastmod.IsZero) .Lastmod .Date -}}
+    {{- $colophon = $colophon | append (dict "label" (i18n "neon_updated" | default "Updated") "value" ($updated.Format $dateFmt)) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $commentsOpen := true -}}
+{{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
+
+<div class="neon-sheet">
+  <article class="links-page">
+    <header class="links-head{{ if gt (len $colophon) 0 }} has-stats{{ end }}">
+      <div class="links-head-main">
+        <p class="neon-eyebrow">
+          <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+          <span>{{ i18n "neon_links" | default "Links" }}</span>
+        </p>
+        <h1 class="section-title">{{ .Title }}</h1>
+        {{- if ne $desc "" }}
+          <div class="section-desc"><p>{{ $desc }}</p></div>
+        {{- end }}
+      </div>
+
+      {{- if gt (len $colophon) 0 }}
+      <dl class="links-colophon">
+        {{- range $colophon }}
+        <div class="links-colophon-item">
+          <dt>{{ .label }}</dt>
+          <dd>{{ .value }}</dd>
+        </div>
+        {{- end }}
+      </dl>
+      {{- end }}
+    </header>
+
+    {{- if $showJump }}
+    <nav class="links-jump-bar" aria-label="{{ i18n "neon_link_groups" | default "Link groups" }}">
+      {{- range $ji, $grp := $groups -}}
+      <a class="links-jump-link" href="#{{ $grp.id }}">
+        <span class="links-jump-num" aria-hidden="true">{{ printf "%02d" (add $ji 1) }}</span>
+        <span class="links-jump-name">{{ $grp.name }}</span>
+        <span class="links-jump-count">{{ printf "%02d" (len $grp.items) }}</span>
+      </a>
+      {{- end }}
+    </nav>
+    {{- end }}
+
+    {{- if $hasLinks }}
+    <div class="links-groups{{ if $isFlat }} is-flat{{ end }}">
+      {{- range $gi, $grp := $groups -}}
+        {{- $itemCnt := len $grp.items -}}
+        {{- $hasGHead := ne $grp.name "" -}}
+        <section id="{{ $grp.id }}" class="links-group"{{ if $hasGHead }} aria-labelledby="{{ $grp.id }}-heading"{{ end }}>
+          {{- if $hasGHead }}
+          <header class="links-group-head">
+            <div class="links-group-heading">
+              <span class="links-group-num" aria-hidden="true">{{ printf "%02d" (add $gi 1) }}</span>
+              <h2 id="{{ $grp.id }}-heading" class="links-group-title">{{ $grp.name }}</h2>
+            </div>
+            <span class="links-group-count">{{ printf (i18n "neon_site_count" $itemCnt | default "%s sites") (lang.FormatNumber 0 $itemCnt) }}</span>
+            {{- if ne $grp.description "" }}
+              <p class="links-group-desc">{{ $grp.description }}</p>
+            {{- end }}
+          </header>
+          {{- end }}
+
+          <ul class="links-directory">
+            {{- range $item := $grp.items -}}
+              {{- $url := strings.TrimSpace (printf "%v" ($item.link | default $item.url | default "")) -}}
+              {{- $name := strings.TrimSpace (printf "%v" ($item.title | default $item.name | default "")) -}}
+              {{- $itemDesc := strings.TrimSpace (printf "%v" ($item.description | default "")) -}}
+              {{- $host := replaceRE `(?i)^www\.` "" (urls.Parse $url).Hostname -}}
+              {{- $display := cond (ne $name "") $name $host -}}
+              {{- $rssRaw := strings.TrimSpace (printf "%v" ($item.rss | default $item.feed | default "")) -}}
+              {{- $rssUrl := cond (gt (len (findRE `(?i)^https?://` $rssRaw)) 0) $rssRaw "" -}}
+              {{- $imgRaw := strings.TrimSpace (printf "%v" ($item.cover | default $item.avatar | default $item.image | default "")) -}}
+              {{- $imgUrl := "" -}}
+              {{- if and (ne $imgRaw "") (or (gt (len (findRE `(?i)^https?://` $imgRaw)) 0) (and (strings.HasPrefix $imgRaw "/") (not (strings.HasPrefix $imgRaw "//")))) -}}
+                {{- $imgUrl = $imgRaw -}}
+              {{- end -}}
+              {{- $initial := "·" -}}
+              {{- if and (eq $imgUrl "") (ne $display "") -}}
+                {{- $initial = upper (strings.Substr $display 0 1) -}}
+              {{- end -}}
+              {{- $rawTarget := strings.TrimSpace (printf "%v" ($item.target | default "")) -}}
+              {{- $target := "_blank" -}}
+              {{- if eq $rawTarget "_none" -}}
+                {{- $target = "" -}}
+              {{- else if in (slice "_blank" "_top" "_self") $rawTarget -}}
+                {{- $target = $rawTarget -}}
+              {{- end -}}
+              {{- $relTokens := slice -}}
+              {{- with $item.rel -}}
+                {{- range (split (replaceRE `\s+` " " (strings.TrimSpace (printf "%v" .))) " ") -}}
+                  {{- $tok := lower (replaceRE `[^a-zA-Z0-9_-]` "" .) -}}
+                  {{- if ne $tok "" -}}{{- $relTokens = $relTokens | append $tok -}}{{- end -}}
+                {{- end -}}
+              {{- end -}}
+              {{- if eq $target "_blank" -}}
+                {{- $relTokens = $relTokens | append "noopener" "noreferrer" -}}
+              {{- end -}}
+              {{- $relAttr := delimit ($relTokens | uniq) " " -}}
+              {{- $hasDesc := ne $itemDesc "" -}}
+              <li class="links-card{{ if not $hasDesc }} has-no-desc{{ end }}">
+                <div class="links-card-top">
+                  <span class="links-card-mark" aria-hidden="true">
+                    {{- if ne $imgUrl "" }}
+                      <img class="neon-avatar-img" src="{{ $imgUrl | safeURL }}" alt="" width="34" height="34" loading="lazy" decoding="async">
+                    {{- else }}
+                      <span class="links-card-monogram">{{ $initial }}</span>
+                    {{- end }}
+                  </span>
+
+                  <a class="links-card-name" href="{{ $url | safeURL }}"{{ if ne $target "" }} target="{{ $target }}"{{ end }}{{ if ne $relAttr "" }} rel="{{ $relAttr }}"{{ end }}>{{ $display }}</a>
+
+                  <span class="links-card-arrow" aria-hidden="true">{{ $extArrow }}</span>
+                </div>
+
+                {{- if $hasDesc }}
+                  <p class="links-card-desc">{{ $itemDesc }}</p>
+                {{- end }}
+
+                {{- if or (ne $host "") (ne $rssUrl "") }}
+                <div class="links-card-foot">
+                  <span class="links-card-host">{{ $host }}</span>
+                  {{- if ne $rssUrl "" }}
+                    <a
+                      class="links-card-rss"
+                      href="{{ $rssUrl | safeURL }}"
+                      type="application/rss+xml"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="{{ printf (i18n "neon_site_rss" | default "%s RSS feed") $display }}"
+                      title="{{ i18n "neon_rss_feed" | default "RSS Feed" }}"
+                    >
+                      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.6" cy="18.4" r="1.4" fill="currentColor" stroke="none"/><path d="M4.6 11.6a7.8 7.8 0 0 1 7.8 7.8"/><path d="M4.6 5a14.4 14.4 0 0 1 14.4 14.4"/></svg>
+                    </a>
+                  {{- end }}
+                </div>
+                {{- end }}
+              </li>
+            {{- end }}
+          </ul>
+        </section>
+      {{- end }}
+    </div>
+    {{- end }}
+
+    {{- if ne $contentRaw "" }}
+      <div class="neon-prose neon-links-prose{{ if $hasLinks }} neon-links-prose--after{{ end }}">
+        {{ .Content }}
+      </div>
+    {{- else if not $hasLinks }}
+      <p class="empty-state-desc">{{ i18n "neon_links_empty" | default "Add entries under front matter `links`, `data/links.yaml`, or ordinary Markdown lists to display a clean directory." }}</p>
+    {{- end }}
+
+    {{- if $commentsOpen }}
+      <div class="single-column links-comments">
+        {{- partial "comments.html" . -}}
+      </div>
+    {{- end }}
+  </article>
+</div>
+{{ end }}

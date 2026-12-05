@@ -1,0 +1,123 @@
+# Neon for Hugo
+
+A minimalist, Japanese magazine and book-page inspired Hugo theme for long-form essays and quiet daily notes. Ported faithfully from the WordPress **Neon** theme.
+
+- **Zero frameworks & zero npm builds**: pure native Go templates, handcrafted CSS bundled via Hugo Pipes (`Concat | minify | fingerprint`), and lightweight progressive-enhancement vanilla JS.
+- **No external font CDNs**: clean native sans-serif stack with tabular numerals and optional monospace date/index metadata (`fontPreset = "mono-meta"`).
+- **WCAG AA paper palettes**: `washi` (`#f7f5f0`, default), `shiro` (`#fbfbfa`), and `asagi` (`#f2f4f3`), paired with vermilion `#9e3b33` seal accents and `1px` hairline rules.
+- **Editorial features**: lead essay spread or yearly index catalog (`homeLayout`), homepage pinned/sticky posts (`weight: 1`, `sticky: true`, `pinned: true`, or `top: true`), consecutive essay serial numbers (`No. 001`), `memo` / `status` short-note stream with smart folding, sticky numbered TOC rail (`01` / `01.1`), author bio colophon, related reading (`01–04`), Priority+ desktop overflow menu (`More ▾`), inline SVG SNS icons (11 networks + RSS), copy-link button, RTL support, and print stylesheet.
+- **Compatible out of the box** with `actionDomain` threaded comments (`GET comment/list`, `POST comment/insert`), zero-dependency static `index.json` search, `{{< link "slug" >}}` post embed cards, Douban link cards & shelf (`dbAPIBase`), multilingual setups, and `gears`/`links`/`archives`/`about`/`now` page layouts.
+- **Thumbnail CDN rules**: built-in responsive `1x/2x` `srcset` URL rewriting for Upyun, Qiniu, Alibaba Cloud OSS, Tencent Cloud COS, or custom templates.
+
+## Quick Start
+
+Requires **Hugo Extended `>= 0.158.0`** (tested on `v0.165.0`).
+
+Preview locally without altering `hugo.toml`:
+
+```bash
+hugo server --theme neon
+```
+
+Or enable permanently in `config/_default/hugo.toml`:
+
+```toml
+theme = "neon"
+
+[outputs]
+  home = ["HTML", "JSON", "RSS", "SITEMAP"]
+  page = ["HTML"]
+```
+
+## Configuration (`params.toml`)
+
+```toml
+# Appearance
+paperTone = "washi"            # "washi" | "shiro" | "asagi"
+accentColor = "#9e3b33"        # 3- or 6-digit hex
+fontPreset = "system"          # "system" | "mono-meta"
+verticalMark = "随笔札记"       # Set "" to hide wide-screen vertical margin mark
+tagline = ""                   # Short subtitle shown next to site title
+footerNote = ""                # Optional Markdown note below copyright
+
+# Homepage & Lists
+mainSections = ["post", "memo"]
+homeLayout = "editorial"       # "editorial" | "index"
+homeIntro = ""                 # Optional opening Markdown intro on page 1
+showLeadPost = true
+showExcerpts = true
+showThumbs = true
+fallbackFirstImage = true      # Use first prose <img> when cover/image is unset
+useDefaultCover = false        # Set true to fall back to defaultCover
+showSerialNum = true
+
+# Single Essays
+showSingleCover = true         # Show cover plate above body (auto-skips section-cascaded & inline duplicates)
+toc = true
+showAuthor = true
+authorName = "bigfa"
+authorDescription = "computer loser"
+authorAvatar = "https://example.com/avatar.jpg"
+authorURL = ""
+showRelatedPosts = true
+
+# Comments (REST API compatible with sibling Hugo themes)
+actionDomain = "https://v.wpista.com/"
+# Leave actionDomain/commentDomain empty and override layouts/partials/comments-custom.html
+# to plug in Giscus, Waline, Disqus, etc.
+
+# Search & Douban
+search = true
+dbAPIBase = "https://dbapi.wpista.com/"
+
+# Footer Social Links (11 inline stroke SVG icons + RSS)
+footer_sns = true
+showRssLink = true
+github = "https://github.com/username"
+twitter = "https://x.com/username"   # or x = "..."
+instagram = ""
+threads = ""
+telegram = ""
+mastodon = ""
+bluesky = ""
+weibo = ""
+douban = ""
+bilibili = ""
+email = ""
+
+# Optional Thumbnail CDN Processing (1x/2x srcset)
+[thumbCDN]
+  provider = "none"            # "none" | "upyun" | "qiniu" | "oss" | "cos" | "custom"
+  hosts = ["static.example.com", "*.cdn.example.com"]
+  upyunSep = "!"               # "!" | "-" | "_"
+  quality = 82                 # 40–100
+  webp = true
+  # customRule = "{url}?w={w}&h={h}&q={q}"
+```
+
+## Page Layouts
+
+Set `layout:` in any page under `content/<lang>/page/`:
+
+- `archives` — Editorial chronological catalogue (`Year → Month`) with 2×2 statistics, typographic year jump strip, collapsible category/tag drawer, and open-paper three-column index grid.
+- `categories` — Open-paper three-column photographic specimen grid (also powers `/cats/` taxonomy index), showing category `cover`/`image` (or latest post image / letterpress monogram fallback), subtle 1px proportional share hairline, and latest essay link.
+- `links` — Open-paper three-column editorial blogroll (`友人帐`) with typographic group jump bar, single-layer square avatar or monogram seal (`蔵書印`), whole-item clickability, and independent RSS links. Supports `.Params.links` (flat or with `.group`), `.Params.linkGroups`, `data/links.yaml`, and standard Markdown unordered lists.
+- `search` — Client-side instant search powered by localized `index.json` (`?s=` / `?q=`).
+- `gears` — Matted 4:3 product plate grid driven by `.Params.faves` (`title`, `cover`, `brand`, `cat`).
+- `movies` — Douban shelf backed by `params.dbAPIBase`.
+- `about` — Asymmetric profile page with optional 4:5 portrait plate (`cover`) and colophon facts.
+- `now` — Living `/now` page with automatic freshness indicator.
+- `page` (default) — Minimal single page.
+
+## Shortcodes & Render Hooks
+
+- `{{< link "slug" >}}` — Renders a hairline internal article reference card with date, serial number, excerpt, and optional thumbnail.
+- Douban subject links (`https://{movie,book,music}.douban.com/subject/{id}`) automatically fetch metadata via `dbAPIBase` using safe `try (resources.GetRemote ...)` (gracefully falling back to ordinary links when offline).
+
+## Built-in Languages
+
+`en`, `zh-cn`, `zh-tw`, `ja` (all keys are namespaced `neon_*` to avoid conflicts with site-level `i18n/` files).
+
+## License
+
+MIT

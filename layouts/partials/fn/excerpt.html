@@ -1,0 +1,12 @@
+{{- $out := "" -}}
+{{- with .Params.description -}}
+  {{- $out = strings.TrimSpace (replaceRE `\s+` " " (printf "%v" . | plainify | htmlUnescape)) -}}
+{{- end -}}
+{{- if eq $out "" -}}
+  {{- $raw := .Summary | plainify | htmlUnescape -}}
+  {{- $raw = strings.TrimSpace (replaceRE `\s+` " " $raw) -}}
+  {{- if ne $raw "" -}}
+    {{- $out = $raw | strings.Truncate 140 "…" -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

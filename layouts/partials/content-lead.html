@@ -1,0 +1,56 @@
+{{- $serialMap := partialCached "fn/serial-map.html" . site.Language.Lang -}}
+{{- $serial := index $serialMap .RelPermalink | default "" -}}
+{{- $cat := partial "fn/primary-category.html" . -}}
+{{- $thumb := partial "fn/thumb.html" (dict "page" . "size" "neon-lead-plate") -}}
+{{- $hasPlate := ne $thumb.src "" -}}
+{{- $showExcerpt := partial "fn/opt-bool.html" (dict "key" "showExcerpts" "default" true) -}}
+{{- $excerpt := cond $showExcerpt (partial "fn/excerpt.html" .) "" -}}
+{{- $isPinned := partial "fn/is-pinned.html" . -}}
+{{- $leadLabel := cond $isPinned (i18n "neon_featured_pinned" | default "Featured · Pinned") (i18n "neon_latest" | default "Latest") -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $arrow := cond $isRTL "←" "→" -}}
+{{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+<article class="lead-entry">
+  <div class="lead-entry-grid{{ if $hasPlate }} has-plate{{ end }}">
+    <div class="lead-entry-body">
+      <div class="neon-eyebrow">
+        <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+        <span>{{ $leadLabel }}</span>
+        {{- if ne $serial "" }}
+          <span class="neon-meta-sep" aria-hidden="true">/</span>
+          <span>{{ $serial }}</span>
+        {{- end }}
+        <span class="neon-meta-sep" aria-hidden="true">/</span>
+        <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format $dateFmt }}</time>
+        {{- with $cat }}
+          <span class="neon-meta-sep" aria-hidden="true">/</span>
+          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{- end }}
+      </div>
+
+      <h2 class="lead-entry-title">
+        <a href="{{ .RelPermalink }}">{{ partial "fn/post-label.html" . }}</a>
+      </h2>
+
+      {{- if ne $excerpt "" }}
+      <div class="lead-entry-excerpt">
+        <p>{{ $excerpt }}</p>
+      </div>
+      {{- end }}
+
+      <div class="lead-entry-foot">
+        <a class="neon-inline-link" href="{{ .RelPermalink }}">
+          <span>{{ i18n "neon_read_essay" | default "Read essay" }}</span>
+          <span class="arrow" aria-hidden="true">{{ $arrow }}</span>
+        </a>
+        <span class="lead-entry-reading">{{ partial "fn/reading-summary.html" . }}</span>
+      </div>
+    </div>
+
+    {{- if $hasPlate }}
+    <a class="lead-entry-plate" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+      {{- partial "thumb-img.html" (dict "thumb" $thumb "loading" "eager") -}}
+    </a>
+    {{- end }}
+  </div>
+</article>

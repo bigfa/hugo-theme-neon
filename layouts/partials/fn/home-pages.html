@@ -1,0 +1,22 @@
+{{- /* Homepage feed pages: weight > 0 ascending first, then sticky/pinned/top newest-first, then regular newest-first */ -}}
+{{- $all := partialCached "fn/main-pages.html" . site.Language.Lang -}}
+{{- $weighted := (where $all "Weight" "gt" 0).ByWeight -}}
+{{- $flagPinned := slice -}}
+{{- $regular := slice -}}
+{{- range $all -}}
+  {{- if not (gt (int (.Weight | default 0)) 0) -}}
+    {{- if partial "fn/is-pinned.html" . -}}
+      {{- $flagPinned = $flagPinned | append . -}}
+    {{- else -}}
+      {{- $regular = $regular | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $ordered := $weighted -}}
+{{- range $flagPinned -}}
+  {{- $ordered = $ordered | append . -}}
+{{- end -}}
+{{- range $regular -}}
+  {{- $ordered = $ordered | append . -}}
+{{- end -}}
+{{- return $ordered -}}

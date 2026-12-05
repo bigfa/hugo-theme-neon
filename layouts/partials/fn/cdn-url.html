@@ -1,0 +1,145 @@
+{{- /*
+  Exact Hugo port of Neon WP's neon_build_cdn_image_url().
+  Input dict: url (string), width (int), height (int, optional), crop (bool, optional default true).
+*/ -}}
+{{- $url := strings.TrimSpace (printf "%v" (.url | default "")) -}}
+{{- $width := int (.width | default 0) -}}
+{{- $height := int (.height | default 0) -}}
+{{- $crop := true -}}
+{{- if isset . "crop" -}}{{- $crop = .crop -}}{{- end -}}
+{{- $out := $url -}}
+
+{{- $cfg := site.Params.thumbCDN | default dict -}}
+{{- $provider := lower (strings.TrimSpace (printf "%v" ($cfg.provider | default "none"))) -}}
+
+{{- if and (ne $url "") (gt $width 0) (ne $provider "none") (ne $provider "") -}}
+  {{- if gt (len (findRE `(?i)^(https?://|//)` $url)) 0 -}}
+    {{- $rawHosts := $cfg.hosts -}}
+    {{- $patterns := slice -}}
+    {{- if reflect.IsSlice $rawHosts -}}
+      {{- range $rawHosts -}}
+        {{- $p := lower (strings.TrimSpace (printf "%v" .)) -}}
+        {{- if ne $p "" -}}{{- $patterns = $patterns | append $p -}}{{- end -}}
+      {{- end -}}
+    {{- else if $rawHosts -}}
+      {{- $cleanStr := replaceRE `[\s,;]+` "\n" (lower (strings.TrimSpace (printf "%v" $rawHosts))) -}}
+      {{- range (split $cleanStr "\n") -}}
+        {{- $p := strings.TrimSpace . -}}
+        {{- if ne $p "" -}}{{- $patterns = $patterns | append $p -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- if gt (len $patterns) 0 -}}
+      {{- /* Split #fragment */ -}}
+      {{- $noFrag := $url -}}
+      {{- $fragPart := "" -}}
+      {{- if strings.Contains $url "#" -}}
+        {{- $fp := split $url "#" -}}
+        {{- $noFrag = index $fp 0 -}}
+        {{- $fragPart = printf "#%s" (delimit (after 1 $fp) "#") -}}
+      {{- end -}}
+
+      {{- /* Split ?query */ -}}
+      {{- $basePart := $noFrag -}}
+      {{- $queryPart := "" -}}
+      {{- if strings.Contains $noFrag "?" -}}
+        {{- $qp := split $noFrag "?" -}}
+        {{- $basePart = index $qp 0 -}}
+        {{- $queryPart = printf "?%s" (delimit (after 1 $qp) "?") -}}
+      {{- end -}}
+
+      {{- $probe := $basePart -}}
+      {{- if strings.HasPrefix $basePart "//" -}}
+        {{- $probe = printf "https:%s" $basePart -}}
+      {{- end -}}
+      {{- $parsed := urls.Parse $probe -}}
+      {{- $host := lower $parsed.Hostname -}}
+      {{- $path := $parsed.Path -}}
+
+      {{- if and (ne $host "") (ne $path "") (ne $path "/") -}}
+        {{- $matched := false -}}
+        {{- range $patterns -}}
+          {{- $pat := replaceRE `(?i)^(?:https?:)?//+` "" . -}}
+          {{- $pat = replaceRE `[/\?#].*$` "" $pat -}}
+          {{- $pat = strings.TrimSuffix "." $pat -}}
+          {{- if strings.HasPrefix $pat "*." -}}
+            {{- $suffix := strings.TrimPrefix "*" $pat -}}
+            {{- if and (gt (len $host) (len $suffix)) (strings.HasSuffix $host $suffix) -}}
+              {{- $matched = true -}}
+            {{- end -}}
+          {{- else if eq $host $pat -}}
+            {{- $matched = true -}}
+          {{- end -}}
+        {{- end -}}
+
+        {{- if $matched -}}
+          {{- $ext := lower (strings.TrimPrefix "." (path.Ext $path)) -}}
+          {{- $skipExt := in (slice "svg" "ico" "gif") $ext -}}
+          {{- $isSigned := false -}}
+          {{- if ne $queryPart "" -}}
+            {{- if gt (len (findRE `(?i)[?&](?:q-sign-algorithm|OSSAccessKeyId|Signature|X-Oss-Signature|X-Amz-Signature)=` $queryPart)) 0 -}}
+              {{- $isSigned = true -}}
+            {{- else if and (gt (len (findRE `(?i)[?&]e=\d+` $queryPart)) 0) (gt (len (findRE `(?i)[?&]token=` $queryPart)) 0) -}}
+              {{- $isSigned = true -}}
+            {{- end -}}
+          {{- end -}}
+
+          {{- if and (not $skipExt) (not $isSigned) -}}
+            {{- $quality := int ($cfg.quality | default 82) -}}
+            {{- if lt $quality 40 -}}{{- $quality = 40 -}}{{- end -}}
+            {{- if gt $quality 100 -}}{{- $quality = 100 -}}{{- end -}}
+            {{- $webp := true -}}
+            {{- if isset $cfg "webp" -}}{{- $webp = $cfg.webp -}}{{- end -}}
+            {{- $join := cond (eq $queryPart "") "?" "&" -}}
+
+            {{- if eq $provider "upyun" -}}
+              {{- $sep := printf "%v" ($cfg.upyunSep | default "!") -}}
+              {{- if not (in (slice "!" "-" "_") $sep) -}}{{- $sep = "!" -}}{{- end -}}
+              {{- $already := cond (eq $sep "!") (strings.Contains $path "!") (strings.Contains $path (printf "%s/" $sep)) -}}
+              {{- if not $already -}}
+                {{- $ops := cond (and $crop (gt $height 0)) (printf "/both/%dx%d" $width $height) (printf "/fw/%d" $width) -}}
+                {{- $ops = printf "%s/quality/%d/strip/true" $ops $quality -}}
+                {{- if $webp -}}{{- $ops = printf "%s/format/webp" $ops -}}{{- end -}}
+                {{- $out = printf "%s%s%s%s%s" $basePart $sep $ops $queryPart $fragPart -}}
+              {{- end -}}
+            {{- else if eq $provider "qiniu" -}}
+              {{- if eq (len (findRE `(?i)[?&|](?:imageView2|imageMogr2)\b` $queryPart)) 0 -}}
+                {{- $ops := cond (and $crop (gt $height 0)) (printf "imageView2/1/w/%d/h/%d" $width $height) (printf "imageView2/2/w/%d" $width) -}}
+                {{- if $webp -}}{{- $ops = printf "%s/format/webp" $ops -}}{{- end -}}
+                {{- $ops = printf "%s/q/%d/ignore-error/1" $ops $quality -}}
+                {{- $out = printf "%s%s%s%s%s" $basePart $queryPart $join $ops $fragPart -}}
+              {{- end -}}
+            {{- else if eq $provider "oss" -}}
+              {{- if eq (len (findRE `(?i)[?&]x-oss-process=` $queryPart)) 0 -}}
+                {{- $resize := cond (and $crop (gt $height 0)) (printf "m_fill,w_%d,h_%d,limit_1" $width $height) (printf "m_lfit,w_%d,limit_1" $width) -}}
+                {{- $ops := printf "x-oss-process=image/auto-orient,1/resize,%s/quality,q_%d" $resize $quality -}}
+                {{- if $webp -}}{{- $ops = printf "%s/format,webp" $ops -}}{{- end -}}
+                {{- $out = printf "%s%s%s%s%s" $basePart $queryPart $join $ops $fragPart -}}
+              {{- end -}}
+            {{- else if eq $provider "cos" -}}
+              {{- if eq (len (findRE `(?i)[?&|](?:imageView2|imageMogr2)\b` $queryPart)) 0 -}}
+                {{- $ops := cond (and $crop (gt $height 0)) (printf "imageView2/1/w/%d/h/%d" $width $height) (printf "imageView2/2/w/%d" $width) -}}
+                {{- if $webp -}}{{- $ops = printf "%s/format/webp" $ops -}}{{- end -}}
+                {{- $ops = printf "%s/q/%d" $ops $quality -}}
+                {{- $out = printf "%s%s%s%s%s" $basePart $queryPart $join $ops $fragPart -}}
+              {{- end -}}
+            {{- else if eq $provider "custom" -}}
+              {{- $tpl := strings.TrimSpace (printf "%v" ($cfg.customRule | default "")) -}}
+              {{- if and (ne $tpl "") (strings.Contains $tpl "{url}") -}}
+                {{- $cand := replace $tpl "{url}" $noFrag -}}
+                {{- $cand = replace $cand "{w}" (printf "%d" $width) -}}
+                {{- $cand = replace $cand "{h}" (printf "%d" (cond (gt $height 0) $height 0)) -}}
+                {{- $cand = replace $cand "{q}" (printf "%d" $quality) -}}
+                {{- $cand = printf "%s%s" $cand $fragPart -}}
+                {{- if gt (len (findRE `(?i)^(https?://|//)` $cand)) 0 -}}
+                  {{- $out = $cand -}}
+                {{- end -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

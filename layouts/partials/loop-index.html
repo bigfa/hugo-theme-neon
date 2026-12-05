@@ -1,0 +1,47 @@
+{{- $pages := .pages -}}
+{{- $idPrefix := .idPrefix | default "year" -}}
+{{- $showCat := true -}}
+{{- if isset . "showCat" -}}{{- $showCat = .showCat -}}{{- end -}}
+{{- $isHome := .isHome | default false -}}
+{{- $pinned := first 0 $pages -}}
+{{- $rest := $pages -}}
+{{- if $isHome -}}
+  {{- $rest = first 0 $pages -}}
+  {{- range $pages -}}
+    {{- if partial "fn/is-pinned.html" . -}}
+      {{- $pinned = $pinned | append . -}}
+    {{- else -}}
+      {{- $rest = $rest | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<div class="index-catalog">
+  {{- if gt (len $pinned) 0 -}}
+    {{- $pCnt := len $pinned -}}
+    <section class="index-year-group" aria-labelledby="{{ $idPrefix }}-pinned">
+      <h2 id="{{ $idPrefix }}-pinned" class="index-year-heading">
+        <span class="index-year-num">{{ i18n "neon_pinned" | default "Pinned" }}</span>
+        <span class="index-year-count">{{ printf (i18n "neon_essay_count" $pCnt | default "%s essays") (lang.FormatNumber 0 $pCnt) }}</span>
+      </h2>
+      <ul class="index-list">
+        {{- range $pinned }}
+          {{- partial "content-index-row.html" (dict "page" . "showCat" $showCat "showYear" true) -}}
+        {{- end }}
+      </ul>
+    </section>
+  {{- end -}}
+  {{- range ($rest.GroupByDate "2006") -}}
+    {{- $cnt := len .Pages -}}
+    <section class="index-year-group" aria-labelledby="{{ $idPrefix }}-{{ .Key }}">
+      <h2 id="{{ $idPrefix }}-{{ .Key }}" class="index-year-heading">
+        <span class="index-year-num">{{ .Key }}</span>
+        <span class="index-year-count">{{ printf (i18n "neon_essay_count" $cnt | default "%s essays") (lang.FormatNumber 0 $cnt) }}</span>
+      </h2>
+      <ul class="index-list">
+        {{- range .Pages }}
+          {{- partial "content-index-row.html" (dict "page" . "showCat" $showCat) -}}
+        {{- end }}
+      </ul>
+    </section>
+  {{- end -}}
+</div>
