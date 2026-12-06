@@ -52,9 +52,13 @@
       {{- if strings.HasPrefix $basePart "//" -}}
         {{- $probe = printf "https:%s" $basePart -}}
       {{- end -}}
-      {{- $parsed := urls.Parse $probe -}}
-      {{- $host := lower $parsed.Hostname -}}
-      {{- $path := $parsed.Path -}}
+      {{- $parsed := try (urls.Parse $probe) -}}
+      {{- $host := "" -}}
+      {{- $path := "" -}}
+      {{- if not $parsed.Err -}}
+        {{- $host = lower $parsed.Value.Hostname -}}
+        {{- $path = $parsed.Value.Path -}}
+      {{- end -}}
 
       {{- if and (ne $host "") (ne $path "") (ne $path "/") -}}
         {{- $matched := false -}}

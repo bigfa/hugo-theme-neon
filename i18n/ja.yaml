@@ -271,6 +271,8 @@ neon_comment_required:
   other: "必須項目を正しく入力してください。"
 neon_comments_noscript:
   other: "コメントの表示と投稿には JavaScript が必要です。"
+neon_comments_load_error:
+  other: "コメントを読み込めませんでした。"
 
 neon_archives:
   other: "アーカイブ"
@@ -346,6 +348,8 @@ neon_search_count:
   other: "%s 件見つかりました"
 neon_loading_index:
   other: "索引を読み込み中…"
+neon_search_index_error:
+  other: "検索索引を読み込めませんでした。もう一度検索してください。"
 neon_search_prompt:
   other: "キーワードを入力して記事を検索します。"
 neon_search_noscript:
@@ -375,10 +379,14 @@ neon_db_mark:
   other: "気になる"
 neon_loading:
   other: "読み込み中…"
+neon_retry:
+  other: "再試行"
 neon_load_more:
   other: "もっと見る"
 neon_db_empty:
   other: "記録がありません。"
+neon_db_load_error:
+  other: "本棚を読み込めませんでした。"
 neon_db_end:
   other: "最後まで表示しました。"
 neon_db_noscript:

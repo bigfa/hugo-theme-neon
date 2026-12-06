@@ -25,7 +25,7 @@ Or enable permanently in `config/_default/hugo.toml`:
 theme = "neon"
 
 [outputs]
-  home = ["HTML", "JSON", "RSS", "SITEMAP"]
+  home = ["HTML", "JSON", "RSS"]
   page = ["HTML"]
 ```
 
@@ -99,7 +99,7 @@ email = ""
 
 Set `layout:` in any page under `content/<lang>/page/`:
 
-- `archives` — Editorial chronological catalogue (`Year → Month`) with 2×2 statistics, typographic year jump strip, collapsible category/tag drawer, and open-paper three-column index grid.
+- `archives` — Editorial chronological catalogue (`Year → Month`) with 2×2 statistics, typographic year jump strip, collapsible category/tag drawer, 12-month activity dots, sculptural sticky month rail, and open-paper two-column washi almanac folio (single-post months expand full-width).
 - `categories` — Open-paper three-column photographic specimen grid (also powers `/cats/` taxonomy index), showing category `cover`/`image` (or latest post image / letterpress monogram fallback), subtle 1px proportional share hairline, and latest essay link.
 - `links` — Open-paper three-column editorial blogroll (`友人帐`) with typographic group jump bar, single-layer square avatar or monogram seal (`蔵書印`), whole-item clickability, and independent RSS links. Supports `.Params.links` (flat or with `.group`), `.Params.linkGroups`, `data/links.yaml`, and standard Markdown unordered lists.
 - `search` — Client-side instant search powered by localized `index.json` (`?s=` / `?q=`).
@@ -111,7 +111,7 @@ Set `layout:` in any page under `content/<lang>/page/`:
 
 ## Shortcodes & Render Hooks
 
-- `{{< link "slug" >}}` — Renders a hairline internal article reference card with date, serial number, excerpt, and optional thumbnail.
+- `{{< link "slug" >}}` — Renders an internal article card with the date, serial number, excerpt, and optional cover thumbnail. The card uses the description or a short preview of the source text.
 - Douban subject links (`https://{movie,book,music}.douban.com/subject/{id}`) automatically fetch metadata via `dbAPIBase` using safe `try (resources.GetRemote ...)` (gracefully falling back to ordinary links when offline).
 
 ## Built-in Languages

@@ -2,6 +2,13 @@
 {{- $paper := .paper | default "washi" -}}
 {{- $isRTL := .isRTL | default false -}}
 {{- $siteTitle := site.Title -}}
+{{- $pageURL := $page.Permalink -}}
+{{- $paginator := false -}}
+{{- if in (slice "home" "section" "term") $page.Kind -}}
+  {{- $paginator = partial "fn/list-paginator.html" $page -}}
+  {{- $pageURL = $paginator.URL | absURL -}}
+{{- end -}}
+{{- $isFirst := or (not $paginator) (eq $paginator.PageNumber 1) -}}
 {{- $tagline := strings.TrimSpace (printf "%v" (site.Params.tagline | default site.Params.description | default site.Params.SiteDescription | default "")) -}}
 {{- $pageTitle := $siteTitle -}}
 {{- if $page.IsHome -}}
@@ -22,9 +29,9 @@
 <meta name="description" content="{{ $metaDesc }}">
 {{- end }}
 {{- if ne $page.Kind "404" }}
-<link rel="canonical" href="{{ $page.Permalink }}">
+<link rel="canonical" href="{{ $pageURL }}">
 {{- end }}
-{{- if hugo.IsMultilingual -}}
+{{- if and $isFirst hugo.IsMultilingual -}}
   {{- range $page.AllTranslations }}
 <link rel="alternate" hreflang="{{ .Language.Locale | default .Language.Lang }}" href="{{ .Permalink }}">
   {{- end }}
@@ -51,7 +58,7 @@
 {{- if ne $metaDesc "" }}
 <meta property="og:description" content="{{ $metaDesc }}">
 {{- end }}
-<meta property="og:url" content="{{ $page.Permalink }}">
+<meta property="og:url" content="{{ $pageURL }}">
 {{- $ogImg := "" -}}
 {{- if $page.IsPage -}}
   {{- $t := partial "fn/thumb.html" (dict "page" $page "size" "neon-lead-plate" "force" true) -}}
@@ -64,38 +71,39 @@
 <meta name="twitter:card" content="summary">
 {{- end }}
 
-{{- /* LCP preload & preconnect hints (homepage lead plate or single cover/first image) */ -}}
+{{- /* Preload the image displayed as a lead plate or single cover. */ -}}
 {{- $lcpSrc := "" -}}
 {{- $lcpSrcset := "" -}}
-{{- if $page.IsHome -}}
+{{- if and $page.IsHome $isFirst -}}
   {{- $homeLayout := lower (printf "%v" (site.Params.homeLayout | default "editorial")) -}}
   {{- $showLead := partial "fn/opt-bool.html" (dict "key" "showLeadPost" "default" true) -}}
-  {{- if and (ne $homeLayout "index") $showLead -}}
-    {{- $homePages := partialCached "fn/home-pages.html" $page site.Language.Lang -}}
-    {{- if gt (len $homePages) 0 -}}
-      {{- with (index $homePages 0) -}}
-        {{- if not (partial "fn/is-status.html" .) -}}
-          {{- $lt := partial "fn/thumb.html" (dict "page" . "size" "neon-lead-plate") -}}
-          {{- $lcpSrc = $lt.src -}}
-          {{- $lcpSrcset = $lt.srcset -}}
-        {{- end -}}
-      {{- end -}}
+  {{- if and (ne $homeLayout "index") $showLead $paginator.Pages -}}
+    {{- $lead := index $paginator.Pages 0 -}}
+    {{- if not (partial "fn/is-status.html" $lead) -}}
+      {{- $thumb := partial "fn/thumb.html" (dict "page" $lead "size" "neon-lead-plate") -}}
+      {{- $lcpSrc = $thumb.src -}}
+      {{- $lcpSrcset = $thumb.srcset -}}
     {{- end -}}
   {{- end -}}
 {{- else if and $page.IsPage (in (site.Params.mainSections | default (slice "post" "memo")) $page.Section) -}}
-  {{- $ct := partial "fn/thumb.html" (dict "page" $page "size" "neon-lead-plate" "force" true) -}}
-  {{- $lcpSrc = $ct.raw -}}
+  {{- $cover := partialCached "fn/single-cover.html" $page $page.RelPermalink -}}
+  {{- $lcpSrc = $cover.src -}}
 {{- end -}}
-{{- if ne $lcpSrc "" -}}
-  {{- if gt (len (findRE `(?i)^(https?://|//)` $lcpSrc)) 0 -}}
-    {{- $probe := cond (strings.HasPrefix $lcpSrc "//") (printf "https:%s" $lcpSrc) $lcpSrc -}}
-    {{- $u := urls.Parse $probe -}}
-    {{- $siteHost := (urls.Parse site.BaseURL).Hostname -}}
-    {{- if and (ne $u.Hostname "") (ne (lower $u.Hostname) (lower $siteHost)) }}
-<link rel="preconnect" href="{{ $u.Scheme }}://{{ $u.Host }}" crossorigin>
-    {{- end }}
-  {{- end }}
-<link rel="preload" as="image" href="{{ $lcpSrc | safeURL }}"{{ if ne $lcpSrcset "" }} {{ printf `imagesrcset="%s"` (htmlEscape $lcpSrcset) | safeHTMLAttr }}{{ end }} fetchpriority="high">
+{{- if findRE `(?i)^(https?://|//)` $lcpSrc -}}
+  {{- $remote := try (urls.Parse $lcpSrc) -}}
+  {{- if or $remote.Err (not $remote.Value.Hostname) -}}
+    {{- $lcpSrc = "" -}}
+  {{- else -}}
+    {{- $url := $remote.Value -}}
+    {{- $siteURL := urls.Parse site.BaseURL -}}
+    {{- $scheme := $url.Scheme | default $siteURL.Scheme -}}
+    {{- if or (ne (lower $url.Host) (lower $siteURL.Host)) (ne $scheme $siteURL.Scheme) }}
+<link rel="preconnect" href="{{ $scheme }}://{{ $url.Host }}" crossorigin>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- with $lcpSrc }}
+<link rel="preload" as="image" href="{{ . | safeURL }}"{{ with $lcpSrcset }} {{ printf `imagesrcset="%s"` (htmlEscape .) | safeHTMLAttr }}{{ end }} fetchpriority="high">
 {{- end }}
 
 {{- /* Concatenate, minify & fingerprint pure CSS via Hugo Pipes */ -}}

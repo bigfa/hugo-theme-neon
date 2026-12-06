@@ -547,7 +547,6 @@
 			var rawApi = (area.getAttribute('data-api') || '').trim();
 			var apiBase = rawApi.replace(/\/+$/, '') + '/';
 			var postId = area.getAttribute('data-id') || '';
-			var siteAuthor = (area.getAttribute('data-author') || '').trim().toLowerCase();
 			if (!rawApi || !postId) {
 				return;
 			}
@@ -566,10 +565,13 @@
 				submit: area.getAttribute('data-submit') || 'Post response',
 				success: area.getAttribute('data-success') || 'Response posted.',
 				error: area.getAttribute('data-error') || 'Unable to post response. Please try again.',
-				required: area.getAttribute('data-required') || 'Please fill in all required fields.'
+				required: area.getAttribute('data-required') || 'Please fill in all required fields.',
+				loading: area.getAttribute('data-loading') || 'Loading…',
+				loadError: area.getAttribute('data-load-error') || 'Unable to load responses.'
 			};
 
 			var header = area.querySelector('.comments-header');
+			var commentsTitle = header ? header.querySelector('.comments-title') : null;
 			var countEl = area.querySelector('.comments-count-meta');
 			var jumpWrap = area.querySelector('.comments-jump-wrap');
 			var listEl = area.querySelector('.comment-list');
@@ -582,6 +584,8 @@
 			var form = document.getElementById('commentform');
 			var parentInput = document.getElementById('comment_parent');
 			var noticeEl = area.querySelector('.neon-comment-notice');
+			var loadMessage = area.querySelector('[data-comment-load-message]');
+			var retryBtn = area.querySelector('[data-comment-load-retry]');
 			var authorInput = document.getElementById('author');
 			var emailInput = document.getElementById('email');
 			var urlInput = document.getElementById('url');
@@ -593,6 +597,8 @@
 				paged: 1,
 				total: 0,
 				totalPaged: 1,
+				loading: false,
+				failedPage: null,
 				submitting: false
 			};
 
@@ -738,7 +744,7 @@
 				var avatarUrl = safeHttpUrl(item.avatar || '');
 				var rawDate = String(item.comment_date || '').trim();
 				var children = Array.isArray(item.children) ? item.children : [];
-				var isAuthor = Boolean(item.is_author) || (siteAuthor !== '' && author.toLowerCase() === siteAuthor);
+				var isAuthor = item.is_author === true || item.is_author === 1 || item.is_author === '1';
 				var rawParentId = item.comment_parent != null ? String(item.comment_parent).trim() : '';
 				var parentId = (rawParentId && rawParentId !== '0') ? rawParentId : fallbackParentId;
 				var parentAuthor = (parentId && authorById && authorById[parentId]) ? authorById[parentId] : fallbackParentAuthor;
@@ -910,8 +916,7 @@
 				prevBtn.textContent = prevArrow + ' ' + labels.older;
 				prevBtn.addEventListener('click', function () {
 					if (state.paged < state.totalPaged) {
-						state.paged += 1;
-						fetchComments(true);
+						fetchComments(state.paged + 1, true);
 					}
 				});
 				prevWrap.appendChild(prevBtn);
@@ -925,8 +930,7 @@
 				nextBtn.textContent = labels.newer + ' ' + nextArrow;
 				nextBtn.addEventListener('click', function () {
 					if (state.paged > 1) {
-						state.paged -= 1;
-						fetchComments(true);
+						fetchComments(state.paged - 1, true);
 					}
 				});
 				nextWrap.appendChild(nextBtn);
@@ -935,8 +939,23 @@
 				navEl.appendChild(nextWrap);
 			}
 
-			function fetchComments(scrollTop) {
-				var query = 'comment/list?paged=' + encodeURIComponent(state.paged) + '&post_id=' + encodeURIComponent(postId);
+			function showLoadMessage(message) {
+				if (loadMessage) {
+					loadMessage.textContent = message;
+					loadMessage.hidden = !message;
+				}
+			}
+
+			function fetchComments(page, scrollTop) {
+				if (state.loading || state.submitting) {
+					return;
+				}
+				state.loading = true;
+				if (submitBtn) {
+					submitBtn.disabled = true;
+				}
+				showLoadMessage(labels.loading);
+				var query = 'comment/list?paged=' + encodeURIComponent(page) + '&post_id=' + encodeURIComponent(postId);
 				window.fetch(apiBase + query)
 					.then(function (res) {
 						if (!res.ok) {
@@ -946,29 +965,62 @@
 					})
 					.then(function (data) {
 						if (!data || !Array.isArray(data.results)) {
-							return;
+							throw new Error('Invalid comments response');
 						}
-						restoreReplyForm();
-						state.totalPaged = Math.max(1, Number(data.total_paged) || 1);
-						syncCountUI(data.total != null ? data.total : data.results.length);
+
+						var activeElement = document.activeElement;
+						var restoreFocus = (navEl && navEl.contains(activeElement)) || activeElement === retryBtn;
 						if (listEl) {
-							listEl.textContent = '';
 							var authorById = Object.create(null);
 							collectAuthors(data.results, authorById);
 							var frag = document.createDocumentFragment();
 							data.results.forEach(function (item) {
 								frag.appendChild(buildCommentNode(item, 1, '', '', authorById));
 							});
+							restoreReplyForm();
+							listEl.textContent = '';
 							listEl.appendChild(frag);
 						}
+						state.paged = page;
+						state.totalPaged = Math.max(1, Number(data.total_paged) || 1);
+						state.failedPage = null;
+						syncCountUI(data.total != null ? data.total : data.results.length);
 						renderNav();
-						if (scrollTop && header) {
+						if (retryBtn) {
+							retryBtn.hidden = true;
+						}
+						showLoadMessage('');
+						if (restoreFocus) {
+							var focusTarget = header && !header.hidden ? commentsTitle : replyTitleEl;
+							if (focusTarget) {
+								focusTarget.focus({ preventScroll: true });
+							}
+						}
+						if (scrollTop && header && !header.hidden) {
 							header.scrollIntoView({ behavior: 'smooth', block: 'start' });
 						}
 					})
 					.catch(function () {
-						// Fail silently when offline or backend unreachable.
+						state.failedPage = page;
+						showLoadMessage(labels.loadError);
+						if (retryBtn) {
+							retryBtn.hidden = false;
+						}
+					})
+					.finally(function () {
+						state.loading = false;
+						if (submitBtn) {
+							submitBtn.disabled = false;
+						}
 					});
+			}
+
+			if (retryBtn) {
+				retryBtn.addEventListener('click', function () {
+					if (state.failedPage !== null) {
+						fetchComments(state.failedPage, true);
+					}
+				});
 			}
 
 			// Recall saved commenter cookies.
@@ -985,7 +1037,7 @@
 			if (form) {
 				form.addEventListener('submit', function (event) {
 					event.preventDefault();
-					if (state.submitting) {
+					if (state.loading || state.submitting) {
 						return;
 					}
 					var nameVal = authorInput ? authorInput.value.trim() : '';
@@ -1080,7 +1132,7 @@
 				});
 			}
 
-			fetchComments(false);
+			fetchComments(1, false);
 		})(commentArea);
 	}
 
@@ -1103,6 +1155,7 @@
 			var countOther = root.getAttribute('data-count-other') || '%s results found';
 			var statusLabel = root.getAttribute('data-status-label') || 'Status';
 			var loadingLabel = root.getAttribute('data-loading') || 'Loading index…';
+			var errorLabel = root.getAttribute('data-error') || 'Unable to load the search index. Submit the search to try again.';
 			var promptLabel = root.getAttribute('data-prompt') || 'Enter keywords to search the archive.';
 			var readLabel = root.getAttribute('data-read-tpl') || '%s min read';
 			var wordsOne = root.getAttribute('data-words-one') || '%s word';
@@ -1110,6 +1163,7 @@
 
 			var cached = null;
 			var pendingFetch = null;
+			var queryVersion = 0;
 
 			function escapeRegex(str) {
 				return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1279,8 +1333,14 @@
 							return res.json();
 						})
 						.then(function (data) {
-							cached = Array.isArray(data) ? data : [];
+							if (!Array.isArray(data)) {
+								throw new Error('Invalid search index');
+							}
+							cached = data;
 							return cached;
+						})
+						.finally(function () {
+							pendingFetch = null;
 						});
 				}
 				return pendingFetch;
@@ -1288,6 +1348,7 @@
 
 			function runSearch(rawQuery, pushUrl) {
 				var q = String(rawQuery || '').trim();
+				var version = ++queryVersion;
 				if (pushUrl && window.history && window.history.replaceState) {
 					var url = new URL(window.location.href);
 					url.searchParams.delete('q');
@@ -1303,17 +1364,18 @@
 					headingEl.textContent = q ? titleQuery.replace('%s', q) : titleDefault;
 				}
 
+				if (headerEl) {
+					headerEl.classList.remove('section-header--flush');
+				}
+				if (resultsEl) {
+					resultsEl.textContent = '';
+					resultsEl.hidden = true;
+				}
+				if (emptyEl) {
+					emptyEl.hidden = true;
+				}
+
 				if (!q) {
-					if (headerEl) {
-						headerEl.classList.remove('section-header--flush');
-					}
-					if (resultsEl) {
-						resultsEl.textContent = '';
-						resultsEl.hidden = true;
-					}
-					if (emptyEl) {
-						emptyEl.hidden = true;
-					}
 					if (countEl) {
 						countEl.textContent = promptLabel;
 					}
@@ -1326,6 +1388,9 @@
 
 				loadIndex()
 					.then(function (items) {
+						if (version !== queryVersion) {
+							return;
+						}
 						var tokens = q.split(/\s+/).filter(Boolean);
 						var lowerTokens = tokens.map(function (t) {
 							return t.toLowerCase();
@@ -1373,18 +1438,13 @@
 							countEl.textContent = formatCount(countOne, countOther, scored.length);
 						}
 
-						if (resultsEl) {
-							resultsEl.textContent = '';
-							if (scored.length > 0) {
-								var frag = document.createDocumentFragment();
-								scored.forEach(function (entry) {
-									frag.appendChild(buildResultRow(entry.item, tokens));
-								});
-								resultsEl.appendChild(frag);
-								resultsEl.hidden = false;
-							} else {
-								resultsEl.hidden = true;
-							}
+						if (resultsEl && scored.length > 0) {
+							var frag = document.createDocumentFragment();
+							scored.forEach(function (entry) {
+								frag.appendChild(buildResultRow(entry.item, tokens));
+							});
+							resultsEl.appendChild(frag);
+							resultsEl.hidden = false;
 						}
 
 						if (headerEl) {
@@ -1395,11 +1455,8 @@
 						}
 					})
 					.catch(function () {
-						if (countEl) {
-							countEl.textContent = formatCount(countOne, countOther, 0);
-						}
-						if (emptyEl) {
-							emptyEl.hidden = false;
+						if (version === queryVersion && countEl) {
+							countEl.textContent = errorLabel;
 						}
 					});
 			}
@@ -1412,6 +1469,7 @@
 					runSearch(inputEl.value, true);
 				});
 				inputEl.addEventListener('input', function () {
+					queryVersion += 1;
 					window.clearTimeout(debounceId);
 					debounceId = window.setTimeout(function () {
 						runSearch(inputEl.value, true);
@@ -1451,13 +1509,15 @@
 			];
 			var loadingText = root.getAttribute('data-loading') || 'Loading…';
 			var moreText = root.getAttribute('data-load-more') || 'Load more';
+			var errorText = root.getAttribute('data-error') || 'Unable to load the shelf.';
+			var retryText = root.getAttribute('data-retry') || 'Try again';
 			var emptyText = root.getAttribute('data-empty') || 'No items found.';
 			var endText = root.getAttribute('data-end') || 'End of shelf.';
 
 			var state = {
 				type: 'movie',
 				status: 'done',
-				paged: 1,
+				paged: 0,
 				loading: false,
 				finished: false,
 				subjects: []
@@ -1479,6 +1539,8 @@
 			footEl.className = 'db--foot';
 			var statusEl = document.createElement('p');
 			statusEl.className = 'db--status';
+			statusEl.setAttribute('role', 'status');
+			statusEl.tabIndex = -1;
 			var moreBtn = document.createElement('button');
 			moreBtn.type = 'button';
 			moreBtn.className = 'db--load-more';
@@ -1529,12 +1591,11 @@
 				});
 			}
 
-			function renderList() {
-				listEl.textContent = '';
+			function renderList(subjects) {
 				var groups = [];
 				var groupMap = Object.create(null);
 
-				state.subjects.forEach(function (item) {
+				subjects.forEach(function (item) {
 					var rawDate = String(item.create_time || '');
 					var d = new Date(rawDate);
 					var yr = isNaN(d.getTime()) ? '—' : String(d.getFullYear());
@@ -1634,17 +1695,19 @@
 					row.appendChild(grid);
 					frag.appendChild(row);
 				});
+				listEl.textContent = '';
 				listEl.appendChild(frag);
 			}
 
 			function loadPage() {
+				var page = state.paged + 1;
 				state.loading = true;
-				moreBtn.disabled = true;
+				moreBtn.setAttribute('aria-disabled', 'true');
 				statusEl.textContent = loadingText;
 				statusEl.hidden = false;
 
 				var qs = new URLSearchParams({
-					paged: String(state.paged),
+					paged: String(page),
 					type: state.type,
 					status: state.status
 				});
@@ -1657,32 +1720,42 @@
 						return res.json();
 					})
 					.then(function (data) {
-						var rows = data && Array.isArray(data.results) ? data.results : [];
+						if (!data || !Array.isArray(data.results)) {
+							throw new Error('Invalid shelf response');
+						}
+						var rows = data.results;
 						if (rows.length > 0) {
-							state.subjects = state.subjects.concat(rows);
-							renderList();
+							var subjects = state.subjects.concat(rows);
+							renderList(subjects);
+							state.subjects = subjects;
 							statusEl.hidden = true;
 							moreBtn.hidden = false;
-							moreBtn.disabled = false;
+							moreBtn.textContent = moreText;
 						} else {
 							state.finished = true;
-							moreBtn.hidden = true;
 							statusEl.textContent = state.subjects.length > 0 ? endText : emptyText;
 							statusEl.hidden = false;
+							if (document.activeElement === moreBtn) {
+								statusEl.focus({ preventScroll: true });
+							}
+							moreBtn.hidden = true;
 						}
+						state.paged = page;
 					})
 					.catch(function () {
-						moreBtn.hidden = true;
-						statusEl.textContent = state.subjects.length > 0 ? '' : emptyText;
-						statusEl.hidden = !statusEl.textContent;
+						statusEl.textContent = errorText;
+						statusEl.hidden = false;
+						moreBtn.textContent = retryText;
+						moreBtn.hidden = false;
 					})
 					.finally(function () {
 						state.loading = false;
+						moreBtn.removeAttribute('aria-disabled');
 					});
 			}
 
 			function resetAndLoad() {
-				state.paged = 1;
+				state.paged = 0;
 				state.finished = false;
 				state.subjects = [];
 				listEl.textContent = '';
@@ -1695,7 +1768,6 @@
 				if (state.loading || state.finished) {
 					return;
 				}
-				state.paged += 1;
 				loadPage();
 			});
 

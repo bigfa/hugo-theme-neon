@@ -14,40 +14,8 @@
 {{- $prevArrow := cond $isRTL "→" "←" -}}
 {{- $nextArrow := cond $isRTL "←" "→" -}}
 
-{{- /* Optional explicit cover plate (skip section-cascaded default & images already repeated in prose) */ -}}
-{{- $showSingleCover := partial "fn/opt-bool.html" (dict "key" "showSingleCover" "default" true) -}}
-{{- if isset .Params "showCover" -}}{{- $showSingleCover = .Params.showCover -}}{{- end -}}
-{{- $secCover := "" -}}
-{{- with .CurrentSection -}}
-  {{- with .Params.cover -}}{{- $secCover = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
-{{- end -}}
-{{- $coverRaw := strings.TrimSpace (printf "%v" (.Params.cover | default .Params.image | default "")) -}}
-{{- if and (ne $coverRaw "") (not (.Params.showCover | default false)) -}}
-  {{- if or (and (ne $secCover "") (eq $coverRaw $secCover)) (strings.Contains .RawContent $coverRaw) -}}
-    {{- $coverRaw = "" -}}
-  {{- end -}}
-{{- end -}}
-{{- $coverSrc := "" -}}
-{{- $coverW := 0 -}}
-{{- $coverH := 0 -}}
+{{- $cover := partialCached "fn/single-cover.html" . .RelPermalink -}}
 {{- $coverCaption := strings.TrimSpace (printf "%v" (.Params.coverCaption | default "")) -}}
-{{- if and $showSingleCover (ne $coverRaw "") -}}
-  {{- if eq (len (findRE `(?i)^(https?://|//|data:)` $coverRaw)) 0 -}}
-    {{- with .Resources.Get $coverRaw -}}
-      {{- if eq .ResourceType "image" -}}
-        {{- $coverSrc = .RelPermalink -}}
-        {{- if not (in (slice "svg" "ico") .MediaType.SubType) -}}
-          {{- $coverW = .Width -}}
-          {{- $coverH = .Height -}}
-        {{- end -}}
-      {{- end -}}
-    {{- else -}}
-      {{- if strings.HasPrefix $coverRaw "/" -}}{{- $coverSrc = $coverRaw -}}{{- end -}}
-    {{- end -}}
-  {{- else if gt (len (findRE `(?i)^(https?://|//)` $coverRaw)) 0 -}}
-    {{- $coverSrc = $coverRaw -}}
-  {{- end -}}
-{{- end -}}
 
 {{- /* Table of Contents */ -}}
 {{- $showToc := partial "fn/opt-bool.html" (dict "key" "toc" "default" true) -}}
@@ -141,13 +109,13 @@
       </header>
     </div>
 
-    {{- if ne $coverSrc "" }}
+    {{- if ne $cover.src "" }}
     <div class="single-plate-wrap">
       <figure class="single-plate">
         <img
-          src="{{ $coverSrc | safeURL }}"
+          src="{{ $cover.src | safeURL }}"
           alt="{{ $coverCaption | default .Title }}"
-          {{- if gt $coverW 0 }} width="{{ $coverW }}" height="{{ $coverH }}"{{ end }}
+          {{- if gt $cover.width 0 }} width="{{ $cover.width }}" height="{{ $cover.height }}"{{ end }}
           loading="eager"
           fetchpriority="high"
           decoding="async"

@@ -12,23 +12,36 @@
     {{- if not .Err -}}
       {{- with .Value -}}
         {{- with try (. | transform.Unmarshal) -}}
-          {{- if and (not .Err) .Value -}}
+          {{- if and (not .Err) (reflect.IsMap .Value) -}}
             {{- $sub := .Value -}}
             {{- if $sub.name -}}
-              {{- $score := float ($sub.douban_score | default 0) -}}
+              {{- $score := 0.0 -}}
+              {{- with try (float ($sub.douban_score | default 0)) -}}{{- if not .Err -}}{{- $score = .Value -}}{{- end -}}{{- end -}}
+              {{- $cardURL := $dest -}}
+              {{- with try (urls.Parse (printf "%v" ($sub.link | default ""))) -}}
+                {{- if and (not .Err) .Value.Hostname (in (slice "http" "https") (lower .Value.Scheme)) -}}
+                  {{- $cardURL = .Value.String -}}
+                {{- end -}}
+              {{- end -}}
+              {{- $posterURL := "" -}}
+              {{- with try (urls.Parse (printf "%v" ($sub.poster | default ""))) -}}
+                {{- if and (not .Err) .Value.Hostname (in (slice "http" "https") (lower .Value.Scheme)) -}}
+                  {{- $posterURL = .Value.String -}}
+                {{- end -}}
+              {{- end -}}
               {{- $pct := math.Min 100 (math.Max 0 (mul $score 10)) -}}
               {{- $renderedCard = true -}}
 <div class="doulist-item">
   <div class="doulist-subject">
-    {{- with $sub.poster }}
+    {{- with $posterURL }}
     <div class="doulist-post">
-      <img decoding="async" loading="lazy" referrerpolicy="no-referrer" src="{{ . | safeURL }}" alt="{{ $sub.name }}">
+      <img decoding="async" loading="lazy" referrerpolicy="no-referrer" src="{{ . }}" alt="{{ $sub.name }}">
     </div>
     {{- end }}
     <div class="doulist-content">
       <span class="doulist-eyebrow">Douban · {{ i18n (printf "neon_db_%s" $dbType) | default $dbType }}</span>
       <div class="doulist-title">
-        <a href="{{ ($sub.link | default $dest) | safeURL }}" target="_blank" rel="external nofollow noopener noreferrer">{{ $sub.name }}</a>
+        <a href="{{ $cardURL }}" target="_blank" rel="external nofollow noopener noreferrer">{{ $sub.name }}</a>
       </div>
       {{- if gt $score 0 }}
       <div class="doulist-rating">
@@ -51,6 +64,32 @@
 {{- end -}}
 
 {{- if not $renderedCard -}}
-  {{- $isExt := gt (len (findRE `(?i)^https?://` $dest)) 0 -}}
-  <a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $isExt }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Text | safeHTML }}</a>
+  {{- $href := "" -}}
+  {{- $isExt := false -}}
+  {{- $page := .PageInner -}}
+  {{- with try (urls.Parse $dest) -}}
+    {{- if not .Err -}}
+      {{- $link := .Value -}}
+      {{- $scheme := lower $link.Scheme -}}
+      {{- if or (not $link.IsAbs) (in (slice "http" "https" "mailto") $scheme) -}}
+        {{- $href = $link.String -}}
+        {{- $isExt = and $link.Hostname (in (slice "" "http" "https") $scheme) -}}
+        {{- if strings.HasPrefix $dest "#" -}}
+          {{- $href = printf "%s%s" $page.RelPermalink $link.String -}}
+        {{- else if and (not $link.IsAbs) (not $link.Host) $link.Path -}}
+          {{- $path := strings.TrimPrefix "./" $link.Path -}}
+          {{- with or ($page.GetPage $path) ($page.Resources.Get $path) (resources.Get $path) -}}
+            {{- $href = .RelPermalink -}}
+            {{- with $link.RawQuery -}}{{- $href = printf "%s?%s" $href . -}}{{- end -}}
+            {{- with $link.EscapedFragment -}}{{- $href = printf "%s#%s" $href . -}}{{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if or $href (eq $dest "") -}}
+    <a href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $isExt }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Text }}</a>
+  {{- else -}}
+    {{- .Text -}}
+  {{- end -}}
 {{- end -}}

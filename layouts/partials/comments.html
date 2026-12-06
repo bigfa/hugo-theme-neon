@@ -9,7 +9,6 @@
     {{- $postId = md5 $.RelPermalink -}}
   {{- end -}}
 {{- end -}}
-{{- $siteAuthor := strings.TrimSpace (printf "%v" (.Params.author | default site.Params.authorName | default "")) -}}
 {{- $postLink := strings.TrimSuffix "/" .Permalink -}}
 {{- $replyTitle := i18n "neon_leave_response" | default "Leave a response" -}}
 {{- $submitLabel := i18n "neon_post_response" | default "Post response" -}}
@@ -21,7 +20,6 @@
   aria-label="{{ i18n "neon_comments" | default "Comments" }}"
   data-api="{{ $api }}"
   data-id="{{ $postId }}"
-  data-author="{{ $siteAuthor }}"
   data-count-one="{{ i18n "neon_response_count" 1 | default "%s response" }}"
   data-count-other="{{ i18n "neon_response_count" 2 | default "%s responses" }}"
   data-reply="{{ i18n "neon_reply" | default "Reply" }}"
@@ -36,9 +34,11 @@
   data-success="{{ i18n "neon_comment_success" | default "Response posted." }}"
   data-error="{{ i18n "neon_comment_error" | default "Unable to post response. Please try again." }}"
   data-required="{{ i18n "neon_comment_required" | default "Please fill in all required fields." }}"
+  data-loading="{{ i18n "neon_loading" | default "Loading…" }}"
+  data-load-error="{{ i18n "neon_comments_load_error" | default "Unable to load responses." }}"
 >
   <header class="comments-header" hidden>
-    <h2 class="comments-title">
+    <h2 class="comments-title" tabindex="-1">
       <span class="neon-eyebrow-mark" aria-hidden="true"></span>
       <span>{{ i18n "neon_responses" | default "Responses" }}</span>
     </h2>
@@ -54,11 +54,13 @@
   <ol class="comment-list" hidden></ol>
 
   <nav class="comment-navigation" aria-label="{{ i18n "neon_comments_pagination" | default "Comments pagination" }}" hidden></nav>
+  <p class="neon-comments-status" data-comment-load-message role="status" hidden></p>
+  <button type="button" data-comment-load-retry hidden>{{ i18n "neon_retry" | default "Try again" }}</button>
 
   <span class="neon-respond-anchor" aria-hidden="true"></span>
 
   <div id="respond" class="comment-respond">
-    <h2 id="reply-title" class="comment-reply-title" role="heading" aria-level="2">
+    <h2 id="reply-title" class="comment-reply-title" role="heading" aria-level="2" tabindex="-1">
       <span class="neon-reply-title-text">{{ $replyTitle }}</span>
       <small>
         <button type="button" id="cancel-comment-reply-link" hidden>{{ i18n "neon_cancel_reply" | default "Cancel reply" }}</button>

@@ -3,8 +3,7 @@
 {{- $homeIntro := strings.TrimSpace (printf "%v" (site.Params.homeIntro | default "")) -}}
 {{- $showLead := partial "fn/opt-bool.html" (dict "key" "showLeadPost" "default" true) -}}
 {{- $allPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
-{{- $homePages := partialCached "fn/home-pages.html" . site.Language.Lang -}}
-{{- $paginator := .Paginate $homePages -}}
+{{- $paginator := partial "fn/list-paginator.html" . -}}
 {{- $isFirst := eq $paginator.PageNumber 1 -}}
 {{- $totalCount := len $allPages -}}
 {{- $firstYear := now.Year -}}

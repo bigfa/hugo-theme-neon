@@ -283,6 +283,8 @@ neon_comment_required:
   other: "Please fill in all required fields."
 neon_comments_noscript:
   other: "Enable JavaScript to view and post responses."
+neon_comments_load_error:
+  other: "Unable to load responses."
 
 neon_archives:
   other: "Archives"
@@ -364,6 +366,8 @@ neon_search_count:
   other: "%s results found"
 neon_loading_index:
   other: "Loading index…"
+neon_search_index_error:
+  other: "Unable to load the search index. Submit the search to try again."
 neon_search_prompt:
   other: "Enter keywords to search the archive."
 neon_search_noscript:
@@ -394,8 +398,12 @@ neon_db_mark:
   other: "Wish"
 neon_loading:
   other: "Loading…"
+neon_retry:
+  other: "Try again"
 neon_load_more:
   other: "Load more"
+neon_db_load_error:
+  other: "Unable to load the shelf."
 neon_db_empty:
   other: "No items to display."
 neon_db_end:

@@ -1,7 +1,7 @@
 {{- /*
   Resolve list thumbnail image for a page (page resource Fill, external cover/image param,
   or optional first <img> in rendered content), with CDN 1x/2x srcset support.
-  Input dict: page (Page), size ("neon-lead-plate" | "neon-entry-thumb" | "neon-related-thumb"), force (bool optional).
+  Input dict: page, size, force (optional), skipBody (optional, for previews rendered inside shortcodes).
 */ -}}
 {{- $page := .page -}}
 {{- $size := .size | default "neon-entry-thumb" -}}
@@ -67,7 +67,7 @@
   {{- end -}}
 
   {{- /* Fallback to first <img> in rendered content if enabled */ -}}
-  {{- if and (not $handled) (eq $raw "") (partial "fn/opt-bool.html" (dict "key" "fallbackFirstImage" "default" true)) -}}
+  {{- if and (not .skipBody) (not $handled) (eq $raw "") (partial "fn/opt-bool.html" (dict "key" "fallbackFirstImage" "default" true)) -}}
     {{- $clean := replaceRE `(?is)<pre\b[^>]*>.*?</pre>` "" (printf "%s" $page.Content) -}}
     {{- $clean = replaceRE `(?is)<code\b[^>]*>.*?</code>` "" $clean -}}
     {{- $imgs := findRE `(?i)<img\b[^>]+>` $clean -}}

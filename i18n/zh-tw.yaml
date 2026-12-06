@@ -271,6 +271,8 @@ neon_comment_required:
   other: "請完整填寫稱呼、有效信箱與內容。"
 neon_comments_noscript:
   other: "請啟用 JavaScript 以瀏覽與發表回應。"
+neon_comments_load_error:
+  other: "無法載入回應。"
 
 neon_archives:
   other: "彙整"
@@ -346,6 +348,8 @@ neon_search_count:
   other: "找到 %s 筆結果"
 neon_loading_index:
   other: "正在載入索引…"
+neon_search_index_error:
+  other: "無法載入搜尋索引，請重新送出搜尋。"
 neon_search_prompt:
   other: "輸入關鍵字以檢索全站文章。"
 neon_search_noscript:
@@ -375,10 +379,14 @@ neon_db_mark:
   other: "想看"
 neon_loading:
   other: "載入中…"
+neon_retry:
+  other: "重試"
 neon_load_more:
   other: "載入更多"
 neon_db_empty:
   other: "尚無紀錄。"
+neon_db_load_error:
+  other: "無法載入收藏。"
 neon_db_end:
   other: "已至書架末尾。"
 neon_db_noscript:

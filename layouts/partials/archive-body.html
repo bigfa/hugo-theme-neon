@@ -1,9 +1,7 @@
 {{- /* Shared list view for sections (post, memo, etc.) and taxonomy term pages */ -}}
 {{- $page := . -}}
-{{- $visible := where .Pages "Params.hidden" "ne" true -}}
-{{- $visible = $visible.ByDate.Reverse -}}
-{{- $total := len $visible -}}
-{{- $paginator := .Paginate $visible -}}
+{{- $paginator := partial "fn/list-paginator.html" . -}}
+{{- $total := $paginator.TotalNumberOfElements -}}
 {{- $homeLayout := lower (printf "%v" (site.Params.homeLayout | default "editorial")) -}}
 {{- $isStream := ne $homeLayout "index" -}}
 {{- $archivesUrl := partial "fn/page-url.html" (dict "layout" "archives") -}}
@@ -41,7 +39,7 @@
 
     {{- if ne $desc "" }}
       <div class="section-desc"><p>{{ $desc }}</p></div>
-    {{- else if ne (strings.TrimSpace (.Content | plainify)) "" }}
+    {{- else if ne (strings.TrimSpace .Content) "" }}
       <div class="section-desc">{{ .Content }}</div>
     {{- end }}
 

@@ -1,0 +1,8 @@
+{{- /* Use the same collection for the list body and its page metadata. */ -}}
+{{- $pages := .Pages -}}
+{{- if .IsHome -}}
+  {{- $pages = partialCached "fn/home-pages.html" . site.Language.Name -}}
+{{- else -}}
+  {{- $pages = (where $pages "Params.hidden" "ne" true).ByDate.Reverse -}}
+{{- end -}}
+{{- return (.Paginate $pages) -}}

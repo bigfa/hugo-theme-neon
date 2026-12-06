@@ -3,7 +3,7 @@
 {{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
 {{- $extArrow := cond $isRTL "↖" "↗" -}}
 {{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
-{{- $contentRaw := strings.TrimSpace (.Content | plainify) -}}
+{{- $hasContent := ne (strings.TrimSpace .Content) "" -}}
 
 {{- /* Collect groups from .Params.linkGroups, .Params.links (flat or .group), or site.Data.links */ -}}
 {{- $groups := slice -}}
@@ -28,8 +28,9 @@
     {{- $valid := slice -}}
     {{- range ($g.items | default slice) -}}
       {{- $u := strings.TrimSpace (printf "%v" (.link | default .url | default "")) -}}
-      {{- if gt (len (findRE `(?i)^https?://` $u)) 0 -}}
-        {{- $valid = $valid | append . -}}
+      {{- $parsed := try (urls.Parse $u) -}}
+      {{- if and (not $parsed.Err) (in (slice "http" "https") (lower $parsed.Value.Scheme)) (ne $parsed.Value.Hostname "") -}}
+        {{- $valid = $valid | append (dict "item" . "url" $u "host" $parsed.Value.Hostname) -}}
         {{- $totalLinks = add $totalLinks 1 -}}
         {{- $r := strings.TrimSpace (printf "%v" (.rss | default .feed | default "")) -}}
         {{- if gt (len (findRE `(?i)^https?://` $r)) 0 -}}{{- $rssCount = add $rssCount 1 -}}{{- end -}}
@@ -45,7 +46,9 @@
   {{- $groupMap := dict -}}
   {{- range $rawFlat -}}
     {{- $u := strings.TrimSpace (printf "%v" (.link | default .url | default "")) -}}
-    {{- if gt (len (findRE `(?i)^https?://` $u)) 0 -}}
+    {{- $parsed := try (urls.Parse $u) -}}
+    {{- if and (not $parsed.Err) (in (slice "http" "https") (lower $parsed.Value.Scheme)) (ne $parsed.Value.Hostname "") -}}
+      {{- $entry := dict "item" . "url" $u "host" $parsed.Value.Hostname -}}
       {{- $totalLinks = add $totalLinks 1 -}}
       {{- $r := strings.TrimSpace (printf "%v" (.rss | default .feed | default "")) -}}
       {{- if gt (len (findRE `(?i)^https?://` $r)) 0 -}}{{- $rssCount = add $rssCount 1 -}}{{- end -}}
@@ -54,10 +57,10 @@
       {{- $key := cond (ne $gName "") $gName "__default__" -}}
       {{- if not (isset $groupMap $key) -}}
         {{- $groupOrder = $groupOrder | append $key -}}
-        {{- $groupMap = merge $groupMap (dict $key (slice .)) -}}
+        {{- $groupMap = merge $groupMap (dict $key (slice $entry)) -}}
       {{- else -}}
         {{- $prev := index $groupMap $key -}}
-        {{- $groupMap = merge $groupMap (dict $key ($prev | append .)) -}}
+        {{- $groupMap = merge $groupMap (dict $key ($prev | append $entry)) -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
@@ -151,11 +154,12 @@
           {{- end }}
 
           <ul class="links-directory">
-            {{- range $item := $grp.items -}}
-              {{- $url := strings.TrimSpace (printf "%v" ($item.link | default $item.url | default "")) -}}
+            {{- range $entry := $grp.items -}}
+              {{- $item := $entry.item -}}
+              {{- $url := $entry.url -}}
               {{- $name := strings.TrimSpace (printf "%v" ($item.title | default $item.name | default "")) -}}
               {{- $itemDesc := strings.TrimSpace (printf "%v" ($item.description | default "")) -}}
-              {{- $host := replaceRE `(?i)^www\.` "" (urls.Parse $url).Hostname -}}
+              {{- $host := replaceRE `(?i)^www\.` "" $entry.host -}}
               {{- $display := cond (ne $name "") $name $host -}}
               {{- $rssRaw := strings.TrimSpace (printf "%v" ($item.rss | default $item.feed | default "")) -}}
               {{- $rssUrl := cond (gt (len (findRE `(?i)^https?://` $rssRaw)) 0) $rssRaw "" -}}
@@ -232,7 +236,7 @@
     </div>
     {{- end }}
 
-    {{- if ne $contentRaw "" }}
+    {{- if $hasContent }}
       <div class="neon-prose neon-links-prose{{ if $hasLinks }} neon-links-prose--after{{ end }}">
         {{ .Content }}
       </div>

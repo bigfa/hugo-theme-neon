@@ -71,7 +71,7 @@
 {{- $tagsPage := site.GetPage "/tags" -}}
 {{- $archivesUrl := partial "fn/page-url.html" (dict "layout" "archives") -}}
 {{- $pageDesc := strings.TrimSpace (printf "%v" ($page.Params.description | default $page.Params.subtitle | default "")) -}}
-{{- $contentRaw := strings.TrimSpace ($page.Content | plainify) -}}
+{{- $hasContent := ne (strings.TrimSpace $page.Content) "" -}}
 {{- $heading := $page.Title -}}
 {{- if eq (lower $heading) "categories" -}}
   {{- $heading = i18n "neon_categories" | default "Categories" -}}
@@ -199,7 +199,7 @@
       {{- partial "content-none.html" (dict "isSearch" false) -}}
     {{- end }}
 
-    {{- if ne $contentRaw "" }}
+    {{- if $hasContent }}
     <div class="single-column cats-prose">
       <div class="neon-prose">
         {{ $page.Content }}

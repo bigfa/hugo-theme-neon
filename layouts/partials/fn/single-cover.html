@@ -1,0 +1,35 @@
+{{- /* Resolve the cover actually displayed above a single entry. */ -}}
+{{- $cover := dict "src" "" "width" 0 "height" 0 -}}
+{{- $show := partial "fn/opt-bool.html" (dict "key" "showSingleCover" "default" true) -}}
+{{- if isset .Params "showcover" -}}{{- $show = .Params.showCover -}}{{- end -}}
+{{- $raw := strings.TrimSpace (printf "%v" (.Params.cover | default .Params.image | default "")) -}}
+{{- if and $show (ne $raw "") -}}
+  {{- $sectionCover := "" -}}
+  {{- with .CurrentSection -}}
+    {{- with .Params.cover -}}{{- $sectionCover = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
+  {{- end -}}
+  {{- $repeated := or (eq $raw $sectionCover) (strings.Contains .RawContent $raw) -}}
+  {{- if or (.Params.showCover | default false) (not $repeated) -}}
+    {{- if findRE `(?i)^(https?://|//)` $raw -}}
+      {{- $parsed := try (urls.Parse $raw) -}}
+      {{- if and (not $parsed.Err) $parsed.Value.Hostname -}}
+        {{- $cover = dict "src" $raw "width" 0 "height" 0 -}}
+      {{- end -}}
+    {{- else if not (strings.HasPrefix (lower $raw) "data:") -}}
+      {{- with .Resources.Get $raw -}}
+        {{- if eq .ResourceType "image" -}}
+          {{- if in (slice "svg" "ico") .MediaType.SubType -}}
+            {{- $cover = dict "src" .RelPermalink "width" 0 "height" 0 -}}
+          {{- else -}}
+            {{- $cover = dict "src" .RelPermalink "width" .Width "height" .Height -}}
+          {{- end -}}
+        {{- end -}}
+      {{- else -}}
+        {{- if strings.HasPrefix $raw "/" -}}
+          {{- $cover = dict "src" $raw "width" 0 "height" 0 -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $cover -}}

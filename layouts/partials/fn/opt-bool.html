@@ -1,4 +1,4 @@
-{{- $key := .key -}}
+{{- $key := lower .key -}}
 {{- $val := .default -}}
 {{- if isset site.Params $key -}}
   {{- $raw := index site.Params $key -}}

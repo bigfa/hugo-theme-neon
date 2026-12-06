@@ -36,19 +36,19 @@
             {{- end }}
 
             {{- if hugo.IsMultilingual }}
-              {{- $curLang := site.Language.Lang -}}
+              {{- $curLang := site.Language.Name -}}
               {{- $pageTrans := dict -}}
               {{- range .AllTranslations -}}
-                {{- $pageTrans = merge $pageTrans (dict .Language.Lang .RelPermalink) -}}
+                {{- $pageTrans = merge $pageTrans (dict .Language.Name .Permalink) -}}
               {{- end -}}
               <ul class="footer-lang-list" aria-label="{{ i18n "neon_languages" | default "Languages" }}">
                 {{- range hugo.Sites -}}
                   {{- $langObj := .Language -}}
-                  {{- $lang := $langObj.Lang -}}
+                  {{- $lang := $langObj.Name -}}
                   {{- $label := $langObj.Label | default $lang -}}
                   {{- $target := index $pageTrans $lang -}}
                   {{- if not $target -}}
-                    {{- $target = .Home.RelPermalink -}}
+                    {{- $target = .Home.Permalink -}}
                   {{- end -}}
                   <li>
                     {{- if eq $lang $curLang -}}

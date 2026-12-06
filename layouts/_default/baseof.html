@@ -4,7 +4,7 @@
 {{- $font := lower (printf "%v" (site.Params.fontPreset | default "system")) -}}
 {{- if not (in (slice "system" "mono-meta") $font) -}}{{- $font = "system" -}}{{- end -}}
 {{- $verticalMark := i18n "neon_vertical_mark" | default "Essay Notes" -}}
-{{- if isset site.Params "verticalMark" -}}
+{{- if isset site.Params "verticalmark" -}}
   {{- $verticalMark = strings.TrimSpace (printf "%v" (site.Params.verticalMark | default "")) -}}
 {{- end -}}
 {{- $bodyClasses := slice (printf "neon-paper-%s" $paper) (printf "neon-font-%s" $font) -}}

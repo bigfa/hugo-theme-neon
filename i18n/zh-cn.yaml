@@ -271,6 +271,8 @@ neon_comment_required:
   other: "请完整填写称呼、有效邮箱与内容。"
 neon_comments_noscript:
   other: "请启用 JavaScript 以浏览和发表回应。"
+neon_comments_load_error:
+  other: "无法载入回应。"
 
 neon_archives:
   other: "归档"
@@ -346,6 +348,8 @@ neon_search_count:
   other: "找到 %s 条结果"
 neon_loading_index:
   other: "正在载入索引…"
+neon_search_index_error:
+  other: "无法载入搜索索引，请重新提交搜索。"
 neon_search_prompt:
   other: "输入关键词以检索全站文章。"
 neon_search_noscript:
@@ -375,10 +379,14 @@ neon_db_mark:
   other: "想看"
 neon_loading:
   other: "载入中…"
+neon_retry:
+  other: "重试"
 neon_load_more:
   other: "加载更多"
 neon_db_empty:
   other: "暂无记录。"
+neon_db_load_error:
+  other: "无法载入收藏。"
 neon_db_end:
   other: "已至书架末尾。"
 neon_db_noscript:

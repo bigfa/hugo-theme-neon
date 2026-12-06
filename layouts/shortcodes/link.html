@@ -7,9 +7,23 @@
   {{- $serialMap := partialCached "fn/serial-map.html" . site.Language.Lang -}}
   {{- $serial := index $serialMap .RelPermalink | default "" -}}
   {{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
-  {{- $thumb := partial "fn/thumb.html" (dict "page" . "size" "neon-related-thumb") -}}
+  {{- /* Shortcodes may reference each other. Do not request another page's rendered content or summary here. */ -}}
+  {{- $thumb := partial "fn/thumb.html" (dict "page" . "size" "neon-related-thumb" "skipBody" true) -}}
   {{- $hasThumb := ne $thumb.src "" -}}
-  {{- $desc := partial "fn/excerpt.html" . -}}
+  {{- $desc := "" -}}
+  {{- $source := .Params.description | default .Params.summary | default (index (split .RawContent "<!--more-->") 0) -}}
+  {{- $snippet := replaceRE `(?s)\{\{(?:<.*?>|%.*?%)\}\}` "" (printf "%v" $source) | strings.Truncate 800 "" -}}
+  {{- with try (.RenderString $snippet) -}}
+    {{- if not .Err -}}
+      {{- $desc = strings.TrimSpace (replaceRE `\s+` " " (.Value | plainify | htmlUnescape)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $label := strings.TrimSpace (.Title | plainify | htmlUnescape) -}}
+  {{- if not $label -}}
+    {{- $status := i18n "neon_status" | default "Status" -}}
+    {{- $dateTimeFmt := i18n "neon_datetime_fmt" | default "2006.01.02 15:04" -}}
+    {{- $label = ($desc | strings.Truncate 46 "…") | default (printf "%s · %s" $status (.Date.Format $dateTimeFmt)) -}}
+  {{- end -}}
 <aside class="neon-mixtape{{ if $hasThumb }} has-thumb{{ end }}">
   <a href="{{ .RelPermalink }}" class="neon-mixtape-body">
     <span class="neon-mixtape-meta">
@@ -19,7 +33,7 @@
         <span>{{ $serial }}</span>
       {{- end }}
     </span>
-    <span class="neon-mixtape-title">{{ partial "fn/post-label.html" . }}</span>
+    <span class="neon-mixtape-title">{{ $label }}</span>
     {{- if ne $desc "" }}
       <span class="neon-mixtape-desc">{{ $desc | strings.Truncate 96 "…" }}</span>
     {{- end }}

@@ -1,13 +1,8 @@
 {{- $dest := .Destination -}}
 {{- $alt := .PlainText | default .Text -}}
 {{- $title := .Title -}}
-{{- $coverRaw := strings.TrimSpace (printf "%v" (.Page.Params.cover | default .Page.Params.image | default "")) -}}
-{{- $secCover := "" -}}
-{{- with .Page.CurrentSection -}}
-  {{- with .Params.cover -}}{{- $secCover = strings.TrimSpace (printf "%v" .) -}}{{- end -}}
-{{- end -}}
-{{- $hasCover := and (partial "fn/opt-bool.html" (dict "key" "showSingleCover" "default" true)) (ne $coverRaw "") (or (.Page.Params.showCover | default false) (and (not (and (ne $secCover "") (eq $coverRaw $secCover))) (not (strings.Contains .Page.RawContent $coverRaw)))) -}}
-{{- $isFirst := and (eq .Ordinal 0) (not $hasCover) -}}
+{{- $cover := partialCached "fn/single-cover.html" .Page .Page.RelPermalink -}}
+{{- $isFirst := and (eq .Ordinal 0) (not $cover.src) -}}
 {{- $w := 0 -}}
 {{- $h := 0 -}}
 {{- if eq (len (findRE `(?i)^(https?://|//|data:)` $dest)) 0 -}}
