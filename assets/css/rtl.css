@@ -280,13 +280,6 @@
 	}
 }
 
-@media (max-width: 560px) {
-	.archives-month-cnt {
-		margin-left: 0;
-		margin-right: auto;
-	}
-}
-
 .links-colophon,
 .cats-colophon {
 	padding-left: 0;
