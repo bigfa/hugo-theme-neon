@@ -3,13 +3,19 @@
 {{- $paginator := partial "fn/list-paginator.html" . -}}
 {{- $total := $paginator.TotalNumberOfElements -}}
 {{- $homeLayout := lower (printf "%v" (site.Params.homeLayout | default "editorial")) -}}
-{{- $isStream := ne $homeLayout "index" -}}
 {{- $archivesUrl := partial "fn/page-url.html" (dict "layout" "archives") -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $arrow := cond $isRTL "←" "→" -}}
 {{- $isCat := eq .Data.Singular "category" -}}
 {{- $isTag := eq .Data.Singular "tag" -}}
 {{- $isMemo := eq .Section "memo" -}}
+{{- $isCards := false -}}
+{{- if and $isCat (eq .Kind "term") -}}
+  {{- $card := or (eq .Layout "travel") (index .Params "_card") -}}
+  {{- if isset .Params "card" -}}
+    {{- $card = .Params.card -}}
+  {{- end -}}
+  {{- $isCards = in (slice "true" "1") (lower (strings.TrimSpace (printf "%v" $card))) -}}
+{{- end -}}
+{{- $isStream := and (not $isCards) (ne $homeLayout "index") -}}
 
 {{- $eyebrow := i18n "neon_archive" | default "Archive" -}}
 {{- if $isCat -}}
@@ -48,14 +54,20 @@
       {{- if and (ne $archivesUrl "") (ne $archivesUrl .RelPermalink) }}
         <span class="neon-meta-sep" aria-hidden="true">·</span>
         <a href="{{ $archivesUrl }}">
-          {{ i18n "neon_browse_archives" | default "Browse all archives" }} <span aria-hidden="true">{{ $arrow }}</span>
+          {{ i18n "neon_browse_archives" | default "Browse all archives" }} {{ partial "icon.html" "arrow-forward" }}
         </a>
       {{- end }}
     </div>
   </header>
 
   {{- if gt (len $paginator.Pages) 0 }}
-    {{- if $isStream }}
+    {{- if $isCards }}
+    <div class="category-post-grid">
+      {{- range $paginator.Pages }}
+        {{- partial "content-card.html" . -}}
+      {{- end }}
+    </div>
+    {{- else if $isStream }}
     <div class="entry-stream">
       {{- range $paginator.Pages }}
         {{- if partial "fn/is-status.html" . }}

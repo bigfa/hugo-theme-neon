@@ -1,6 +1,6 @@
 {{- $show := partial "fn/opt-bool.html" (dict "key" "showRelatedPosts" "default" true) -}}
 {{- if $show -}}
-  {{- $current := . -}}
+  {{- $mainSections := site.Params.mainSections | default (slice "post" "memo") -}}
   {{- $limit := 4 -}}
   {{- $picked := slice -}}
   {{- $seen := dict .RelPermalink true -}}
@@ -8,7 +8,7 @@
   {{- /* 1. Hugo built-in related posts (excludes hidden & status entries) */ -}}
   {{- $rel := site.RegularPages.Related . -}}
   {{- range $rel -}}
-    {{- if and (lt (len $picked) $limit) (not (index $seen .RelPermalink)) (ne .Params.hidden true) (not (partial "fn/is-status.html" .)) (in (site.Params.mainSections | default (slice "post" "memo")) .Section) -}}
+    {{- if and (lt (len $picked) $limit) (not (index $seen .RelPermalink)) (in $mainSections .Section) (ne .Params.hidden true) (not (partial "fn/is-status.html" .)) -}}
       {{- $picked = $picked | append . -}}
       {{- $seen = merge $seen (dict .RelPermalink true) -}}
     {{- end -}}
@@ -19,7 +19,7 @@
     {{- $cats := .GetTerms "categories" -}}
     {{- range $cats -}}
       {{- range .Pages.ByDate.Reverse -}}
-        {{- if and (lt (len $picked) $limit) (not (index $seen .RelPermalink)) (ne .Params.hidden true) (not (partial "fn/is-status.html" .)) -}}
+        {{- if and (lt (len $picked) $limit) (not (index $seen .RelPermalink)) (in $mainSections .Section) (ne .Params.hidden true) (not (partial "fn/is-status.html" .)) -}}
           {{- $picked = $picked | append . -}}
           {{- $seen = merge $seen (dict .RelPermalink true) -}}
         {{- end -}}

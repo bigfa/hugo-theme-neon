@@ -120,6 +120,15 @@ img {
 	height: auto;
 }
 
+.neon-icon {
+	display: inline-block;
+	width: 0.95em;
+	height: 0.95em;
+	flex-shrink: 0;
+	vertical-align: -0.14em;
+	overflow: visible;
+}
+
 a {
 	color: inherit;
 	text-decoration: none;
@@ -318,6 +327,8 @@ p {
 }
 
 .neon-inline-link .arrow {
+	display: inline-flex;
+	align-items: center;
 	transition: transform var(--neon-transition);
 }
 
@@ -422,25 +433,6 @@ p {
 
 .site-nav.is-measuring {
 	overflow: clip;
-}
-
-@media (scripting: enabled) {
-	.site-nav:not(.is-priority-ready) {
-		overflow: clip;
-	}
-
-	.site-nav:not(.is-priority-ready) .site-nav-list {
-		flex-wrap: nowrap;
-		flex-shrink: 0;
-	}
-
-	.site-nav:not(.is-priority-ready) .site-nav-list > li {
-		flex-shrink: 0;
-	}
-
-	.site-nav:not(.is-priority-ready) .site-nav-list > li > a {
-		white-space: nowrap;
-	}
 }
 
 .site-nav-list {
@@ -902,6 +894,7 @@ p {
 	margin-top: 1.05rem;
 	margin-bottom: 1.15rem;
 	font-size: clamp(1.5rem, 2.5vw, 2rem);
+	font-weight: 700;
 	line-height: 1.42;
 	letter-spacing: 0.01em;
 }
@@ -1009,6 +1002,7 @@ p {
 
 .entry-title {
 	font-size: clamp(1.12rem, 1.05rem + 0.35vw, 1.24rem);
+	font-weight: 700;
 	line-height: 1.5;
 	letter-spacing: 0.01em;
 	margin-bottom: 0.58rem;
@@ -1115,6 +1109,7 @@ p {
 
 .index-row.is-status .index-row-title {
 	font-size: 0.95rem;
+	font-weight: 400;
 	color: var(--neon-ink-soft);
 }
 
@@ -1122,8 +1117,9 @@ p {
 	padding-bottom: clamp(1.25rem, 2.8vw, 1.85rem);
 }
 
-.single-title--status {
+.single-title.single-title--status {
 	font-size: clamp(1.24rem, 1.9vw, 1.52rem);
+	font-weight: 600;
 }
 
 .single-essay--status .single-meta {
@@ -1243,6 +1239,7 @@ p {
 .index-row-title {
 	font-family: var(--neon-font-display);
 	font-size: 1.03rem;
+	font-weight: 600;
 	line-height: 1.55;
 	color: var(--neon-ink);
 	transition: color var(--neon-transition);
@@ -1354,6 +1351,15 @@ p {
 	color: var(--neon-faint);
 }
 
+.folio-pagination-item .page-arrow {
+	display: inline-flex;
+	align-items: center;
+	padding: 0;
+	border-bottom: 0;
+	color: inherit;
+	vertical-align: -0.14em;
+}
+
 /* ==========================================================================
    8. Archive / Search / Page Header
    ========================================================================== */
@@ -1373,6 +1379,10 @@ p {
 	font-size: clamp(1.5rem, 2.6vw, 2.02rem);
 	line-height: 1.38;
 	letter-spacing: 0.02em;
+}
+
+[data-search-heading] {
+	overflow-wrap: anywhere;
 }
 
 .section-desc {
@@ -1411,6 +1421,90 @@ p {
 	border-bottom: 1px solid var(--neon-accent);
 }
 
+/* Category post cards */
+.category-post-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: clamp(1.6rem, 4vw, 2.75rem) clamp(1.35rem, 3.5vw, 2.4rem);
+}
+
+.category-post-card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding-block-end: 1.25rem;
+	border-block-end: 1px solid var(--neon-rule-soft);
+	break-inside: avoid;
+}
+
+.category-post-card-cover {
+	display: block;
+	aspect-ratio: 16 / 10;
+	margin-block-end: 1rem;
+	border: 1px solid var(--neon-rule-soft);
+	background-color: var(--neon-paper-alt);
+	overflow: hidden;
+}
+
+.category-post-card-cover img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.category-post-card-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	overflow-wrap: anywhere;
+}
+
+.category-post-card-title {
+	margin: 0;
+	font-size: clamp(1.12rem, 1.04rem + 0.35vw, 1.3rem);
+	font-weight: 700;
+	line-height: var(--neon-leading-heading);
+	letter-spacing: 0.01em;
+}
+
+.category-post-card-title a:is(:hover, :focus-visible) {
+	color: var(--neon-accent);
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.category-post-card-excerpt {
+	margin: 0;
+	color: var(--neon-muted);
+	font-size: 0.92rem;
+	line-height: 1.75;
+}
+
+.category-post-card-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.2rem 0.55rem;
+	margin-block-start: auto;
+	padding-block-start: 0.35rem;
+	color: var(--neon-muted);
+	font-family: var(--neon-font-ui);
+	font-size: var(--neon-text-xs);
+	letter-spacing: 0.06em;
+	font-variant-numeric: tabular-nums;
+}
+
+body.neon-font-mono-meta .category-post-card-meta time {
+	font-family: var(--neon-font-mono);
+}
+
+@media (max-width: 640px) {
+	.category-post-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
 /* ==========================================================================
    9. Single Post & Reading Stage with Sticky TOC Rail
    ========================================================================== */
@@ -1438,6 +1532,7 @@ p {
 .single-title {
 	margin-top: 1.15rem;
 	font-size: clamp(1.58rem, 2.7vw, 2.12rem);
+	font-weight: 700;
 	line-height: 1.42;
 	letter-spacing: 0.01em;
 }
@@ -1675,6 +1770,7 @@ p {
 	}
 
 	.single-stage--with-toc .single-column {
+		width: 100%;
 		margin-inline: auto;
 	}
 
@@ -1977,6 +2073,15 @@ p {
 }
 
 /* Booktabs tables (horizontal rules only) */
+.neon-table-scroll {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.neon-prose :where(.neon-table-scroll) {
+	margin-block: 2.3em;
+}
+
 .neon-prose table,
 .neon-prose .wp-block-table table {
 	width: 100%;
@@ -1985,6 +2090,10 @@ p {
 	font-size: 0.9rem;
 	line-height: 1.65;
 	font-variant-numeric: tabular-nums;
+}
+
+.neon-prose .neon-table-scroll > table {
+	margin: 0;
 }
 
 .neon-prose .wp-block-table {
@@ -2281,6 +2390,8 @@ p {
 }
 
 .author-card-link .arrow {
+	display: inline-flex;
+	align-items: center;
 	transition: transform var(--neon-transition);
 }
 
@@ -2340,6 +2451,7 @@ p {
 .post-spread-title {
 	font-family: var(--neon-font-display);
 	font-size: 1rem;
+	font-weight: 600;
 	line-height: 1.5;
 	color: var(--neon-ink);
 	transition: color var(--neon-transition);
@@ -2450,7 +2562,7 @@ p {
 .related-item-title {
 	font-family: var(--neon-font-display);
 	font-size: 0.98rem;
-	font-weight: 500;
+	font-weight: 600;
 	line-height: 1.5;
 	letter-spacing: 0.01em;
 	color: var(--neon-ink);
@@ -2695,7 +2807,7 @@ p {
 
 .neon-comment-parent {
 	display: inline-flex;
-	align-items: baseline;
+	align-items: center;
 	gap: 0.22rem;
 	font-family: var(--neon-font-ui);
 	font-size: 0.72rem;
@@ -3555,7 +3667,7 @@ p {
 .archives-entry-title {
 	font-family: var(--neon-font-display);
 	font-size: 0.96rem;
-	font-weight: 500;
+	font-weight: 600;
 	line-height: 1.48;
 	letter-spacing: 0.01em;
 	color: var(--neon-ink);
@@ -4116,7 +4228,10 @@ p {
 }
 
 .links-card-arrow {
-	font-size: 0.72rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.86rem;
 	line-height: 1;
 	color: var(--neon-faint);
 	opacity: 0.55;
@@ -4558,7 +4673,7 @@ p {
 
 .cats-card-title a {
 	display: inline-flex;
-	align-items: baseline;
+	align-items: center;
 	gap: 0.35rem;
 	color: var(--neon-ink);
 	transition: color var(--neon-transition);
@@ -4570,6 +4685,8 @@ p {
 }
 
 .cats-card-arrow {
+	display: inline-flex;
+	align-items: center;
 	font-size: 0.84em;
 	color: var(--neon-faint);
 	opacity: 0;

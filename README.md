@@ -4,7 +4,7 @@ A minimalist, Japanese magazine and book-page inspired Hugo theme for long-form 
 
 - **Zero frameworks & zero npm builds**: pure native Go templates, handcrafted CSS bundled via Hugo Pipes (`Concat | minify | fingerprint`), and lightweight progressive-enhancement vanilla JS.
 - **No external font CDNs**: clean native sans-serif stack with tabular numerals and optional monospace date/index metadata (`fontPreset = "mono-meta"`).
-- **WCAG AA paper palettes**: `washi` (`#f7f5f0`, default), `shiro` (`#fbfbfa`), and `asagi` (`#f2f4f3`), paired with vermilion `#9e3b33` seal accents and `1px` hairline rules.
+- **WCAG AA paper palettes**: `washi` (`#f7f5f0`, default), `shiro` (`#fbfbfa`), `asagi` (`#f2f4f3`), and `pure` (`#ffffff`), paired with vermilion `#9e3b33` seal accents and `1px` hairline rules.
 - **Editorial features**: lead essay spread or yearly index catalog (`homeLayout`), homepage pinned/sticky posts (`weight: 1`, `sticky: true`, `pinned: true`, or `top: true`), consecutive essay serial numbers (`No. 001`), `memo` / `status` short-note stream with smart folding, sticky numbered TOC rail (`01` / `01.1`), author bio colophon, related reading (`01–04`), Priority+ desktop overflow menu (`More ▾`), inline SVG SNS icons (11 networks + RSS), copy-link button, RTL support, and print stylesheet.
 - **Compatible out of the box** with `actionDomain` threaded comments (`GET comment/list`, `POST comment/insert`), zero-dependency static `index.json` search, `{{< link "slug" >}}` post embed cards, Douban link cards & shelf (`dbAPIBase`), multilingual setups, and `gears`/`links`/`archives`/`about`/`now` page layouts.
 - **Thumbnail CDN rules**: built-in responsive `1x/2x` `srcset` URL rewriting for Upyun, Qiniu, Alibaba Cloud OSS, Tencent Cloud COS, or custom templates.
@@ -33,7 +33,7 @@ theme = "neon"
 
 ```toml
 # Appearance
-paperTone = "washi"            # "washi" | "shiro" | "asagi"
+paperTone = "washi"            # "washi" | "shiro" | "asagi" | "pure"
 accentColor = "#9e3b33"        # 3- or 6-digit hex
 fontPreset = "system"          # "system" | "mono-meta"
 verticalMark = "随笔札记"       # Set "" to hide wide-screen vertical margin mark
@@ -109,9 +109,39 @@ Set `layout:` in any page under `content/<lang>/page/`:
 - `now` — Living `/now` page with automatic freshness indicator.
 - `page` (default) — Minimal single page.
 
+### Category post cards
+
+Set `card: true` in a category term’s `_index.md`, such as `content/categories/travel/_index.md` or `content/zh-cn/categories/travel/_index.md` on a multilingual site:
+
+```yaml
+---
+title: Travel
+card: true
+---
+```
+
+Cards use two columns on wider screens and one on phones. They use the existing pagination, `showThumbs`, `fallbackFirstImage`, and `showExcerpts` settings. Farallon’s `layout: travel` and a migrated WordPress `_card: 1` also enable cards. Set `card: false` to override either legacy setting and follow `homeLayout`.
+
+### Custom pagination
+
+Site templates can paginate their own collections in the `main` block. To use that paginator for Neon's canonical and Open Graph URLs, initialize it in `neon-pagination` and use `.Paginator` in `main`:
+
+```go-html-template
+{{ define "neon-pagination" }}
+  {{- $featured := where .page.Site.RegularPages "Params.featured" true -}}
+  {{- .state.Set "paginator" (.page.Paginate $featured 6) -}}
+{{ end }}
+
+{{ define "main" }}
+  {{- range .Paginator.Pages }}
+    <p><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
+  {{- end }}
+{{ end }}
+```
+
 ## Shortcodes & Render Hooks
 
-- `{{< link "slug" >}}` — Renders an internal article card with the date, serial number, excerpt, and optional cover thumbnail. The card uses the description or a short preview of the source text.
+- `{{< link "slug" >}}` — Renders an internal article card from a content path or a unique front matter `slug` in the current language. Use a content path such as `/post/travel` to distinguish pages that share a slug. The card includes a date, a serial number, an optional cover thumbnail, and a description or short preview of the source text.
 - Douban subject links (`https://{movie,book,music}.douban.com/subject/{id}`) automatically fetch metadata via `dbAPIBase` using safe `try (resources.GetRemote ...)` (gracefully falling back to ordinary links when offline).
 
 ## Built-in Languages

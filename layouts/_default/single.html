@@ -10,9 +10,6 @@
 {{- $dtFmt := i18n "neon_datetime_fmt" | default "2006.01.02 15:04" -}}
 {{- $isModified := and (not .Lastmod.IsZero) (gt (sub .Lastmod.Unix .Date.Unix) 86400) -}}
 {{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default "")) -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $prevArrow := cond $isRTL "→" "←" -}}
-{{- $nextArrow := cond $isRTL "←" "→" -}}
 
 {{- $cover := partialCached "fn/single-cover.html" . .RelPermalink -}}
 {{- $coverCaption := strings.TrimSpace (printf "%v" (.Params.coverCaption | default "")) -}}
@@ -184,7 +181,7 @@
             {{- with $prevPost }}
               <a class="post-spread-link" href="{{ .RelPermalink }}" rel="prev">
                 <span class="post-spread-dir">
-                  <span aria-hidden="true">{{ $prevArrow }}</span> {{ i18n "neon_prev_post" | default "Previous" }}
+                  {{ partial "icon.html" "arrow-back" }} {{ i18n "neon_prev_post" | default "Previous" }}
                   <span class="neon-meta-sep" aria-hidden="true">·</span>
                   {{ .Date.Format $dateFmt }}
                 </span>
@@ -201,7 +198,7 @@
                 <span class="post-spread-dir">
                   {{ .Date.Format $dateFmt }}
                   <span class="neon-meta-sep" aria-hidden="true">·</span>
-                  {{ i18n "neon_next_post" | default "Next" }} <span aria-hidden="true">{{ $nextArrow }}</span>
+                  {{ i18n "neon_next_post" | default "Next" }} {{ partial "icon.html" "arrow-forward" }}
                 </span>
                 <span class="post-spread-title">{{ partial "fn/post-label.html" . }}</span>
               </a>

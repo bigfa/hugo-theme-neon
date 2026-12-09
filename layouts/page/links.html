@@ -1,7 +1,5 @@
 {{ define "main" }}
 {{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $extArrow := cond $isRTL "↖" "↗" -}}
 {{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
 {{- $hasContent := ne (strings.TrimSpace .Content) "" -}}
 
@@ -203,7 +201,7 @@
 
                   <a class="links-card-name" href="{{ $url | safeURL }}"{{ if ne $target "" }} target="{{ $target }}"{{ end }}{{ if ne $relAttr "" }} rel="{{ $relAttr }}"{{ end }}>{{ $display }}</a>
 
-                  <span class="links-card-arrow" aria-hidden="true">{{ $extArrow }}</span>
+                  <span class="links-card-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-external" }}</span>
                 </div>
 
                 {{- if $hasDesc }}

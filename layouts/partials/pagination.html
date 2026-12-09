@@ -1,8 +1,5 @@
 {{- $p := . -}}
 {{- if gt $p.TotalPages 1 -}}
-  {{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-  {{- $prevArrow := cond $isRTL "→" "←" -}}
-  {{- $nextArrow := cond $isRTL "←" "→" -}}
   {{- $cur := $p.PageNumber -}}
   {{- $total := $p.TotalPages -}}
   <nav class="folio-pagination" aria-label="{{ i18n "neon_posts_pagination" | default "Posts pagination" }}">
@@ -10,7 +7,7 @@
       {{- if $p.HasPrev }}
       <li class="folio-pagination-item">
         <a class="prev page-numbers" href="{{ $p.Prev.URL }}" rel="prev">
-          <span class="page-arrow" aria-hidden="true">{{ $prevArrow }}</span> {{ i18n "neon_prev_page" | default "Previous" }}
+          <span class="page-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-back" }}</span> {{ i18n "neon_prev_page" | default "Previous" }}
         </a>
       </li>
       {{- end }}
@@ -35,7 +32,7 @@
       {{- if $p.HasNext }}
       <li class="folio-pagination-item">
         <a class="next page-numbers" href="{{ $p.Next.URL }}" rel="next">
-          {{ i18n "neon_next_page" | default "Next" }} <span class="page-arrow" aria-hidden="true">{{ $nextArrow }}</span>
+          {{ i18n "neon_next_page" | default "Next" }} <span class="page-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-forward" }}</span>
         </a>
       </li>
       {{- end }}

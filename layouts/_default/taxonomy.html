@@ -1,3 +1,7 @@
+{{ define "neon-pagination" }}
+{{- .state.Set "paginator" (partial "fn/list-paginator.html" .page) -}}
+{{ end }}
+
 {{ define "main" }}
 {{- partial "archive-body.html" . -}}
 {{ end }}

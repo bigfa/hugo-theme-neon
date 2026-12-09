@@ -9,8 +9,6 @@
 {{- $preview := partial "fn/status-preview.html" $page -}}
 {{- $isCollapsed := not $preview.inline -}}
 {{- $isPinned := and $isHome (partial "fn/is-pinned.html" $page) -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $arrow := cond $isRTL "←" "→" -}}
 {{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
 {{- $timeFmt := i18n "neon_time_fmt" | default "15:04" -}}
 {{- $statusLabel := i18n "neon_status" | default "Status" -}}
@@ -59,7 +57,7 @@
         {{- if $isCollapsed }}
           <span class="neon-meta-sep" aria-hidden="true">·</span>
           <a class="entry-status-more" href="{{ $page.RelPermalink }}">
-            {{ i18n "neon_read_more" | default "Read more" }} <span aria-hidden="true">{{ $arrow }}</span>
+            {{ i18n "neon_read_more" | default "Read more" }} {{ partial "icon.html" "arrow-forward" }}
           </a>
         {{- end }}
       </div>

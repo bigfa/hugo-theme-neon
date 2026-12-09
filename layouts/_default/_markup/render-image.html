@@ -5,13 +5,20 @@
 {{- $isFirst := and (eq .Ordinal 0) (not $cover.src) -}}
 {{- $w := 0 -}}
 {{- $h := 0 -}}
-{{- if eq (len (findRE `(?i)^(https?://|//|data:)` $dest)) 0 -}}
-  {{- with .Page.Resources.Get $dest -}}
-    {{- if eq .ResourceType "image" -}}
-      {{- $dest = .RelPermalink -}}
-      {{- if not (in (slice "svg" "ico") .MediaType.SubType) -}}
-        {{- $w = .Width -}}
-        {{- $h = .Height -}}
+{{- $parsed := try (urls.Parse $dest) -}}
+{{- if not $parsed.Err -}}
+  {{- $url := $parsed.Value -}}
+  {{- if and (not $url.IsAbs) (not $url.Host) $url.Path -}}
+    {{- $path := strings.TrimPrefix "./" $url.Path -}}
+    {{- with or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
+      {{- if eq .ResourceType "image" -}}
+        {{- $dest = .RelPermalink -}}
+        {{- if or $url.ForceQuery $url.RawQuery -}}{{- $dest = printf "%s?%s" $dest $url.RawQuery -}}{{- end -}}
+        {{- with $url.EscapedFragment -}}{{- $dest = printf "%s#%s" $dest . -}}{{- end -}}
+        {{- if not (in (slice "svg" "ico") .MediaType.SubType) -}}
+          {{- $w = .Width -}}
+          {{- $h = .Height -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}

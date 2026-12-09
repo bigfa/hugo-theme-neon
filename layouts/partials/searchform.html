@@ -1,8 +1,6 @@
 {{- $id := .id | default "neon-search-input" -}}
 {{- $action := .action | default (partial "fn/page-url.html" (dict "layout" "search")) -}}
 {{- if eq $action "" -}}{{- $action = "search/" | relLangURL -}}{{- end -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $arrow := cond $isRTL "←" "→" -}}
 <form role="search" method="get" class="neon-search-form" action="{{ $action }}">
   <label for="{{ $id }}" class="neon-search-label-prefix">
     {{ i18n "neon_find" | default "Find" }}
@@ -18,6 +16,6 @@
     autocomplete="off"
   >
   <button type="submit" class="neon-search-submit">
-    {{ i18n "neon_go" | default "Go" }} <span aria-hidden="true">{{ $arrow }}</span>
+    {{ i18n "neon_go" | default "Go" }} {{ partial "icon.html" "arrow-forward" }}
   </button>
 </form>

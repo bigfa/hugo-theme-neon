@@ -1,0 +1,32 @@
+{{- $name := . -}}
+{{- $extraClass := "" -}}
+{{- if reflect.IsMap . -}}
+  {{- $name = .name | default "" -}}
+  {{- $extraClass = .class | default "" -}}
+{{- end -}}
+{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
+{{- $resolved := $name -}}
+{{- if eq $name "arrow-forward" -}}
+  {{- $resolved = cond $isRTL "arrow-left" "arrow-right" -}}
+{{- else if eq $name "arrow-back" -}}
+  {{- $resolved = cond $isRTL "arrow-right" "arrow-left" -}}
+{{- else if eq $name "arrow-external" -}}
+  {{- $resolved = cond $isRTL "arrow-up-left" "arrow-up-right" -}}
+{{- else if eq $name "reply" -}}
+  {{- $resolved = cond $isRTL "corner-down-left" "corner-down-right" -}}
+{{- end -}}
+{{- $paths := dict
+  "arrow-right" `<path d="M2.5 8h11M9 3.5L13.5 8 9 12.5"/>`
+  "arrow-left" `<path d="M13.5 8h-11M7 3.5L2.5 8 7 12.5"/>`
+  "arrow-up" `<path d="M8 13.5v-11M3.5 7L8 2.5 12.5 7"/>`
+  "arrow-down" `<path d="M8 2.5v11M3.5 9L8 13.5 12.5 9"/>`
+  "arrow-up-right" `<path d="M4.25 11.75L11.75 4.25M5.75 4.25h6v6"/>`
+  "arrow-up-left" `<path d="M11.75 11.75L4.25 4.25M10.25 4.25h-6v6"/>`
+  "corner-down-right" `<path d="M3.5 3.5v5.25a1.25 1.25 0 0 0 1.25 1.25H12.5M9.25 6.75L12.5 10l-3.25 3.25"/>`
+  "corner-down-left" `<path d="M12.5 3.5v5.25a1.25 1.25 0 0 1-1.25 1.25H3.5M6.75 6.75L3.5 10l3.25 3.25"/>`
+-}}
+{{- with index $paths $resolved -}}
+  {{- $cls := printf "neon-icon neon-icon--%s" $name -}}
+  {{- if ne $extraClass "" -}}{{- $cls = printf "%s %s" $cls $extraClass -}}{{- end -}}
+  <svg class="{{ $cls }}" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ . | safeHTML }}</svg>
+{{- end -}}

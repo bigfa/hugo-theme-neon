@@ -1,0 +1,27 @@
+{{- /* Keep the table semantics and allow the wrapper to scroll independently. */ -}}
+<div class="neon-table-scroll" tabindex="0" role="region" aria-label="{{ i18n "neon_scrollable_table" | default "Scrollable table" }}">
+  <table{{ range $name, $value := .Attributes }}
+    {{- if and (not (strings.HasPrefix (lower $name) "on")) (findRE `^[a-zA-Z_:][a-zA-Z0-9_.:-]*$` $name) -}}
+      {{- printf ` %s="%s"` $name (htmlEscape (printf "%v" $value)) | safeHTMLAttr -}}
+    {{- end -}}
+  {{- end }}>
+    <thead>
+      {{- range .THead }}
+      <tr>
+        {{- range . }}
+        <th{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ .Text }}</th>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </thead>
+    <tbody>
+      {{- range .TBody }}
+      <tr>
+        {{- range . }}
+        <td{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ .Text }}</td>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </tbody>
+  </table>
+</div>

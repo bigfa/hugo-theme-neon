@@ -22,9 +22,6 @@
         {{- $essayCount = add $essayCount 1 -}}
       {{- end -}}
     {{- end -}}
-    {{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-    {{- $arrow := cond $isRTL "←" "→" -}}
-    {{- $extArrow := cond $isRTL "↖" "↗" -}}
     {{- $cls := slice "author-card" -}}
     {{- if $hasAvatar -}}{{- $cls = $cls | append "has-avatar" -}}{{- end -}}
     {{- if not $hasBio -}}{{- $cls = $cls | append "has-no-bio" -}}{{- end -}}
@@ -60,13 +57,13 @@
         <div class="author-card-links">
           <a class="author-card-link" href="{{ $archivesUrl }}">
             <span>{{ i18n "neon_more_essays" | default "More essays" }}</span>
-            <span class="arrow" aria-hidden="true">{{ $arrow }}</span>
+            <span class="arrow" aria-hidden="true">{{ partial "icon.html" "arrow-forward" }}</span>
           </a>
           {{- if and (ne $authorUrl "") (ne (strings.TrimSuffix "/" (lower $authorUrl)) (strings.TrimSuffix "/" (lower site.BaseURL))) }}
             <span class="neon-meta-sep" aria-hidden="true">·</span>
             <a class="author-card-link" href="{{ $authorUrl | safeURL }}" target="_blank" rel="noopener noreferrer">
               <span>{{ i18n "neon_website" | default "Website" }}</span>
-              <span aria-hidden="true">{{ $extArrow }}</span>
+              {{ partial "icon.html" "arrow-external" }}
             </a>
           {{- end }}
         </div>

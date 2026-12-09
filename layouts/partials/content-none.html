@@ -1,6 +1,4 @@
 {{- $isSearch := .isSearch | default false -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $arrow := cond $isRTL "←" "→" -}}
 <section class="empty-state">
   <p class="neon-eyebrow">
     <span class="neon-eyebrow-mark" aria-hidden="true"></span>
@@ -17,6 +15,6 @@
 
   <a class="neon-inline-link" href="{{ site.Home.RelPermalink }}">
     <span>{{ i18n "neon_return_home" | default "Return home" }}</span>
-    <span class="arrow" aria-hidden="true">{{ $arrow }}</span>
+    <span class="arrow" aria-hidden="true">{{ partial "icon.html" "arrow-forward" }}</span>
   </a>
 </section>

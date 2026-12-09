@@ -2,7 +2,7 @@
 {{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
 {{- $items := .Params.faves | default .Params.gears | default slice -}}
 {{- $total := len $items -}}
-{{- $contentRaw := strings.TrimSpace (.Content | plainify) -}}
+{{- $hasContent := ne (strings.TrimSpace .Content) "" -}}
 {{- $commentsOpen := false -}}
 {{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
 <div class="neon-sheet">
@@ -54,7 +54,7 @@
       {{- partial "content-none.html" (dict "isSearch" false) -}}
     {{- end }}
 
-    {{- if ne $contentRaw "" }}
+    {{- if $hasContent }}
     <div class="single-column gears-prose">
       <div class="neon-prose">
         {{ .Content }}

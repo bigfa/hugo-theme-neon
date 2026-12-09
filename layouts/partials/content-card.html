@@ -1,0 +1,31 @@
+{{- $thumb := partial "fn/thumb.html" (dict "page" . "size" "neon-cat-plate") -}}
+{{- $isStatus := partial "fn/is-status.html" . -}}
+{{- $showExcerpt := partial "fn/opt-bool.html" (dict "key" "showExcerpts" "default" true) -}}
+{{- $showAuthor := partial "fn/opt-bool.html" (dict "key" "showAuthor" "default" true) -}}
+{{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
+<article class="category-post-card">
+  {{- if $thumb.src }}
+  <a class="category-post-card-cover" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+    {{- partial "thumb-img.html" (dict "thumb" $thumb) -}}
+  </a>
+  {{- end }}
+  <div class="category-post-card-body">
+    <h2 class="category-post-card-title"><a href="{{ .RelPermalink }}">{{ partial "fn/post-label.html" . }}</a></h2>
+    {{- if and $showExcerpt (or (not $isStatus) (ne (strings.TrimSpace .Title) "")) }}
+      {{- with partial "fn/excerpt.html" . }}
+        <p class="category-post-card-excerpt">{{ . }}</p>
+      {{- end }}
+    {{- end }}
+    <div class="category-post-card-meta">
+      <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format $dateFmt }}</time>
+      {{- if $showAuthor }}
+        {{- with strings.TrimSpace (printf "%v" (.Params.author | default site.Params.authorName | default "")) }}
+          <span class="neon-meta-sep" aria-hidden="true">·</span>
+          <span>{{ . }}</span>
+        {{- end }}
+      {{- end }}
+      <span class="neon-meta-sep" aria-hidden="true">·</span>
+      <span>{{ if $isStatus }}{{ i18n "neon_status" | default "Status" }}{{ else }}{{ partial "fn/reading-summary.html" . }}{{ end }}</span>
+    </div>
+  </div>
+</article>

@@ -3,6 +3,14 @@
 {{- if not $target -}}
   {{- $target = site.GetPage (printf "post/%s" $slug) -}}
 {{- end -}}
+{{- if and (not $target) $slug -}}
+  {{- $matches := where site.RegularPages "Slug" $slug -}}
+  {{- if eq (len $matches) 1 -}}
+    {{- $target = index $matches 0 -}}
+  {{- else if gt (len $matches) 1 -}}
+    {{- warnf "Neon link shortcode: slug %q matches multiple pages at %s; use a content path" $slug .Position -}}
+  {{- end -}}
+{{- end -}}
 {{- with $target -}}
   {{- $serialMap := partialCached "fn/serial-map.html" . site.Language.Lang -}}
   {{- $serial := index $serialMap .RelPermalink | default "" -}}

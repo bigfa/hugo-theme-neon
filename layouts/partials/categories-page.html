@@ -1,7 +1,5 @@
 {{- $page := . -}}
 {{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $arrow := cond $isRTL "←" "→" -}}
 
 {{- $rawTerms := site.Taxonomies.categories.ByCount -}}
 {{- $items := slice -}}
@@ -95,7 +93,7 @@
         <div class="section-header-foot">
           {{- if and $tagsPage (gt $totalTags 0) }}
             <a href="{{ $tagsPage.RelPermalink }}">
-              {{ i18n "neon_browse_tags" | default "Browse all tags" }} <span aria-hidden="true">{{ $arrow }}</span>
+              {{ i18n "neon_browse_tags" | default "Browse all tags" }} {{ partial "icon.html" "arrow-forward" }}
             </a>
           {{- end }}
           {{- if and $tagsPage (gt $totalTags 0) (ne $archivesUrl "") }}
@@ -103,7 +101,7 @@
           {{- end }}
           {{- if ne $archivesUrl "" }}
             <a href="{{ $archivesUrl }}">
-              {{ i18n "neon_browse_archives" | default "Browse all archives" }} <span aria-hidden="true">{{ $arrow }}</span>
+              {{ i18n "neon_browse_archives" | default "Browse all archives" }} {{ partial "icon.html" "arrow-forward" }}
             </a>
           {{- end }}
         </div>
@@ -171,7 +169,7 @@
             <h2 class="cats-card-title">
               <a href="{{ $tp.RelPermalink }}">
                 <span>{{ $tp.Title }}</span>
-                <span class="cats-card-arrow" aria-hidden="true">{{ $arrow }}</span>
+                <span class="cats-card-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-forward" }}</span>
               </a>
             </h2>
 

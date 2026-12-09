@@ -13,6 +13,54 @@
 
 	var isRTL = document.documentElement.dir === 'rtl';
 
+	function createNeonIcon(name) {
+		var resolved = name;
+		if (name === 'arrow-forward') {
+			resolved = isRTL ? 'arrow-left' : 'arrow-right';
+		} else if (name === 'arrow-back') {
+			resolved = isRTL ? 'arrow-right' : 'arrow-left';
+		} else if (name === 'arrow-external') {
+			resolved = isRTL ? 'arrow-up-left' : 'arrow-up-right';
+		} else if (name === 'reply') {
+			resolved = isRTL ? 'corner-down-left' : 'corner-down-right';
+		}
+
+		var paths = {
+			'arrow-right': 'M2.5 8h11M9 3.5L13.5 8 9 12.5',
+			'arrow-left': 'M13.5 8h-11M7 3.5L2.5 8 7 12.5',
+			'arrow-up': 'M8 13.5v-11M3.5 7L8 2.5 12.5 7',
+			'arrow-down': 'M8 2.5v11M3.5 9L8 13.5 12.5 9',
+			'arrow-up-right': 'M4.25 11.75L11.75 4.25M5.75 4.25h6v6',
+			'arrow-up-left': 'M11.75 11.75L4.25 4.25M10.25 4.25h-6v6',
+			'corner-down-right': 'M3.5 3.5v5.25a1.25 1.25 0 0 0 1.25 1.25H12.5M9.25 6.75L12.5 10l-3.25 3.25',
+			'corner-down-left': 'M12.5 3.5v5.25a1.25 1.25 0 0 1-1.25 1.25H3.5M6.75 6.75L3.5 10l3.25 3.25'
+		};
+
+		var d = paths[resolved];
+		if (!d) {
+			return document.createTextNode('');
+		}
+
+		var svgNS = 'http://www.w3.org/2000/svg';
+		var svg = document.createElementNS(svgNS, 'svg');
+		svg.setAttribute('class', 'neon-icon neon-icon--' + name);
+		svg.setAttribute('viewBox', '0 0 16 16');
+		svg.setAttribute('width', '14');
+		svg.setAttribute('height', '14');
+		svg.setAttribute('fill', 'none');
+		svg.setAttribute('stroke', 'currentColor');
+		svg.setAttribute('stroke-width', '1.45');
+		svg.setAttribute('stroke-linecap', 'round');
+		svg.setAttribute('stroke-linejoin', 'round');
+		svg.setAttribute('aria-hidden', 'true');
+		svg.setAttribute('focusable', 'false');
+
+		var pathEl = document.createElementNS(svgNS, 'path');
+		pathEl.setAttribute('d', d);
+		svg.appendChild(pathEl);
+		return svg;
+	}
+
 	function safeHttpUrl(raw) {
 		if (!raw || typeof raw !== 'string') {
 			return '';
@@ -592,6 +640,7 @@
 			var contentInput = document.getElementById('comment');
 			var submitBtn = document.getElementById('submit');
 			var metaCommentLink = document.querySelector('[data-neon-comment-meta]');
+			var composerVersion = 0;
 
 			var state = {
 				paged: 1,
@@ -676,6 +725,7 @@
 				if (!respondEl || !respondHome || !respondHome.parentNode) {
 					return;
 				}
+				composerVersion += 1;
 				respondHome.parentNode.insertBefore(respondEl, respondHome.nextSibling);
 				if (parentInput) {
 					parentInput.value = '';
@@ -692,6 +742,7 @@
 				if (!respondEl || !targetArticle || !targetArticle.parentNode) {
 					return;
 				}
+				composerVersion += 1;
 				targetArticle.parentNode.insertBefore(respondEl, targetArticle.nextSibling);
 				if (parentInput) {
 					parentInput.value = commentId;
@@ -751,6 +802,7 @@
 
 				var li = document.createElement('li');
 				li.className = 'neon-comment-item comment' + (children.length > 0 ? ' parent' : '');
+				li.setAttribute('data-comment-depth', String(depth));
 				if (cid) {
 					li.id = 'comment-' + cid;
 					li.setAttribute('data-id', cid);
@@ -833,10 +885,7 @@
 					pLink.className = 'neon-comment-parent';
 					pLink.href = '#comment-' + parentId;
 					pLink.setAttribute('aria-label', labels.inReplyTo.replace('%s', parentAuthor));
-					var arrow = document.createElement('span');
-					arrow.setAttribute('aria-hidden', 'true');
-					arrow.textContent = '↳';
-					pLink.appendChild(arrow);
+					pLink.appendChild(createNeonIcon('reply'));
 					pLink.appendChild(document.createTextNode(parentAuthor));
 					authorWrap.appendChild(pLink);
 				}
@@ -904,16 +953,14 @@
 				}
 				navEl.hidden = false;
 
-				var prevArrow = isRTL ? '→' : '←';
-				var nextArrow = isRTL ? '←' : '→';
-
 				var prevWrap = document.createElement('div');
 				prevWrap.className = 'nav-previous';
 				var prevBtn = document.createElement('button');
 				prevBtn.type = 'button';
 				prevBtn.className = 'neon-cnav-btn';
 				prevBtn.disabled = state.paged >= state.totalPaged;
-				prevBtn.textContent = prevArrow + ' ' + labels.older;
+				prevBtn.appendChild(createNeonIcon('arrow-back'));
+				prevBtn.appendChild(document.createTextNode(' ' + labels.older));
 				prevBtn.addEventListener('click', function () {
 					if (state.paged < state.totalPaged) {
 						fetchComments(state.paged + 1, true);
@@ -927,7 +974,8 @@
 				nextBtn.type = 'button';
 				nextBtn.className = 'neon-cnav-btn';
 				nextBtn.disabled = state.paged <= 1;
-				nextBtn.textContent = labels.newer + ' ' + nextArrow;
+				nextBtn.appendChild(document.createTextNode(labels.newer + ' '));
+				nextBtn.appendChild(createNeonIcon('arrow-forward'));
 				nextBtn.addEventListener('click', function () {
 					if (state.paged > 1) {
 						fetchComments(state.paged - 1, true);
@@ -1035,6 +1083,11 @@
 			}
 
 			if (form) {
+				if (contentInput) {
+					contentInput.addEventListener('input', function () {
+						composerVersion += 1;
+					});
+				}
 				form.addEventListener('submit', function (event) {
 					event.preventDefault();
 					if (state.loading || state.submitting) {
@@ -1043,7 +1096,8 @@
 					var nameVal = authorInput ? authorInput.value.trim() : '';
 					var emailVal = emailInput ? emailInput.value.trim() : '';
 					var urlVal = urlInput ? urlInput.value.trim() : '';
-					var bodyVal = contentInput ? contentInput.value.trim() : '';
+					var submittedText = contentInput ? contentInput.value : '';
+					var bodyVal = submittedText.trim();
 
 					if (!nameVal || !emailVal || !bodyVal || (emailInput && !emailInput.checkValidity())) {
 						showNotice(labels.required, true);
@@ -1065,6 +1119,7 @@
 					payload.post_id = postId;
 
 					var replyParentId = parentInput ? parentInput.value.trim() : '';
+					var submittedVersion = composerVersion;
 					state.submitting = true;
 					showNotice('', false);
 					if (submitBtn) {
@@ -1092,13 +1147,15 @@
 								var pa = parentLi.querySelector('.neon-comment-author');
 								parentAuthorName = pa ? pa.textContent.trim() : '';
 							}
-							restoreReplyForm();
-							if (contentInput) {
+
+							var depth = parentLi ? Number(parentLi.getAttribute('data-comment-depth')) + 1 : 1;
+							var node = buildCommentNode(item, depth, parentAuthorName, replyParentId, null);
+							var composerUnchanged = composerVersion === submittedVersion && contentInput.value === submittedText;
+							if (composerUnchanged) {
+								restoreReplyForm();
 								contentInput.value = '';
 							}
-
 							syncCountUI(state.total + 1);
-							var node = buildCommentNode(item, parentLi ? 2 : 1, parentAuthorName, replyParentId, null);
 							if (parentLi) {
 								var childOl = parentLi.querySelector(':scope > ol.children');
 								if (!childOl) {
@@ -1117,7 +1174,9 @@
 							setCookie('comment_author_url', urlVal, 30);
 
 							showNotice(labels.success, false);
-							node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+							if (composerUnchanged) {
+								node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+							}
 						})
 						.catch(function () {
 							showNotice(labels.error, true);
@@ -1554,40 +1613,41 @@
 			root.appendChild(listEl);
 			root.appendChild(footEl);
 
-			function renderControls() {
-				nav.textContent = '';
-				types.forEach(function (t) {
-					var btn = document.createElement('button');
-					btn.type = 'button';
-					btn.className = 'db--navItem' + (state.type === t.key ? ' current' : '');
-					btn.setAttribute('aria-pressed', state.type === t.key ? 'true' : 'false');
-					btn.textContent = t.label;
-					btn.addEventListener('click', function () {
-						if (state.type === t.key || state.loading) {
-							return;
-						}
-						state.type = t.key;
-						state.status = 'done';
-						resetAndLoad();
-					});
-					nav.appendChild(btn);
-				});
+			var filters = [];
 
-				genres.textContent = '';
-				statuses.forEach(function (s) {
+			function addFilterButtons(container, options, field, buttonClass, selectedClass) {
+				options.forEach(function (option) {
 					var btn = document.createElement('button');
 					btn.type = 'button';
-					btn.className = 'db--genreItem' + (state.status === s.key ? ' is-active' : '');
-					btn.setAttribute('aria-pressed', state.status === s.key ? 'true' : 'false');
-					btn.textContent = s.label;
+					btn.className = buttonClass;
+					btn.textContent = option.label;
 					btn.addEventListener('click', function () {
-						if (state.status === s.key || state.loading) {
+						if (state.loading || state[field] === option.key) {
 							return;
 						}
-						state.status = s.key;
+						state[field] = option.key;
+						if (field === 'type') {
+							state.status = 'done';
+						}
 						resetAndLoad();
 					});
-					genres.appendChild(btn);
+					container.appendChild(btn);
+					filters.push({ button: btn, field: field, key: option.key, selectedClass: selectedClass });
+				});
+			}
+
+			addFilterButtons(nav, types, 'type', 'db--navItem', 'current');
+			addFilterButtons(genres, statuses, 'status', 'db--genreItem', 'is-active');
+
+			function setLoading(loading) {
+				state.loading = loading;
+				listEl.setAttribute('aria-busy', String(loading));
+				moreBtn.setAttribute('aria-disabled', String(loading));
+				filters.forEach(function (filter) {
+					var selected = state[filter.field] === filter.key;
+					filter.button.classList.toggle(filter.selectedClass, selected);
+					filter.button.setAttribute('aria-pressed', String(selected));
+					filter.button.setAttribute('aria-disabled', String(loading));
 				});
 			}
 
@@ -1701,10 +1761,9 @@
 
 			function loadPage() {
 				var page = state.paged + 1;
-				state.loading = true;
-				moreBtn.setAttribute('aria-disabled', 'true');
-				statusEl.textContent = loadingText;
+				setLoading(true);
 				statusEl.hidden = false;
+				statusEl.textContent = loadingText;
 
 				var qs = new URLSearchParams({
 					paged: String(page),
@@ -1749,8 +1808,7 @@
 						moreBtn.hidden = false;
 					})
 					.finally(function () {
-						state.loading = false;
-						moreBtn.removeAttribute('aria-disabled');
+						setLoading(false);
 					});
 			}
 
@@ -1760,7 +1818,6 @@
 				state.subjects = [];
 				listEl.textContent = '';
 				moreBtn.hidden = true;
-				renderControls();
 				loadPage();
 			}
 

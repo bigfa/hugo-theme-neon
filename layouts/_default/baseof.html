@@ -1,6 +1,6 @@
 {{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
 {{- $paper := lower (printf "%v" (site.Params.paperTone | default "washi")) -}}
-{{- if not (in (slice "washi" "shiro" "asagi") $paper) -}}{{- $paper = "washi" -}}{{- end -}}
+{{- if not (in (slice "washi" "shiro" "asagi" "pure") $paper) -}}{{- $paper = "washi" -}}{{- end -}}
 {{- $font := lower (printf "%v" (site.Params.fontPreset | default "system")) -}}
 {{- if not (in (slice "system" "mono-meta") $font) -}}{{- $font = "system" -}}{{- end -}}
 {{- $verticalMark := i18n "neon_vertical_mark" | default "Essay Notes" -}}
@@ -10,10 +10,13 @@
 {{- $bodyClasses := slice (printf "neon-paper-%s" $paper) (printf "neon-font-%s" $font) -}}
 {{- if .IsHome -}}{{- $bodyClasses = $bodyClasses | append "home" -}}{{- end -}}
 {{- if .IsPage -}}{{- $bodyClasses = $bodyClasses | append "single" -}}{{- end -}}
+{{- /* List templates may provide a paginator for head metadata. */ -}}
+{{- $headState := newScratch -}}
+{{- block "neon-pagination" (dict "page" . "state" $headState) }}{{ end -}}
 <!DOCTYPE html>
 <html lang="{{ site.Language.Locale | default site.Language.Lang }}"{{ if $isRTL }} dir="rtl"{{ end }}>
 <head>
-  {{- partial "head.html" (dict "page" . "paper" $paper "isRTL" $isRTL) -}}
+  {{- partial "head.html" (dict "page" . "paper" $paper "isRTL" $isRTL "paginator" ($headState.Get "paginator") "preloadHomeLead" ($headState.Get "preloadHomeLead")) -}}
 </head>
 <body id="top" class="{{ delimit $bodyClasses " " }}">
 <a class="skip-link" href="#main-content">{{ i18n "neon_skip_to_content" | default "Skip to content" }}</a>

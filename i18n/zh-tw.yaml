@@ -2,6 +2,8 @@ neon_vertical_mark:
   other: "隨筆札記"
 neon_skip_to_content:
   other: "跳至正文"
+neon_scrollable_table:
+  other: "可水平捲動的表格"
 
 neon_primary_nav:
   other: "主導覽"
@@ -63,7 +65,7 @@ neon_typeset_with:
 neon_languages:
   other: "切換語言"
 neon_back_top:
-  other: "↑ 回到頂部"
+  other: "回到頂部"
 
 neon_serial_fmt:
   other: "No. %03d"

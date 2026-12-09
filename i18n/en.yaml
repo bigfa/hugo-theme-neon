@@ -2,6 +2,8 @@ neon_vertical_mark:
   other: "Essay Notes"
 neon_skip_to_content:
   other: "Skip to content"
+neon_scrollable_table:
+  other: "Scrollable table"
 
 neon_primary_nav:
   other: "Primary navigation"
@@ -63,7 +65,7 @@ neon_typeset_with:
 neon_languages:
   other: "Languages"
 neon_back_top:
-  other: "↑ Top"
+  other: "Top"
 
 neon_serial_fmt:
   other: "No. %03d"

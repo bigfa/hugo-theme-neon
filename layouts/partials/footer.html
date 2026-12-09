@@ -61,7 +61,8 @@
               </ul>
             {{- end }}
 
-            <a class="footer-back-top" href="#top">{{ i18n "neon_back_top" | default "↑ Top" }}</a>
+            {{- $backTopLabel := replaceRE `^↑\s*` "" (i18n "neon_back_top" | default "Top") -}}
+            <a class="footer-back-top" href="#top">{{ partial "icon.html" "arrow-up" }} <span>{{ $backTopLabel }}</span></a>
           </div>
 
           {{- partial "sns.html" . -}}

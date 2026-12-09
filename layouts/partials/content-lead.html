@@ -7,8 +7,6 @@
 {{- $excerpt := cond $showExcerpt (partial "fn/excerpt.html" .) "" -}}
 {{- $isPinned := partial "fn/is-pinned.html" . -}}
 {{- $leadLabel := cond $isPinned (i18n "neon_featured_pinned" | default "Featured · Pinned") (i18n "neon_latest" | default "Latest") -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $arrow := cond $isRTL "←" "→" -}}
 {{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
 <article class="lead-entry">
   <div class="lead-entry-grid{{ if $hasPlate }} has-plate{{ end }}">
@@ -41,7 +39,7 @@
       <div class="lead-entry-foot">
         <a class="neon-inline-link" href="{{ .RelPermalink }}">
           <span>{{ i18n "neon_read_essay" | default "Read essay" }}</span>
-          <span class="arrow" aria-hidden="true">{{ $arrow }}</span>
+          <span class="arrow" aria-hidden="true">{{ partial "icon.html" "arrow-forward" }}</span>
         </a>
         <span class="lead-entry-reading">{{ partial "fn/reading-summary.html" . }}</span>
       </div>

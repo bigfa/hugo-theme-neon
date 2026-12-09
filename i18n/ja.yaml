@@ -2,6 +2,8 @@ neon_vertical_mark:
   other: "随筆ノート"
 neon_skip_to_content:
   other: "本文へ移動"
+neon_scrollable_table:
+  other: "スクロール可能な表"
 
 neon_primary_nav:
   other: "メインナビゲーション"
@@ -63,7 +65,7 @@ neon_typeset_with:
 neon_languages:
   other: "言語"
 neon_back_top:
-  other: "↑ 先頭へ"
+  other: "先頭へ"
 
 neon_serial_fmt:
   other: "No. %03d"

@@ -1,8 +1,6 @@
 {{ define "main" }}
 {{- $mainPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
 {{- $recent := first 5 $mainPages -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $arrow := cond $isRTL "←" "→" -}}
 {{- $searchUrl := partial "fn/page-url.html" (dict "layout" "search") -}}
 <div class="neon-sheet">
   <section class="empty-state">
@@ -22,7 +20,7 @@
 
     <a class="neon-inline-link" href="{{ site.Home.RelPermalink }}">
       <span>{{ i18n "neon_return_home" | default "Return home" }}</span>
-      <span class="arrow" aria-hidden="true">{{ $arrow }}</span>
+      <span class="arrow" aria-hidden="true">{{ partial "icon.html" "arrow-forward" }}</span>
     </a>
   </section>
 

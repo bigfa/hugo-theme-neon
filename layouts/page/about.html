@@ -8,8 +8,6 @@
 {{- $authorName := strings.TrimSpace (printf "%v" (.Params.author | default site.Params.authorName | default "")) -}}
 {{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
 {{- $nowUrl := partial "fn/page-url.html" (dict "layout" "now") -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $arrow := cond $isRTL "←" "→" -}}
 {{- $portraitRaw := strings.TrimSpace (printf "%v" (.Params.cover | default .Params.image | default "")) -}}
 {{- $portraitSrc := "" -}}
 {{- if ne $portraitRaw "" -}}
@@ -79,7 +77,7 @@
                 <span class="neon-meta-sep" aria-hidden="true">·</span>
               {{- end }}
               {{- if ne $nowUrl "" }}
-                <a href="{{ $nowUrl }}">{{ i18n "neon_doing_now" | default "What I’m doing now" }} <span aria-hidden="true">{{ $arrow }}</span></a>
+                <a href="{{ $nowUrl }}">{{ i18n "neon_doing_now" | default "What I’m doing now" }} {{ partial "icon.html" "arrow-forward" }}</a>
               {{- end }}
             </dd>
           {{- end }}

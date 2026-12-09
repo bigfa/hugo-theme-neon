@@ -1,10 +1,15 @@
 {{ define "main" }}
-{{- $terms := .Data.Terms.ByCount -}}
+{{- $terms := slice -}}
+{{- range .Data.Terms.Alphabetical -}}
+  {{- $count := len (where .Pages "Params.hidden" "ne" true) -}}
+  {{- if gt $count 0 -}}
+    {{- $terms = $terms | append (dict "page" .Page "count" $count) -}}
+  {{- end -}}
+{{- end -}}
+{{- $terms = sort $terms "count" "desc" -}}
 {{- $total := len $terms -}}
 {{- $isTag := eq .Data.Singular "tag" -}}
 {{- $archivesUrl := partial "fn/page-url.html" (dict "layout" "archives") -}}
-{{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
-{{- $arrow := cond $isRTL "←" "→" -}}
 <div class="neon-sheet">
   <header class="section-header">
     <p class="neon-eyebrow">
@@ -20,7 +25,7 @@
       {{- if ne $archivesUrl "" }}
         <span class="neon-meta-sep" aria-hidden="true">·</span>
         <a href="{{ $archivesUrl }}">
-          {{ i18n "neon_browse_archives" | default "Browse all archives" }} <span aria-hidden="true">{{ $arrow }}</span>
+          {{ i18n "neon_browse_archives" | default "Browse all archives" }} {{ partial "icon.html" "arrow-forward" }}
         </a>
       {{- end }}
     </div>
@@ -30,15 +35,12 @@
   <div class="neon-topics-wrap">
     <ul class="neon-topics-list">
       {{- range $terms }}
-        {{- $cnt := len (where .Pages "Params.hidden" "ne" true) -}}
-        {{- if gt $cnt 0 }}
         <li>
-          <a class="neon-topic-link" href="{{ .Page.RelPermalink }}">
-            <span><span class="neon-topic-hash" aria-hidden="true">#</span>{{ .Page.Title }}</span>
-            <span class="neon-topic-count">{{ lang.FormatNumber 0 $cnt }}</span>
+          <a class="neon-topic-link" href="{{ .page.RelPermalink }}">
+            <span><span class="neon-topic-hash" aria-hidden="true">#</span>{{ .page.Title }}</span>
+            <span class="neon-topic-count">{{ lang.FormatNumber 0 .count }}</span>
           </a>
         </li>
-        {{- end }}
       {{- end }}
     </ul>
   </div>

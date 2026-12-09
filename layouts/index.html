@@ -1,3 +1,8 @@
+{{ define "neon-pagination" }}
+{{- .state.Set "paginator" (partial "fn/list-paginator.html" .page) -}}
+{{- .state.Set "preloadHomeLead" true -}}
+{{ end }}
+
 {{ define "main" }}
 {{- $homeLayout := lower (printf "%v" (site.Params.homeLayout | default "editorial")) -}}
 {{- $homeIntro := strings.TrimSpace (printf "%v" (site.Params.homeIntro | default "")) -}}
