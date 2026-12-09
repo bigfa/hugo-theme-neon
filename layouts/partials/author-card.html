@@ -5,6 +5,12 @@
     {{- $authorBio := strings.TrimSpace (printf "%v" (.Params.authorDescription | default site.Params.authorDescription | default "")) -}}
     {{- $authorAvatar := strings.TrimSpace (printf "%v" (.Params.authorAvatar | default site.Params.authorAvatar | default "")) -}}
     {{- $authorUrl := strings.TrimSpace (printf "%v" (.Params.authorURL | default site.Params.authorURL | default "")) -}}
+    {{- $authorMicrodata := partial "fn/article-microdata-enabled.html" . -}}
+    {{- $hasProfileURL := false -}}
+    {{- if and $authorMicrodata $authorUrl (or .Params.authorURL (eq $authorName (strings.TrimSpace (printf "%v" (site.Params.authorName | default ""))))) -}}
+      {{- $profileURL := try (urls.Parse $authorUrl) -}}
+      {{- $hasProfileURL = and (not $profileURL.Err) (ne $profileURL.Value.Hostname "") (in (slice "http" "https") (lower $profileURL.Value.Scheme)) -}}
+    {{- end -}}
     {{- $hasBio := ne $authorBio "" -}}
     {{- $hasAvatar := ne $authorAvatar "" -}}
     {{- $archivesUrl := partial "fn/page-url.html" (dict "layout" "archives") -}}
@@ -25,7 +31,7 @@
     {{- $cls := slice "author-card" -}}
     {{- if $hasAvatar -}}{{- $cls = $cls | append "has-avatar" -}}{{- end -}}
     {{- if not $hasBio -}}{{- $cls = $cls | append "has-no-bio" -}}{{- end -}}
-    <aside class="{{ delimit $cls " " }}" aria-label="{{ i18n "neon_about_author" | default "About the author" }}">
+    <aside class="{{ delimit $cls " " }}" aria-label="{{ i18n "neon_about_author" | default "About the author" }}"{{ if $authorMicrodata }} itemprop="author" itemscope itemtype="https://schema.org/Person"{{ end }}>
       {{- if $hasAvatar }}
       <div class="author-card-avatar">
         <a href="{{ $archivesUrl }}" tabindex="-1" aria-hidden="true">
@@ -37,7 +43,7 @@
       <div class="author-card-body">
         <div class="author-card-head">
           <div class="author-card-identity">
-            <span class="author-card-name">
+            <span class="author-card-name"{{ if $authorMicrodata }} itemprop="name"{{ end }}>
               <a href="{{ $archivesUrl }}" rel="author">{{ $authorName }}</a>
             </span>
             <span class="author-card-role">{{ i18n "neon_author" | default "Author" }}</span>
@@ -61,7 +67,7 @@
           </a>
           {{- if and (ne $authorUrl "") (ne (strings.TrimSuffix "/" (lower $authorUrl)) (strings.TrimSuffix "/" (lower site.BaseURL))) }}
             <span class="neon-meta-sep" aria-hidden="true">·</span>
-            <a class="author-card-link" href="{{ $authorUrl | safeURL }}" target="_blank" rel="noopener noreferrer">
+            <a class="author-card-link" href="{{ $authorUrl | safeURL }}" target="_blank" rel="noopener noreferrer"{{ if $hasProfileURL }} itemprop="url"{{ end }}>
               <span>{{ i18n "neon_website" | default "Website" }}</span>
               {{ partial "icon.html" "arrow-external" }}
             </a>

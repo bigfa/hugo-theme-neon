@@ -1,0 +1,3 @@
+{{- $enabled := partial "fn/opt-bool.html" (dict "key" "microdata" "default" true) -}}
+{{- $sections := site.Params.mainSections | default (slice "post" "memo") -}}
+{{- return (and $enabled .IsPage (in $sections .Section)) -}}

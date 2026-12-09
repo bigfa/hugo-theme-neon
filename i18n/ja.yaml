@@ -108,6 +108,8 @@ neon_read_essay:
   other: "記事を読む"
 neon_read_more:
   other: "続きを読む"
+neon_read_more_title:
+  other: "続きを読む：%s"
 
 neon_essay_count:
   other: "%s 篇"

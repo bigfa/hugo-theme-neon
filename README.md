@@ -4,7 +4,7 @@ A minimalist, Japanese magazine and book-page inspired Hugo theme for long-form 
 
 - **Zero frameworks & zero npm builds**: pure native Go templates, handcrafted CSS bundled via Hugo Pipes (`Concat | minify | fingerprint`), and lightweight progressive-enhancement vanilla JS.
 - **No external font CDNs**: clean native sans-serif stack with tabular numerals and optional monospace date/index metadata (`fontPreset = "mono-meta"`).
-- **WCAG AA paper palettes**: `washi` (`#f7f5f0`, default), `shiro` (`#fbfbfa`), `asagi` (`#f2f4f3`), and `pure` (`#ffffff`), paired with vermilion `#9e3b33` seal accents and `1px` hairline rules.
+- **WCAG AA paper palettes**: `washi` (`#f7f5f0`, default), `shiro` (`#ffffff`), and `asagi` (`#f2f4f3`), paired with vermilion `#9e3b33` seal accents and `1px` hairline rules.
 - **Editorial features**: lead essay spread or yearly index catalog (`homeLayout`), homepage pinned/sticky posts (`weight: 1`, `sticky: true`, `pinned: true`, or `top: true`), consecutive essay serial numbers (`No. 001`), `memo` / `status` short-note stream with smart folding, sticky numbered TOC rail (`01` / `01.1`), author bio colophon, related reading (`01–04`), Priority+ desktop overflow menu (`More ▾`), inline SVG SNS icons (11 networks + RSS), copy-link button, RTL support, and print stylesheet.
 - **Compatible out of the box** with `actionDomain` threaded comments (`GET comment/list`, `POST comment/insert`), zero-dependency static `index.json` search, `{{< link "slug" >}}` post embed cards, Douban link cards & shelf (`dbAPIBase`), multilingual setups, and `gears`/`links`/`archives`/`about`/`now` page layouts.
 - **Thumbnail CDN rules**: built-in responsive `1x/2x` `srcset` URL rewriting for Upyun, Qiniu, Alibaba Cloud OSS, Tencent Cloud COS, or custom templates.
@@ -33,7 +33,7 @@ theme = "neon"
 
 ```toml
 # Appearance
-paperTone = "washi"            # "washi" | "shiro" | "asagi" | "pure"
+paperTone = "washi"            # "washi" | "shiro" | "asagi"
 accentColor = "#9e3b33"        # 3- or 6-digit hex
 fontPreset = "system"          # "system" | "mono-meta"
 verticalMark = "随笔札记"       # Set "" to hide wide-screen vertical margin mark
@@ -94,6 +94,12 @@ email = ""
   webp = true
   # customRule = "{url}?w={w}&h={h}&q={q}"
 ```
+
+## Structured Data
+
+Neon adds Schema.org HTML Microdata automatically. Pages identify the site and their canonical URLs, and posts in `mainSections` include `BlogPosting` metadata. Post metadata uses the displayed headline and body, publication and modification dates when available, the displayed cover, and the author shown in the author card. Use `authorName` and `authorURL` in site params, or `author` and `authorURL` in a post’s front matter, to set the author’s details.
+
+Set `microdata = false` in `params.toml` to disable Neon’s Microdata output.
 
 ## Page Layouts
 

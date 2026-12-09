@@ -1,6 +1,6 @@
 {{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
 {{- $paper := lower (printf "%v" (site.Params.paperTone | default "washi")) -}}
-{{- if not (in (slice "washi" "shiro" "asagi" "pure") $paper) -}}{{- $paper = "washi" -}}{{- end -}}
+{{- if not (in (slice "washi" "shiro" "asagi") $paper) -}}{{- $paper = "washi" -}}{{- end -}}
 {{- $font := lower (printf "%v" (site.Params.fontPreset | default "system")) -}}
 {{- if not (in (slice "system" "mono-meta") $font) -}}{{- $font = "system" -}}{{- end -}}
 {{- $verticalMark := i18n "neon_vertical_mark" | default "Essay Notes" -}}
@@ -13,12 +13,30 @@
 {{- /* List templates may provide a paginator for head metadata. */ -}}
 {{- $headState := newScratch -}}
 {{- block "neon-pagination" (dict "page" . "state" $headState) }}{{ end -}}
+{{- $paginator := $headState.Get "paginator" -}}
+{{- $language := site.Language.Locale | default site.Language.Lang -}}
+{{- $microdata := and (ne .Kind "404") (partial "fn/opt-bool.html" (dict "key" "microdata" "default" true)) -}}
+{{- $pageURL := .Permalink -}}
+{{- with $paginator -}}{{- $pageURL = .URL | absURL -}}{{- end -}}
+{{- $isCollection := or $paginator (eq .Kind "taxonomy") (and .IsPage (in (slice "archives" "categories" "links" "gears" "movies") .Layout)) -}}
 <!DOCTYPE html>
-<html lang="{{ site.Language.Locale | default site.Language.Lang }}"{{ if $isRTL }} dir="rtl"{{ end }}>
+<html lang="{{ $language }}"{{ if $isRTL }} dir="rtl"{{ end }}>
 <head>
-  {{- partial "head.html" (dict "page" . "paper" $paper "isRTL" $isRTL "paginator" ($headState.Get "paginator") "preloadHomeLead" ($headState.Get "preloadHomeLead")) -}}
+  {{- partial "head.html" (dict "page" . "paper" $paper "isRTL" $isRTL "paginator" $paginator "preloadHomeLead" ($headState.Get "preloadHomeLead")) -}}
 </head>
-<body id="top" class="{{ delimit $bodyClasses " " }}">
+<body id="top" class="{{ delimit $bodyClasses " " }}"{{ if $microdata }} itemscope itemtype="https://schema.org/{{ if $isCollection }}CollectionPage{{ else }}WebPage{{ end }}" itemid="{{ $pageURL }}"{{ end }}>
+{{- if $microdata }}
+<link itemprop="url" href="{{ $pageURL }}">
+<meta itemprop="name" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ partial "fn/post-label.html" . }}{{ end }}">
+<meta itemprop="inLanguage" content="{{ $language }}">
+{{- with site.Home }}
+<div hidden itemprop="isPartOf" itemscope itemtype="https://schema.org/WebSite" itemid="{{ .Permalink }}#website">
+  <link itemprop="url" href="{{ .Permalink }}">
+  <meta itemprop="name" content="{{ site.Title }}">
+  <meta itemprop="inLanguage" content="{{ $language }}">
+</div>
+{{- end }}
+{{- end }}
 <a class="skip-link" href="#main-content">{{ i18n "neon_skip_to_content" | default "Skip to content" }}</a>
 
 {{- if ne $verticalMark "" }}

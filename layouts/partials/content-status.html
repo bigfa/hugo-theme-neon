@@ -8,6 +8,7 @@
 {{- $hasThumb := ne $thumb.src "" -}}
 {{- $preview := partial "fn/status-preview.html" $page -}}
 {{- $isCollapsed := not $preview.inline -}}
+{{- $postLabel := partial "fn/post-label.html" $page -}}
 {{- $isPinned := and $isHome (partial "fn/is-pinned.html" $page) -}}
 {{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
 {{- $timeFmt := i18n "neon_time_fmt" | default "15:04" -}}
@@ -52,12 +53,12 @@
       <div class="entry-meta-line">
         <a href="{{ $page.RelPermalink }}">
           <time datetime="{{ $page.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $page.Date.Format $timeFmt }}</time>
-          <span class="screen-reader-text"> — {{ partial "fn/post-label.html" $page }}</span>
+          <span class="screen-reader-text"> — {{ $postLabel }}</span>
         </a>
         {{- if $isCollapsed }}
           <span class="neon-meta-sep" aria-hidden="true">·</span>
-          <a class="entry-status-more" href="{{ $page.RelPermalink }}">
-            {{ i18n "neon_read_more" | default "Read more" }} {{ partial "icon.html" "arrow-forward" }}
+          <a class="entry-status-more" href="{{ $page.RelPermalink }}" title="{{ $postLabel }}">
+            {{ printf (i18n "neon_read_more_title" | default "Read more: %s") ($postLabel | strings.Truncate 76 "…") }} {{ partial "icon.html" "arrow-forward" }}
           </a>
         {{- end }}
       </div>

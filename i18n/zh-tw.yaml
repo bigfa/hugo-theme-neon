@@ -108,6 +108,8 @@ neon_read_essay:
   other: "閱讀全文"
 neon_read_more:
   other: "展開全文"
+neon_read_more_title:
+  other: "查看全文：%s"
 
 neon_essay_count:
   other: "%s 篇"

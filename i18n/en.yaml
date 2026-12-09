@@ -110,6 +110,8 @@ neon_read_essay:
   other: "Read essay"
 neon_read_more:
   other: "Read more"
+neon_read_more_title:
+  other: "Read more: %s"
 
 neon_essay_count:
   one: "%s essay"

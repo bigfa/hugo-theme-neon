@@ -1,5 +1,6 @@
 {{ define "main" }}
 {{- $page := . -}}
+{{- $articleMicrodata := partial "fn/article-microdata-enabled.html" . -}}
 {{- $isStatus := partial "fn/is-status.html" . -}}
 {{- $memoSec := cond $isStatus (site.GetPage "section" "memo") nil -}}
 {{- $hasTitle := ne (strings.TrimSpace (.Title | plainify)) "" -}}
@@ -41,8 +42,23 @@
 {{- $commentsOpen := true -}}
 {{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
 
-<div class="neon-sheet">
-  <article class="{{ delimit $articleClasses " " }}">
+<div class="neon-sheet neon-article-sheet">
+  <article class="{{ delimit $articleClasses " " }}"{{ if $articleMicrodata }} itemprop="mainEntity" itemscope itemtype="https://schema.org/BlogPosting" itemid="{{ .Permalink }}#article"{{ end }}>
+    {{- if $articleMicrodata }}
+      <link itemprop="url mainEntityOfPage" href="{{ .Permalink }}">
+      <meta itemprop="inLanguage" content="{{ site.Language.Locale | default site.Language.Lang }}">
+      {{- with partial "fn/meta-description.html" . }}
+        <meta itemprop="description" content="{{ . }}">
+      {{- end }}
+      {{- $published := .PublishDate -}}
+      {{- if $published.IsZero -}}{{- $published = .Date -}}{{- end }}
+      {{- if not $published.IsZero }}
+        <meta itemprop="datePublished" content="{{ $published.Format "2006-01-02T15:04:05Z07:00" }}">
+      {{- end }}
+      {{- if and (not .Lastmod.IsZero) (.Lastmod.After $published) }}
+        <meta itemprop="dateModified" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">
+      {{- end }}
+    {{- end }}
     <div class="single-header-wrap">
       <header class="single-header">
         <div class="neon-eyebrow">
@@ -70,11 +86,11 @@
         </div>
 
         {{- if not $isStatus }}
-          <h1 class="single-title">{{ partial "fn/post-label.html" . }}</h1>
+          <h1 class="single-title"{{ if $articleMicrodata }} itemprop="headline"{{ end }}>{{ partial "fn/post-label.html" . }}</h1>
         {{- else if $hasTitle }}
-          <h1 class="single-title single-title--status">{{ .Title }}</h1>
+          <h1 class="single-title single-title--status"{{ if $articleMicrodata }} itemprop="headline"{{ end }}>{{ .Title }}</h1>
         {{- else }}
-          <h1 class="screen-reader-text">{{ partial "fn/post-label.html" . }}</h1>
+          <h1 class="screen-reader-text"{{ if $articleMicrodata }} itemprop="headline"{{ end }}>{{ partial "fn/post-label.html" . }}</h1>
         {{- end }}
 
         {{- if and (not $isStatus) (ne $desc "") }}
@@ -112,6 +128,7 @@
         <img
           src="{{ $cover.src | safeURL }}"
           alt="{{ $coverCaption | default .Title }}"
+          {{- if $articleMicrodata }} itemprop="image"{{ end }}
           {{- if gt $cover.width 0 }} width="{{ $cover.width }}" height="{{ $cover.height }}"{{ end }}
           loading="eager"
           fetchpriority="high"
@@ -130,7 +147,7 @@
           {{- partial "toc.html" (dict "items" $tocItems "variant" "inline") -}}
         {{- end }}
 
-        <div class="neon-prose{{ if $isStatus }} neon-prose--status{{ end }}">
+        <div class="neon-prose{{ if $isStatus }} neon-prose--status{{ end }}"{{ if $articleMicrodata }} itemprop="articleBody"{{ end }}>
           {{ .Content }}
         </div>
 

@@ -28,6 +28,7 @@
 	--neon-sheet: 1040px;
 	--neon-measure: 650px;
 	--neon-toc-width: 210px;
+	--neon-toc-gap: clamp(2rem, 4.5vw, 3.75rem);
 	--neon-gutter: clamp(1.35rem, 5vw, 3.75rem);
 
 	--neon-text-base: clamp(0.95rem, 0.93rem + 0.1vw, 1rem);
@@ -1101,6 +1102,7 @@ p {
 
 .entry-status-more {
 	color: var(--neon-muted);
+	overflow-wrap: anywhere;
 }
 
 .entry-status-more:hover {
@@ -1509,6 +1511,11 @@ body.neon-font-mono-meta .category-post-card-meta time {
    9. Single Post & Reading Stage with Sticky TOC Rail
    ========================================================================== */
 
+.neon-article-sheet {
+	--neon-sheet: 1080px;
+	--neon-measure: 690px;
+}
+
 .single-header {
 	max-width: var(--neon-measure);
 	margin-inline: auto;
@@ -1602,8 +1609,14 @@ body.neon-font-mono-meta .category-post-card-meta time {
 	display: grid;
 	grid-template-columns: minmax(0, var(--neon-measure)) var(--neon-toc-width);
 	justify-content: space-between;
-	gap: clamp(2rem, 4.5vw, 3.75rem);
+	gap: var(--neon-toc-gap);
 	align-items: start;
+}
+
+@media screen and (min-width: 1021px) {
+	.has-neon-toc :is(.single-header, .single-plate, .single-after-wrap .single-column) {
+		max-width: min(var(--neon-measure), calc(100% - var(--neon-toc-width) - var(--neon-toc-gap)));
+	}
 }
 
 .single-column {
