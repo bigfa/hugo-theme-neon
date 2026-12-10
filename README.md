@@ -4,8 +4,8 @@ A minimalist, Japanese magazine and book-page inspired Hugo theme for long-form 
 
 - **Zero frameworks & zero npm builds**: pure native Go templates, handcrafted CSS bundled via Hugo Pipes (`Concat | minify | fingerprint`), and lightweight progressive-enhancement vanilla JS.
 - **No external font CDNs**: clean native sans-serif stack with tabular numerals and optional monospace date/index metadata (`fontPreset = "mono-meta"`).
-- **WCAG AA paper palettes**: `washi` (`#f7f5f0`, default), `shiro` (`#ffffff`), and `asagi` (`#f2f4f3`), paired with vermilion `#9e3b33` seal accents and `1px` hairline rules.
-- **Editorial features**: lead essay spread or yearly index catalog (`homeLayout`), homepage pinned/sticky posts (`weight: 1`, `sticky: true`, `pinned: true`, or `top: true`), consecutive essay serial numbers (`No. 001`), `memo` / `status` short-note stream with smart folding, sticky numbered TOC rail (`01` / `01.1`), author bio colophon, related reading (`01–04`), Priority+ desktop overflow menu (`More ▾`), inline SVG SNS icons (11 networks + RSS), copy-link button, RTL support, and print stylesheet.
+- **WCAG AA paper palettes & Sumi dark mode**: `washi` (`#f7f5f0`, default), `shiro` (`#ffffff`), and `asagi` (`#f2f4f3`), each paired with a matching Sumi ink-paper dark palette (`colorScheme = "auto" | "light" | "dark"`), zero-FOUC header toggle, vermilion `#9e3b33` / `#db6d62` seal accents, and `1px` hairline rules.
+- **Editorial features**: lead essay spread or yearly index catalog (`homeLayout`), homepage pinned/sticky posts (`weight: 1`, `sticky: true`, `pinned: true`, or `top: true`), consecutive essay serial numbers (`No. 001`), `memo` / `status` short-note stream with smart folding, top hairline reading progress bar on essays, sticky numbered TOC rail (`01` / `01.1`), paper-tuned Chroma syntax highlighting with copy button, native `<dialog>` editorial image lightbox, author bio colophon, related reading (`01–04`), Priority+ desktop overflow menu (`More ▾`), inline SVG SNS icons (11 networks + RSS), copy-link button, RTL support, and print stylesheet.
 - **Compatible out of the box** with `actionDomain` threaded comments (`GET comment/list`, `POST comment/insert`), zero-dependency static `index.json` search, `{{< link "slug" >}}` post embed cards, Douban link cards & shelf (`dbAPIBase`), multilingual setups, and `gears`/`links`/`archives`/`about`/`now` page layouts.
 - **Thumbnail CDN rules**: built-in responsive `1x/2x` `srcset` URL rewriting for Upyun, Qiniu, Alibaba Cloud OSS, Tencent Cloud COS, or custom templates.
 
@@ -34,6 +34,8 @@ theme = "neon"
 ```toml
 # Appearance
 paperTone = "washi"            # "washi" | "shiro" | "asagi"
+colorScheme = "auto"           # "auto" | "light" | "dark"
+showThemeToggle = true         # Show quiet light/dark toggle in header
 accentColor = "#9e3b33"        # 3- or 6-digit hex
 fontPreset = "system"          # "system" | "mono-meta"
 verticalMark = "随笔札记"       # Set "" to hide wide-screen vertical margin mark
@@ -113,6 +115,7 @@ Set `layout:` in any page under `content/<lang>/page/`:
 - `movies` — Douban shelf backed by `params.dbAPIBase`.
 - `about` — Asymmetric profile page with optional 4:5 portrait plate (`cover`) and colophon facts.
 - `now` — Living `/now` page with automatic freshness indicator.
+- `wide` — Full `--neon-sheet` width custom page tailored for maps, Douban embeds, galleries, and wide layouts (supports optional `eyebrow` front matter).
 - `page` (default) — Minimal single page.
 
 ### Category post cards

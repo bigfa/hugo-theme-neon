@@ -395,3 +395,22 @@ neon_db_end:
   other: "已至書架末尾。"
 neon_db_noscript:
   other: "請啟用 JavaScript 以載入書影音紀錄。"
+
+neon_switch_theme:
+  other: "切換明暗模式"
+neon_switch_dark:
+  other: "切換至深色墨紙模式"
+neon_switch_light:
+  other: "切換至淺色紙面模式"
+neon_copy:
+  other: "複製"
+neon_copied:
+  other: "已複製"
+neon_copy_failed:
+  other: "複製失敗"
+neon_prev_image:
+  other: "上一張圖片"
+neon_next_image:
+  other: "下一張圖片"
+neon_zoom_image:
+  other: "檢視大圖"

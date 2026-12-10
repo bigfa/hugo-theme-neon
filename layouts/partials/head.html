@@ -104,6 +104,10 @@
 {{- with $lcpSrc }}
 <link rel="preload" as="image" href="{{ . | safeURL }}"{{ with $lcpSrcset }} {{ printf `imagesrcset="%s"` (htmlEscape .) | safeHTMLAttr }}{{ end }} fetchpriority="high">
 {{- end }}
+<link rel="preload" as="font" type="font/woff2" href="{{ "fonts/OpenSans-Regular.woff2" | relURL }}" crossorigin>
+
+{{- /* Apply saved or configured color theme before CSS paints to prevent flash */ -}}
+<script>(function(){try{var d=document.documentElement,s=d.getAttribute('data-neon-scheme')||'auto',t=localStorage.getItem('neon-theme');if(t==='light'||t==='dark'){d.setAttribute('data-neon-theme',t);}else if(s==='light'||s==='dark'){d.setAttribute('data-neon-theme',s);}}catch(e){}})();</script>
 
 {{- /* Concatenate, minify & fingerprint pure CSS via Hugo Pipes */ -}}
 {{- $cssMain := resources.Get "css/main.css" -}}
@@ -120,6 +124,7 @@
 {{- if eq (len (findRE `^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$` $accent)) 0 -}}
   {{- $accent = "#9e3b33" -}}
 {{- end -}}
+{{- $accentDark := cond (eq (lower $accent) "#9e3b33") "#db6d62" (printf "color-mix(in srgb, %s 64%%, #ffffff)" $accent) -}}
 {{- if or (ne $paper "washi") (ne (lower $accent) "#9e3b33") -}}
   {{- $pal := dict -}}
   {{- if eq $paper "shiro" -}}
@@ -127,6 +132,6 @@
   {{- else if eq $paper "asagi" -}}
     {{- $pal = dict "paper" "#f2f4f3" "paper_alt" "#e8ecea" "surface" "#f8faf9" "rule" "#d3dad6" "rule_soft" "#e1e7e4" "ink" "#1f2422" "ink_soft" "#3f4744" "muted" "#525b57" "faint" "#616a66" -}}
   {{- end -}}
-<style>:root{ {{- if $pal }}--neon-paper:{{ $pal.paper }};--neon-paper-alt:{{ $pal.paper_alt }};--neon-surface:{{ $pal.surface }};--neon-rule:{{ $pal.rule }};--neon-rule-soft:{{ $pal.rule_soft }};--neon-ink:{{ $pal.ink }};--neon-ink-soft:{{ $pal.ink_soft }};--neon-muted:{{ $pal.muted }};--neon-faint:{{ $pal.faint }};{{- end }}--neon-accent:{{ $accent }};}</style>
+<style>:root{ {{- if $pal }}--neon-paper:{{ $pal.paper }};--neon-paper-alt:{{ $pal.paper_alt }};--neon-surface:{{ $pal.surface }};--neon-rule:{{ $pal.rule }};--neon-rule-soft:{{ $pal.rule_soft }};--neon-ink:{{ $pal.ink }};--neon-ink-soft:{{ $pal.ink_soft }};--neon-muted:{{ $pal.muted }};--neon-faint:{{ $pal.faint }};{{- end }}--neon-accent:{{ $accent }};--neon-accent-dark:{{ $accentDark }};}</style>
 {{- end }}
 {{- partial "head-custom.html" $page -}}

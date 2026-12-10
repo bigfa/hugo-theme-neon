@@ -395,3 +395,22 @@ neon_db_end:
   other: "最後まで表示しました。"
 neon_db_noscript:
   other: "表示するには JavaScript を有効にしてください。"
+
+neon_switch_theme:
+  other: "カラーモードを切替"
+neon_switch_dark:
+  other: "ダークモードに切替"
+neon_switch_light:
+  other: "ライトモードに切替"
+neon_copy:
+  other: "コピー"
+neon_copied:
+  other: "コピー済み"
+neon_copy_failed:
+  other: "コピー失敗"
+neon_prev_image:
+  other: "前の画像"
+neon_next_image:
+  other: "次の画像"
+neon_zoom_image:
+  other: "画像を拡大"

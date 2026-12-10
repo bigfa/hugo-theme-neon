@@ -5,6 +5,7 @@
   {{- $tagline = strings.TrimSpace (printf "%v" (site.Params.description | default site.Params.SiteDescription | default "")) -}}
 {{- end -}}
 {{- $showSearch := partial "fn/opt-bool.html" (dict "key" "search" "default" true) -}}
+{{- $showThemeToggle := partial "fn/opt-bool.html" (dict "key" "showThemeToggle" "default" true) -}}
 {{- $searchUrl := partial "fn/page-url.html" (dict "layout" "search") -}}
 {{- $hasSearch := and $showSearch (ne $searchUrl "") -}}
 {{- $homeUrl := site.Home.RelPermalink -}}
@@ -57,22 +58,38 @@
         {{- end }}
       </div>
 
-      <details class="site-mobile-nav">
-        <summary>
-          <span class="label-open">{{ i18n "neon_menu" | default "Menu" }}</span>
-          <span class="label-close">{{ i18n "neon_close" | default "Close" }}</span>
-        </summary>
-        <div class="site-mobile-drawer">
-          <nav aria-label="{{ i18n "neon_mobile_nav" | default "Mobile navigation" }}">
-            {{- partial "menu-list.html" . -}}
-          </nav>
-          {{- if $hasSearch }}
-          <div class="site-mobile-search">
-            {{- partial "searchform.html" (dict "page" . "id" "neon-search-mobile" "action" $searchUrl) -}}
+      <div class="site-header-tools">
+        {{- if $showThemeToggle }}
+        <button
+          type="button"
+          class="site-theme-toggle"
+          hidden
+          aria-label="{{ i18n "neon_switch_theme" | default "Switch color theme" }}"
+          data-label-dark="{{ i18n "neon_switch_dark" | default "Switch to dark mode" }}"
+          data-label-light="{{ i18n "neon_switch_light" | default "Switch to light mode" }}"
+        >
+          <svg class="icon-moon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.2 9.9A5.6 5.6 0 0 1 6.1 2.8a5.8 5.8 0 1 0 7.1 7.1Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg>
+        </button>
+        {{- end }}
+
+        <details class="site-mobile-nav">
+          <summary>
+            <span class="label-open">{{ i18n "neon_menu" | default "Menu" }}</span>
+            <span class="label-close">{{ i18n "neon_close" | default "Close" }}</span>
+          </summary>
+          <div class="site-mobile-drawer">
+            <nav aria-label="{{ i18n "neon_mobile_nav" | default "Mobile navigation" }}">
+              {{- partial "menu-list.html" . -}}
+            </nav>
+            {{- if $hasSearch }}
+            <div class="site-mobile-search">
+              {{- partial "searchform.html" (dict "page" . "id" "neon-search-mobile" "action" $searchUrl) -}}
+            </div>
+            {{- end }}
           </div>
-          {{- end }}
-        </div>
-      </details>
+        </details>
+      </div>
     </div>
   </div>
 </header>

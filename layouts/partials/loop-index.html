@@ -18,9 +18,12 @@
 <div class="index-catalog">
   {{- if gt (len $pinned) 0 -}}
     {{- $pCnt := len $pinned -}}
-    <section class="index-year-group" aria-labelledby="{{ $idPrefix }}-pinned">
-      <h2 id="{{ $idPrefix }}-pinned" class="index-year-heading">
-        <span class="index-year-num">{{ i18n "neon_pinned" | default "Pinned" }}</span>
+    <section class="index-year-group index-year-group--pinned" aria-labelledby="{{ $idPrefix }}-pinned">
+      <h2 id="{{ $idPrefix }}-pinned" class="index-year-heading index-year-heading--pinned">
+        <span class="index-pinned-label">
+          <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+          <span>{{ i18n "neon_pinned" | default "Pinned" }}</span>
+        </span>
         <span class="index-year-count">{{ printf (i18n "neon_essay_count" $pCnt | default "%s essays") (lang.FormatNumber 0 $pCnt) }}</span>
       </h2>
       <ul class="index-list">

@@ -75,11 +75,13 @@
 	margin-right: auto;
 }
 
-@media (max-width: 720px) {
-	.index-row-meta {
-		padding-left: 0;
-		padding-right: 4.15rem;
-	}
+.index-row-link:hover,
+.index-row-link:focus-visible {
+	box-shadow: inset -2px 0 0 var(--neon-accent);
+}
+
+.index-row-serial {
+	text-align: left;
 }
 
 .entry-status-body {
@@ -345,4 +347,47 @@
 		margin-left: 0;
 		margin-right: -0.45rem;
 	}
+}
+
+.neon-reading-progress-bar {
+	transform-origin: right center;
+}
+
+.neon-prose .neon-code-block:not(.has-lang) pre,
+.neon-prose .neon-code-block:not(.has-lang) .wp-block-code {
+	padding-right: 1.4rem;
+	padding-left: 4.75rem;
+}
+
+.neon-prose .neon-code-block:not(.has-lang) > .neon-code-copy {
+	right: auto;
+	left: 0.68rem;
+}
+
+.neon-code-header {
+	padding: 0.42rem 1.4rem 0.4rem 0.85rem;
+}
+
+.neon-lightbox-close {
+	right: auto;
+	left: clamp(0.85rem, 2.4vw, 1.5rem);
+}
+
+.neon-lightbox-caption {
+	padding-left: 0;
+	padding-right: 0.75rem;
+	border-left: 0;
+	border-right: 1px solid var(--neon-rule);
+}
+
+.neon-lightbox-nav {
+	margin-left: 0;
+	margin-right: auto;
+}
+
+.wide-page-plate figcaption {
+	padding-left: 0;
+	padding-right: 0.75rem;
+	border-left: 0;
+	border-right: 1px solid var(--neon-rule);
 }

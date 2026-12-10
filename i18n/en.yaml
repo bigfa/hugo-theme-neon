@@ -414,3 +414,22 @@ neon_db_end:
   other: "End of shelf."
 neon_db_noscript:
   other: "Enable JavaScript to load the shelf."
+
+neon_switch_theme:
+  other: "Switch color theme"
+neon_switch_dark:
+  other: "Switch to dark mode"
+neon_switch_light:
+  other: "Switch to light mode"
+neon_copy:
+  other: "Copy"
+neon_copied:
+  other: "Copied"
+neon_copy_failed:
+  other: "Copy failed"
+neon_prev_image:
+  other: "Previous image"
+neon_next_image:
+  other: "Next image"
+neon_zoom_image:
+  other: "View larger image"

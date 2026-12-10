@@ -1,0 +1,65 @@
+{{ define "main" }}
+{{- $eyebrow := strings.TrimSpace (printf "%v" (.Params.eyebrow | default "")) -}}
+{{- if eq $eyebrow "" -}}
+  {{- $eyebrow = i18n "neon_page" | default "Page" -}}
+{{- end -}}
+{{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
+{{- $coverRaw := strings.TrimSpace (printf "%v" (.Params.cover | default .Params.image | default "")) -}}
+{{- $coverSrc := "" -}}
+{{- $coverW := 0 -}}
+{{- $coverH := 0 -}}
+{{- if ne $coverRaw "" -}}
+  {{- if eq (len (findRE `(?i)^(https?://|//|data:)` $coverRaw)) 0 -}}
+    {{- with .Resources.Get $coverRaw -}}
+      {{- if eq .ResourceType "image" -}}
+        {{- $coverSrc = .RelPermalink -}}
+        {{- if not (in (slice "svg" "ico") .MediaType.SubType) -}}
+          {{- $coverW = .Width -}}
+          {{- $coverH = .Height -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- if strings.HasPrefix $coverRaw "/" -}}{{- $coverSrc = $coverRaw -}}{{- end -}}
+    {{- end -}}
+  {{- else if gt (len (findRE `(?i)^(https?://|//)` $coverRaw)) 0 -}}
+    {{- $coverSrc = $coverRaw -}}
+  {{- end -}}
+{{- end -}}
+{{- $commentsOpen := false -}}
+{{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
+<div class="neon-sheet">
+  <article class="single-page wide-page">
+    <header class="section-header">
+      <p class="neon-eyebrow">
+        <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+        <span>{{ $eyebrow }}</span>
+      </p>
+
+      <h1 class="section-title">{{ .Title }}</h1>
+
+      {{- if ne $desc "" }}
+        <div class="section-desc"><p>{{ $desc }}</p></div>
+      {{- end }}
+    </header>
+
+    {{- if ne $coverSrc "" }}
+    <figure class="wide-page-plate">
+      <img src="{{ $coverSrc | safeURL }}" alt="{{ .Title }}"{{ if gt $coverW 0 }} width="{{ $coverW }}" height="{{ $coverH }}"{{ end }} loading="eager" fetchpriority="high" decoding="async">
+      {{- with .Params.coverCaption }}
+        <figcaption>{{ . }}</figcaption>
+      {{- end }}
+    </figure>
+    {{- end }}
+
+    <div class="wide-page-content neon-prose">
+      {{ .Content }}
+    </div>
+
+    {{- if $commentsOpen }}
+    <div class="single-column wide-page-comments">
+      {{- partial "comments.html" . -}}
+    </div>
+    {{- end }}
+  </article>
+</div>
+{{ end }}

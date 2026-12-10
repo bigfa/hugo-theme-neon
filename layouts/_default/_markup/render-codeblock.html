@@ -1,0 +1,9 @@
+{{- /* Emit class-based Chroma syntax highlighting so code matches all Neon light & dark paper palettes. */ -}}
+{{- $lang := strings.TrimSpace (.Type | default "") -}}
+{{- $opts := merge (dict "noClasses" false) (.Options | default dict) -}}
+{{- if ne $lang "" -}}
+  {{- $result := transform.HighlightCodeBlock . $opts -}}
+  {{- $result.Wrapped -}}
+{{- else -}}
+<pre><code>{{ .Inner }}</code></pre>
+{{- end -}}
