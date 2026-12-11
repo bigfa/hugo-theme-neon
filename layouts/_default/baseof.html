@@ -32,7 +32,9 @@
 <head>
   {{- partial "head.html" (dict "page" . "paper" $paper "isRTL" $isRTL "paginator" $paginator "preloadHomeLead" ($headState.Get "preloadHomeLead")) -}}
 </head>
-<body id="top" class="{{ delimit $bodyClasses " " }}"{{ if $microdata }} itemscope itemtype="https://schema.org/{{ if $isCollection }}CollectionPage{{ else }}WebPage{{ end }}" itemid="{{ $pageURL }}"{{ end }} data-neon-copy="{{ i18n "neon_copy" | default "Copy" }}" data-neon-copied="{{ i18n "neon_copied" | default "Copied" }}" data-neon-copy-failed="{{ i18n "neon_copy_failed" | default "Copy failed" }}" data-neon-close="{{ i18n "neon_close" | default "Close" }}" data-neon-prev="{{ i18n "neon_prev_image" | default "Previous image" }}" data-neon-next="{{ i18n "neon_next_image" | default "Next image" }}" data-neon-zoom="{{ i18n "neon_zoom_image" | default "View larger image" }}">
+<body id="top" class="{{ delimit $bodyClasses " " }}"{{ if $microdata }} itemscope itemtype="https://schema.org/{{ if $isCollection }}CollectionPage{{ else }}WebPage{{ end }}" itemid="{{ $pageURL }}"{{ end }} data-neon-copy="{{ i18n "neon_copy" | default "Copy" }}" data-neon-copied="{{ i18n "neon_copied" | default "Copied" }}" data-neon-copy-failed="{{ i18n "neon_copy_failed" | default "Copy failed" }}" data-neon-close="{{ i18n "neon_close" | default "Close" }}" data-neon-prev="{{ i18n "neon_prev_image" | default "Previous image" }}" data-neon-next="{{ i18n "neon_next_image" | default "Next image" }}" data-neon-zoom="{{ i18n "neon_zoom_image" | default "View larger image" }}"
+  data-neon-image-failed="{{ i18n "neon_image_failed" | default "Image could not be loaded." }}"
+  data-neon-open-original="{{ i18n "neon_open_original" | default "Open original image" }}">
 {{- if $isSinglePost }}
 <div class="neon-reading-progress" aria-hidden="true">
   <span class="neon-reading-progress-bar"></span>

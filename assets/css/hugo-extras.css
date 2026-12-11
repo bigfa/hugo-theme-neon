@@ -876,6 +876,106 @@
 	margin-top: 0;
 }
 
+/* ---- Single-page Other Language Versions --------------------------------- */
+.neon-translations {
+	margin-top: 1.2rem;
+	padding-top: 0.95rem;
+	border-top: 1px dotted var(--neon-rule);
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: baseline;
+	gap: 0.55rem 1.25rem;
+}
+
+.neon-translations-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	font-family: var(--neon-font-ui);
+	font-size: var(--neon-text-xs);
+	letter-spacing: 0.14em;
+	color: var(--neon-faint);
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.neon-translations-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.42rem;
+	min-width: 0;
+}
+
+.neon-translation-link {
+	display: inline-grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: baseline;
+	column-gap: 0.55rem;
+	max-width: 100%;
+	color: var(--neon-ink-soft);
+	transition: color var(--neon-transition);
+}
+
+.neon-translation-lang {
+	display: inline-block;
+	padding: 0.02rem 0.42rem;
+	border: 1px solid var(--neon-rule);
+	font-family: var(--neon-font-ui);
+	font-size: 0.68rem;
+	letter-spacing: 0.08em;
+	line-height: 1.5;
+	color: var(--neon-muted);
+	white-space: nowrap;
+	transition: border-color var(--neon-transition), color var(--neon-transition);
+}
+
+.neon-translation-title {
+	min-width: 0;
+	font-family: var(--neon-font-display);
+	font-size: 0.88rem;
+	font-weight: 500;
+	line-height: 1.55;
+	color: var(--neon-ink);
+	overflow-wrap: break-word;
+	transition: color var(--neon-transition);
+}
+
+.neon-translation-arrow {
+	display: inline-flex;
+	align-items: center;
+	font-size: 0.78rem;
+	color: var(--neon-faint);
+	transition: transform var(--neon-transition), color var(--neon-transition);
+}
+
+.neon-translation-link:hover .neon-translation-lang,
+.neon-translation-link:focus-visible .neon-translation-lang {
+	border-color: var(--neon-accent);
+	color: var(--neon-accent-ink);
+}
+
+.neon-translation-link:hover .neon-translation-title,
+.neon-translation-link:focus-visible .neon-translation-title,
+.neon-translation-link:hover .neon-translation-arrow,
+.neon-translation-link:focus-visible .neon-translation-arrow {
+	color: var(--neon-accent-ink);
+}
+
+.neon-translation-link:hover .neon-translation-arrow,
+.neon-translation-link:focus-visible .neon-translation-arrow {
+	transform: translateX(2px);
+}
+
+@media (max-width: 560px) {
+	.neon-translations {
+		grid-template-columns: 1fr;
+		gap: 0.5rem;
+	}
+}
+
 /* ---- Footer Multilingual Switcher ---------------------------------------- */
 .footer-lang-list {
 	list-style: none;
@@ -908,7 +1008,8 @@ body.neon-font-mono-meta .neon-topic-count,
 body.neon-font-mono-meta .gears-meta,
 body.neon-font-mono-meta .db--titleDate,
 body.neon-font-mono-meta .db--score,
-body.neon-font-mono-meta .neon-mixtape-meta {
+body.neon-font-mono-meta .neon-mixtape-meta,
+body.neon-font-mono-meta .neon-translation-lang {
 	font-family: var(--neon-font-mono);
 }
 
@@ -921,6 +1022,7 @@ body.neon-font-mono-meta .neon-mixtape-meta {
 	.db--controls,
 	.db--foot,
 	.neon-comment-notice,
+	.neon-translations,
 	.footer-lang-list {
 		display: none !important;
 	}

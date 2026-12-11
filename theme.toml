@@ -1,4 +1,5 @@
 name = "Neon"
+version = "1.0.0"
 license = "MIT"
 licenselink = "https://github.com/bigfa/hugo-theme-neon/blob/main/LICENSE"
 description = "Minimalist Japanese magazine and book-page inspired Hugo theme for long-form essays and quiet daily notes. Zero frameworks, zero external font CDNs."

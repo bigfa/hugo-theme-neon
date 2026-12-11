@@ -404,3 +404,8 @@
 	border-left: 0;
 	border-right: 1px solid var(--neon-rule);
 }
+
+.neon-translation-link:hover .neon-translation-arrow,
+.neon-translation-link:focus-visible .neon-translation-arrow {
+	transform: translateX(-2px);
+}

@@ -1,0 +1,30 @@
+{{- if .IsTranslated }}
+{{- $label := i18n "neon_translations" | default "Other languages" -}}
+<nav class="neon-translations" aria-label="{{ $label }}">
+  <span class="neon-translations-label">
+    <span class="neon-eyebrow-mark" aria-hidden="true"></span>
+    <span>{{ $label }}</span>
+  </span>
+  <ul class="neon-translations-list">
+    {{- range .Translations }}
+    {{- $langObj := .Language -}}
+    {{- $langLabel := $langObj.Label | default .Lang -}}
+    {{- $langTag := $langObj.Locale | default .Lang -}}
+    {{- $href := cond hugo.IsMultihost .Permalink .RelPermalink -}}
+    {{- $title := strings.TrimSpace (.Title | plainify | htmlUnescape) -}}
+    {{- if not $title -}}
+      {{- $title = strings.TrimSpace (replaceRE `\s+` " " (.Plain | htmlUnescape)) | strings.Truncate 46 "…" -}}
+    {{- end -}}
+    <li>
+      <a class="neon-translation-link" href="{{ $href }}" hreflang="{{ $langTag }}" lang="{{ $langTag }}">
+        <span class="neon-translation-lang">{{ $langLabel }}</span>
+        {{- with $title }}
+        <span class="neon-translation-title">{{ . }}</span>
+        {{- end }}
+        <span class="neon-translation-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-forward" }}</span>
+      </a>
+    </li>
+    {{- end }}
+  </ul>
+</nav>
+{{- end }}

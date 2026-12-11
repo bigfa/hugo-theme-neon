@@ -20,6 +20,8 @@
       {{- if ne $desc "" }}
         <div class="section-desc"><p>{{ $desc }}</p></div>
       {{- end }}
+
+      {{- partial "translations.html" . -}}
     </header>
 
     {{- if $cover.src }}

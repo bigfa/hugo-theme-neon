@@ -433,3 +433,10 @@ neon_next_image:
   other: "Next image"
 neon_zoom_image:
   other: "View larger image"
+neon_translations:
+  other: "Other languages"
+
+neon_image_failed:
+  other: "Image could not be loaded."
+neon_open_original:
+  other: "Open original image"

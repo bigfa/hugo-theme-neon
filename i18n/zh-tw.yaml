@@ -414,3 +414,10 @@ neon_next_image:
   other: "下一張圖片"
 neon_zoom_image:
   other: "檢視大圖"
+neon_translations:
+  other: "其他語言"
+
+neon_image_failed:
+  other: "無法載入圖片。"
+neon_open_original:
+  other: "開啟原圖"

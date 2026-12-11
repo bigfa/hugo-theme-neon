@@ -385,6 +385,8 @@
 			var archiveTicking = false;
 			var navWidth = archiveNav.clientWidth;
 			var navHeight = archiveNav.clientHeight;
+			var navScrollWidth = archiveNav.scrollWidth;
+			var navScrollHeight = archiveNav.scrollHeight;
 
 			var revealYear = function (year) {
 				if (archiveNav.contains(document.activeElement) && document.activeElement !== year.link) {
@@ -463,9 +465,12 @@
 					window.requestAnimationFrame(function () {
 						archiveTicking = false;
 						updateArchiveYear();
-						if (archiveNav.clientWidth !== navWidth || archiveNav.clientHeight !== navHeight) {
+						if (archiveNav.clientWidth !== navWidth || archiveNav.clientHeight !== navHeight ||
+							archiveNav.scrollWidth !== navScrollWidth || archiveNav.scrollHeight !== navScrollHeight) {
 							navWidth = archiveNav.clientWidth;
 							navHeight = archiveNav.clientHeight;
+							navScrollWidth = archiveNav.scrollWidth;
+							navScrollHeight = archiveNav.scrollHeight;
 							revealYear(activeYear);
 						}
 					});
@@ -485,6 +490,9 @@
 			});
 			window.addEventListener('scroll', scheduleArchiveYear, { passive: true });
 			window.addEventListener('resize', scheduleArchiveYear, { passive: true });
+			if (document.fonts && document.fonts.ready) {
+				document.fonts.ready.then(scheduleArchiveYear);
+			}
 			followYearFragment(window.location.hash);
 		}
 	}
@@ -2226,29 +2234,88 @@
 		}
 	});
 
-	// 11. Minimal editorial image lightbox (<dialog>) for prose & plate photography.
-	var imageExtRe = /\.(?:avif|webp|png|jpe?g|gif|svg)(?:[?#].*)?$/i;
+	// 11. Minimal editorial image lightbox (<dialog>) for prose, image links & plate photography.
+	var imagePathRe = /\.(?:avif|webp|png|jpe?g|gif|svg)(?:![^/]+|!\/both\/\d+x\d+(?:\/[^/]+)*)?$/i;
 	var zoomItems = [];
 	var supportsModal = typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function';
 	var zoomCandidates = supportsModal
-		? document.querySelectorAll('.neon-prose img, .single-plate img, .wide-page-plate img, .gears-plate img')
+		? document.querySelectorAll('.neon-prose img, .neon-prose a[href], .single-plate img, .wide-page-plate img, .gears-plate img')
 		: [];
+	var zoomLabel = document.body.getAttribute('data-neon-zoom') || 'View larger image';
+	var imageFailedLabel = document.body.getAttribute('data-neon-image-failed') || 'Image could not be loaded.';
 
-	zoomCandidates.forEach(function (img) {
+	function isImageLink(link) {
+		if (!link || !link.href) {
+			return false;
+		}
+		if (link.target || link.hasAttribute('data-no-zoom') || link.hasAttribute('download')) {
+			return false;
+		}
+		var protocol = (link.protocol || '').toLowerCase();
+		if (protocol !== 'http:' && protocol !== 'https:') {
+			return false;
+		}
+		return imagePathRe.test(link.pathname || '');
+	}
+
+	function isUnmodifiedClick(event) {
+		return !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+	}
+
+	function bindZoomTrigger(trigger, index) {
+		trigger.addEventListener('click', function (event) {
+			if (!isUnmodifiedClick(event) || (trigger.tagName === 'A' && !isImageLink(trigger))) {
+				return;
+			}
+			event.preventDefault();
+			openLightbox(index, trigger);
+		});
+	}
+
+	zoomCandidates.forEach(function (node) {
+		if (node.tagName === 'A') {
+			if (
+				node.querySelector('img') ||
+				node.closest('.neon-mixtape, .doulist-item, .doulist-post, .avatar, .page-links, .neon-code-block') ||
+				!isImageLink(node)
+			) {
+				return;
+			}
+
+			var linkCaption = (node.getAttribute('title') || node.textContent || '').trim();
+			var linkIndex = zoomItems.length;
+
+			zoomItems.push({
+				img: null,
+				link: node,
+				src: node.href,
+				alt: linkCaption,
+				caption: linkCaption
+			});
+
+			node.classList.add('neon-zoom-link');
+			if (!node.getAttribute('aria-label') && !node.textContent.trim()) {
+				node.setAttribute('aria-label', linkCaption ? zoomLabel + ': ' + linkCaption : zoomLabel);
+			}
+
+			bindZoomTrigger(node, linkIndex);
+			return;
+		}
+
+		var img = node;
 		if (img.hasAttribute('data-no-zoom') || img.closest('.neon-mixtape, .doulist-item, .doulist-post, .avatar')) {
 			return;
 		}
 		var parentLink = img.closest('a[href]');
 		var fullSrc = '';
 		if (parentLink) {
-			var href = parentLink.getAttribute('href') || '';
-			if (!imageExtRe.test(href)) {
+			if (parentLink.dataset.neonZoomBound === '1' || !isImageLink(parentLink)) {
 				return;
 			}
 			fullSrc = parentLink.href;
 		}
 		var w = img.naturalWidth || img.getAttribute('width') || img.clientWidth || 0;
-		if (w > 0 && Number(w) < 96) {
+		if (!parentLink && w > 0 && Number(w) < 96) {
 			return;
 		}
 
@@ -2265,12 +2332,13 @@
 			caption: caption
 		});
 
-		var zoomLabel = document.body.getAttribute('data-neon-zoom') || 'View larger image';
 		var accessibleLabel = caption ? zoomLabel + ': ' + caption : zoomLabel;
 		var trigger = parentLink;
 
 		img.classList.add('neon-zoomable');
 		if (parentLink) {
+			parentLink.dataset.neonZoomBound = '1';
+			parentLink.classList.add('neon-zoom-link');
 			if (!parentLink.getAttribute('aria-label') && !parentLink.textContent.trim() && !(img.getAttribute('alt') || '').trim()) {
 				parentLink.setAttribute('aria-label', accessibleLabel);
 			}
@@ -2285,17 +2353,14 @@
 			trigger = btnTrigger;
 		}
 
-		trigger.addEventListener('click', function (event) {
-			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-				return;
-			}
-			event.preventDefault();
-			openLightbox(itemIndex, trigger);
-		});
+		bindZoomTrigger(trigger, itemIndex);
 	});
 
 	var lightboxDialog = null;
 	var lightboxImg = null;
+	var lightboxError = null;
+	var lightboxOriginal = null;
+	var lightboxStatus = null;
 	var lightboxMeta = null;
 	var lightboxCaption = null;
 	var lightboxNav = null;
@@ -2329,9 +2394,31 @@
 		var img = document.createElement('img');
 		img.className = 'neon-lightbox-img';
 		img.alt = '';
-		img.addEventListener('click', function () {
-			dialog.close();
+
+		var error = document.createElement('div');
+		error.className = 'neon-lightbox-error';
+		error.hidden = true;
+
+		var errorMessage = document.createElement('p');
+		errorMessage.className = 'neon-lightbox-error-message';
+		errorMessage.textContent = imageFailedLabel;
+		errorMessage.setAttribute('aria-hidden', 'true');
+
+		var original = document.createElement('a');
+		original.className = 'neon-lightbox-original';
+		original.textContent = document.body.getAttribute('data-neon-open-original') || 'Open original image';
+		original.hidden = true;
+		original.addEventListener('click', function (event) {
+			if (isUnmodifiedClick(event)) {
+				dialog.close();
+			}
 		});
+		error.appendChild(errorMessage);
+		error.appendChild(original);
+
+		var status = document.createElement('p');
+		status.className = 'screen-reader-text';
+		status.setAttribute('role', 'status');
 
 		var meta = document.createElement('div');
 		meta.className = 'neon-lightbox-meta';
@@ -2369,12 +2456,14 @@
 		meta.appendChild(caption);
 		meta.appendChild(nav);
 		stage.appendChild(img);
+		stage.appendChild(error);
 		stage.appendChild(meta);
 		dialog.appendChild(closeBtn);
 		dialog.appendChild(stage);
+		dialog.appendChild(status);
 
 		dialog.addEventListener('click', function (event) {
-			if (event.target === dialog) {
+			if (event.target === dialog || event.target === lightboxImg) {
 				dialog.close();
 			}
 		});
@@ -2405,6 +2494,9 @@
 		document.body.appendChild(dialog);
 		lightboxDialog = dialog;
 		lightboxImg = img;
+		lightboxError = error;
+		lightboxOriginal = original;
+		lightboxStatus = status;
 		lightboxMeta = meta;
 		lightboxCaption = caption;
 		lightboxNav = nav;
@@ -2418,9 +2510,41 @@
 		}
 		lightboxIndex = (index + zoomItems.length) % zoomItems.length;
 		var item = zoomItems[lightboxIndex];
-		var src = item.link ? item.link.href : (item.img.currentSrc || item.img.src || item.src);
-		lightboxImg.src = src;
-		lightboxImg.alt = item.alt;
+		var src = item.link ? item.link.href : (item.img ? (item.img.currentSrc || item.img.src || item.src) : item.src);
+
+		if (lightboxError.contains(document.activeElement)) {
+			lightboxDialog.querySelector('.neon-lightbox-close').focus({ preventScroll: true });
+		}
+		lightboxError.hidden = true;
+		lightboxOriginal.hidden = true;
+		lightboxOriginal.removeAttribute('href');
+		lightboxStatus.textContent = '';
+
+		// Each item has its own request and event target, including when the modal is reopened.
+		var img = document.createElement('img');
+		img.className = 'neon-lightbox-img';
+		img.alt = item.alt;
+		var showError = function () {
+			img.hidden = true;
+			if (/^https?:\/\//i.test(src)) {
+				lightboxOriginal.href = src;
+				lightboxOriginal.hidden = false;
+			}
+			lightboxError.hidden = false;
+			lightboxStatus.textContent = imageFailedLabel;
+		};
+		img.addEventListener('error', function () {
+			if (img === lightboxImg && lightboxDialog.open) {
+				showError();
+			}
+		});
+		lightboxImg.replaceWith(img);
+		lightboxImg = img;
+		if (src) {
+			img.src = src;
+		} else {
+			showError();
+		}
 
 		var hasCaption = Boolean(item.caption);
 		lightboxCaption.textContent = item.caption;

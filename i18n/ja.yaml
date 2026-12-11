@@ -414,3 +414,10 @@ neon_next_image:
   other: "次の画像"
 neon_zoom_image:
   other: "画像を拡大"
+neon_translations:
+  other: "他の言語"
+
+neon_image_failed:
+  other: "画像を読み込めませんでした。"
+neon_open_original:
+  other: "元の画像を開く"

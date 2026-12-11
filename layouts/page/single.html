@@ -38,6 +38,8 @@
         <p>{{ $desc }}</p>
       </div>
       {{- end }}
+
+      {{- partial "translations.html" . -}}
     </header>
 
     {{- if ne $coverSrc "" }}
