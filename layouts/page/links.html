@@ -87,7 +87,9 @@
   {{- end -}}
   {{- if eq (mod (len $colophon) 2) 1 -}}
     {{- $updated := cond (not .Lastmod.IsZero) .Lastmod .Date -}}
-    {{- $colophon = $colophon | append (dict "label" (i18n "neon_updated" | default "Updated") "value" ($updated.Format $dateFmt)) -}}
+    {{- if not $updated.IsZero -}}
+      {{- $colophon = $colophon | append (dict "label" (i18n "neon_updated" | default "Updated") "value" ($updated.Format $dateFmt)) -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 
@@ -190,42 +192,43 @@
               {{- $relAttr := delimit ($relTokens | uniq) " " -}}
               {{- $hasDesc := ne $itemDesc "" -}}
               <li class="links-card{{ if not $hasDesc }} has-no-desc{{ end }}">
-                <div class="links-card-top">
-                  <span class="links-card-mark" aria-hidden="true">
-                    {{- if ne $imgUrl "" }}
-                      <img class="neon-avatar-img" src="{{ $imgUrl | safeURL }}" alt="" width="34" height="34" loading="lazy" decoding="async">
-                    {{- else }}
-                      <span class="links-card-monogram">{{ $initial }}</span>
-                    {{- end }}
-                  </span>
+                <span class="links-card-mark" aria-hidden="true">
+                  {{- if ne $imgUrl "" }}
+                    <img class="neon-avatar-img" src="{{ $imgUrl | safeURL }}" alt="" width="40" height="40" loading="lazy" decoding="async">
+                  {{- else }}
+                    <span class="links-card-monogram">{{ $initial }}</span>
+                  {{- end }}
+                </span>
 
-                  <a class="links-card-name" href="{{ $url | safeURL }}"{{ if ne $target "" }} target="{{ $target }}"{{ end }}{{ if ne $relAttr "" }} rel="{{ $relAttr }}"{{ end }}>{{ $display }}</a>
+                <div class="links-card-body">
+                  <div class="links-card-head">
+                    <a class="links-card-name" href="{{ $url | safeURL }}"{{ if ne $target "" }} target="{{ $target }}"{{ end }}{{ if ne $relAttr "" }} rel="{{ $relAttr }}"{{ end }}>{{ $display }}</a>
 
-                  <span class="links-card-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-external" }}</span>
-                </div>
+                    <span class="links-card-tail">
+                      {{- if ne $host "" }}
+                        <span class="links-card-host">{{ $host }}</span>
+                      {{- end }}
+                      {{- if ne $rssUrl "" }}
+                        <a
+                          class="links-card-rss"
+                          href="{{ $rssUrl | safeURL }}"
+                          type="application/rss+xml"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="{{ printf (i18n "neon_site_rss" | default "%s RSS feed") $display }}"
+                          title="{{ i18n "neon_rss_feed" | default "RSS Feed" }}"
+                        >
+                          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.6" cy="18.4" r="1.4" fill="currentColor" stroke="none"/><path d="M4.6 11.6a7.8 7.8 0 0 1 7.8 7.8"/><path d="M4.6 5a14.4 14.4 0 0 1 14.4 14.4"/></svg>
+                        </a>
+                      {{- end }}
+                      <span class="links-card-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-external" }}</span>
+                    </span>
+                  </div>
 
-                {{- if $hasDesc }}
-                  <p class="links-card-desc">{{ $itemDesc }}</p>
-                {{- end }}
-
-                {{- if or (ne $host "") (ne $rssUrl "") }}
-                <div class="links-card-foot">
-                  <span class="links-card-host">{{ $host }}</span>
-                  {{- if ne $rssUrl "" }}
-                    <a
-                      class="links-card-rss"
-                      href="{{ $rssUrl | safeURL }}"
-                      type="application/rss+xml"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="{{ printf (i18n "neon_site_rss" | default "%s RSS feed") $display }}"
-                      title="{{ i18n "neon_rss_feed" | default "RSS Feed" }}"
-                    >
-                      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.6" cy="18.4" r="1.4" fill="currentColor" stroke="none"/><path d="M4.6 11.6a7.8 7.8 0 0 1 7.8 7.8"/><path d="M4.6 5a14.4 14.4 0 0 1 14.4 14.4"/></svg>
-                    </a>
+                  {{- if $hasDesc }}
+                    <p class="links-card-desc">{{ $itemDesc }}</p>
                   {{- end }}
                 </div>
-                {{- end }}
               </li>
             {{- end }}
           </ul>

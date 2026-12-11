@@ -120,18 +120,24 @@
 <link rel="stylesheet" href="{{ $cssBundle.RelPermalink }}" integrity="{{ $cssBundle.Data.Integrity }}">
 
 {{- /* Dynamic palette / accent CSS variable overrides when non-default */ -}}
-{{- $accent := strings.TrimSpace (printf "%v" (site.Params.accentColor | default "#9e3b33")) -}}
-{{- if eq (len (findRE `^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$` $accent)) 0 -}}
-  {{- $accent = "#9e3b33" -}}
-{{- end -}}
-{{- $accentDark := cond (eq (lower $accent) "#9e3b33") "#db6d62" (printf "color-mix(in srgb, %s 64%%, #ffffff)" $accent) -}}
-{{- if or (ne $paper "washi") (ne (lower $accent) "#9e3b33") -}}
+{{- $accent := strings.TrimSpace (printf "%v" (site.Params.accentColor | default "")) -}}
+{{- $hasCustomAccent := and (ne (lower $accent) "#85ced1") (gt (len (findRE `^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$` $accent)) 0) -}}
+{{- if or (ne $paper "washi") $hasCustomAccent -}}
   {{- $pal := dict -}}
   {{- if eq $paper "shiro" -}}
     {{- $pal = dict "paper" "#ffffff" "paper_alt" "#f5f5f5" "surface" "#ffffff" "rule" "#e0e0e0" "rule_soft" "#eeeeee" "ink" "#171717" "ink_soft" "#3d3d3d" "muted" "#595959" "faint" "#6b6b6b" -}}
   {{- else if eq $paper "asagi" -}}
     {{- $pal = dict "paper" "#f2f4f3" "paper_alt" "#e8ecea" "surface" "#f8faf9" "rule" "#d3dad6" "rule_soft" "#e1e7e4" "ink" "#1f2422" "ink_soft" "#3f4744" "muted" "#525b57" "faint" "#616a66" -}}
   {{- end -}}
-<style>:root{ {{- if $pal }}--neon-paper:{{ $pal.paper }};--neon-paper-alt:{{ $pal.paper_alt }};--neon-surface:{{ $pal.surface }};--neon-rule:{{ $pal.rule }};--neon-rule-soft:{{ $pal.rule_soft }};--neon-ink:{{ $pal.ink }};--neon-ink-soft:{{ $pal.ink_soft }};--neon-muted:{{ $pal.muted }};--neon-faint:{{ $pal.faint }};{{- end }}--neon-accent:{{ $accent }};--neon-accent-dark:{{ $accentDark }};}</style>
+<style>:root{
+  {{- if $pal }}--neon-paper:{{ $pal.paper }};--neon-paper-alt:{{ $pal.paper_alt }};--neon-surface:{{ $pal.surface }};--neon-rule:{{ $pal.rule }};--neon-rule-soft:{{ $pal.rule_soft }};--neon-ink:{{ $pal.ink }};--neon-ink-soft:{{ $pal.ink_soft }};--neon-muted:{{ $pal.muted }};--neon-faint:{{ $pal.faint }};{{- end }}
+  {{- if $hasCustomAccent }}
+    {{- $accentDark := cond (eq (lower $accent) "#9e3b33") "#db6d62" (printf "color-mix(in srgb, %s 64%%, #ffffff)" $accent) -}}
+    --neon-accent:{{ $accent }};
+    --neon-accent-ink:{{ $accent }};
+    --neon-accent-dark:{{ $accentDark | safeCSS }};
+    --neon-on-accent:var(--neon-surface);
+  {{- end }}
+}</style>
 {{- end }}
 {{- partial "head-custom.html" $page -}}

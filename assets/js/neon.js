@@ -256,6 +256,11 @@
 
 	var mobileNavDetails = document.querySelector('.site-mobile-nav');
 	if (mobileNavDetails) {
+		document.addEventListener('focusin', function (event) {
+			if (mobileNavDetails.open && !mobileNavDetails.contains(event.target)) {
+				mobileNavDetails.open = false;
+			}
+		});
 		window.addEventListener('resize', function () {
 			if (window.innerWidth > 820 && mobileNavDetails.open) {
 				mobileNavDetails.open = false;
@@ -288,6 +293,17 @@
 		});
 	});
 
+	function fragmentId(fragment) {
+		if (fragment.charAt(0) !== '#') {
+			return '';
+		}
+		try {
+			return decodeURIComponent(fragment.slice(1));
+		} catch (error) {
+			return '';
+		}
+	}
+
 	// 2. Highlight active section in desktop sticky TOC or Archives year rail.
 	var tocLinks = Array.prototype.slice.call(
 		document.querySelectorAll('.neon-toc-rail .neon-toc-link, .archives-rail .archives-year-link')
@@ -298,17 +314,8 @@
 		var headings = [];
 
 		tocLinks.forEach(function (link) {
-			var href = link.getAttribute('href') || '';
-			if (href.charAt(0) !== '#') {
-				return;
-			}
-			var id;
-			try {
-				id = decodeURIComponent(href.slice(1));
-			} catch (error) {
-				return;
-			}
-			var target = document.getElementById(id);
+			var id = fragmentId(link.getAttribute('href') || '');
+			var target = id && document.getElementById(id);
 			if (target) {
 				linkById[id] = link;
 				headings.push(target);
@@ -354,6 +361,132 @@
 		window.addEventListener('scroll', onScroll, { passive: true });
 		window.addEventListener('resize', onScroll, { passive: true });
 		updateActive();
+	}
+
+	// Keep the archive year in sync without moving the page when revealing its link.
+	var archiveNav = document.querySelector('.archives-cadence');
+	if (archiveNav) {
+		var archiveYears = [];
+		var archiveYearById = Object.create(null);
+		archiveNav.querySelectorAll('.archives-cadence-link').forEach(function (link) {
+			var id = fragmentId(link.getAttribute('href') || '');
+			var section = id && document.getElementById(id);
+			if (section) {
+				var year = { link: link, section: section };
+				archiveYears.push(year);
+				archiveYearById[id] = year;
+			}
+		});
+
+		if (archiveYears.length) {
+			var activeYear = null;
+			var requestedYear = null;
+			var remainingDistance = 0;
+			var archiveTicking = false;
+			var navWidth = archiveNav.clientWidth;
+			var navHeight = archiveNav.clientHeight;
+
+			var revealYear = function (year) {
+				if (archiveNav.contains(document.activeElement) && document.activeElement !== year.link) {
+					return;
+				}
+				var navRect = archiveNav.getBoundingClientRect();
+				var linkRect = year.link.getBoundingClientRect();
+				var left = navRect.left + archiveNav.clientLeft;
+				var top = navRect.top + archiveNav.clientTop;
+				var x = linkRect.left < left ? linkRect.left - left : Math.max(0, linkRect.right - left - archiveNav.clientWidth);
+				var y = linkRect.top < top ? linkRect.top - top : Math.max(0, linkRect.bottom - top - archiveNav.clientHeight);
+				if (x) {
+					archiveNav.scrollLeft += x;
+				}
+				if (y) {
+					archiveNav.scrollTop += y;
+				}
+			};
+
+			var setActiveYear = function (current) {
+				if (current === activeYear) {
+					return;
+				}
+				if (activeYear) {
+					activeYear.link.classList.remove('is-active');
+					activeYear.link.removeAttribute('aria-current');
+				}
+				activeYear = current;
+				current.link.classList.add('is-active');
+				current.link.setAttribute('aria-current', 'location');
+				revealYear(current);
+			};
+
+			var updateArchiveYear = function () {
+				var scrollTop = window.scrollY;
+				var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+				if (requestedYear) {
+					// Stick with a native fragment jump while it approaches its landing point,
+					// including when several short years land at the same document limit.
+					var margin = parseFloat(window.getComputedStyle(requestedYear.section).scrollMarginTop) || 0;
+					var destination = Math.max(0, Math.min(maxScroll, requestedYear.section.getBoundingClientRect().top + scrollTop - margin));
+					var distance = Math.abs(destination - scrollTop);
+					if (distance <= remainingDistance + 2) {
+						remainingDistance = Math.min(remainingDistance, distance);
+						return;
+					}
+					requestedYear = null;
+				}
+				if (maxScroll > 2 && scrollTop >= maxScroll - 2) {
+					setActiveYear(archiveYears[archiveYears.length - 1]);
+					return;
+				}
+				var current = archiveYears[0];
+				var offset = Math.min(140, window.innerHeight * 0.25);
+				for (var i = 0; i < archiveYears.length; i++) {
+					if (archiveYears[i].section.getBoundingClientRect().top > offset) {
+						break;
+					}
+					current = archiveYears[i];
+				}
+				setActiveYear(current);
+			};
+
+			var followYearFragment = function (fragment) {
+				requestedYear = archiveYearById[fragmentId(fragment)] || null;
+				if (requestedYear) {
+					remainingDistance = Infinity;
+					setActiveYear(requestedYear);
+				}
+				updateArchiveYear();
+			};
+
+			var scheduleArchiveYear = function () {
+				if (!archiveTicking) {
+					archiveTicking = true;
+					window.requestAnimationFrame(function () {
+						archiveTicking = false;
+						updateArchiveYear();
+						if (archiveNav.clientWidth !== navWidth || archiveNav.clientHeight !== navHeight) {
+							navWidth = archiveNav.clientWidth;
+							navHeight = archiveNav.clientHeight;
+							revealYear(activeYear);
+						}
+					});
+				}
+			};
+
+			archiveNav.addEventListener('click', function (event) {
+				if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+					var link = event.target.closest('.archives-cadence-link');
+					if (link) {
+						followYearFragment(link.hash);
+					}
+				}
+			});
+			window.addEventListener('hashchange', function () {
+				followYearFragment(window.location.hash);
+			});
+			window.addEventListener('scroll', scheduleArchiveYear, { passive: true });
+			window.addEventListener('resize', scheduleArchiveYear, { passive: true });
+			followYearFragment(window.location.hash);
+		}
 	}
 
 	// 3. Priority+ desktop navigation: move overflowing top-level items into a "More" <details> menu.
@@ -2017,9 +2150,16 @@
 	var copyLabel = document.body.getAttribute('data-neon-copy') || 'Copy';
 	var copiedLabel = document.body.getAttribute('data-neon-copied') || 'Copied';
 	var failedLabel = document.body.getAttribute('data-neon-copy-failed') || 'Copy failed';
+	var chromaLineNumber = '.line > .ln, :scope > span > span[style*="user-select:none"]';
 
 	document.querySelectorAll('.neon-prose pre').forEach(function (pre) {
 		if (pre.closest('.neon-code-block')) {
+			return;
+		}
+		var highlight = pre.closest('.highlight');
+		var cell = highlight ? pre.closest('td') : null;
+		// Chroma's table layout puts the line number gutter in the first cell.
+		if (cell && cell.cellIndex === 0 && cell.nextElementSibling && cell.nextElementSibling.querySelector('pre')) {
 			return;
 		}
 		var code = pre.querySelector('code');
@@ -2028,9 +2168,7 @@
 			return;
 		}
 
-		var wrapper = pre.parentElement && pre.parentElement.classList.contains('highlight')
-			? pre.parentElement
-			: null;
+		var wrapper = highlight;
 		if (!wrapper) {
 			wrapper = document.createElement('div');
 			pre.parentNode.insertBefore(wrapper, pre);
@@ -2055,7 +2193,14 @@
 
 		var resetTimer;
 		btn.addEventListener('click', async function () {
-			var textToCopy = ((code ? code.textContent : pre.textContent) || '').replace(/\n$/, '');
+			var copySource = code || pre;
+			if (highlight && code && code.querySelector(chromaLineNumber)) {
+				copySource = code.cloneNode(true);
+				copySource.querySelectorAll(chromaLineNumber).forEach(function (number) {
+					number.remove();
+				});
+			}
+			var textToCopy = (copySource.textContent || '').replace(/\n$/, '');
 			var ok = await copyText(textToCopy);
 			btn.textContent = ok ? copiedLabel : failedLabel;
 			btn.classList.toggle('is-copied', ok);
@@ -2084,7 +2229,10 @@
 	// 11. Minimal editorial image lightbox (<dialog>) for prose & plate photography.
 	var imageExtRe = /\.(?:avif|webp|png|jpe?g|gif|svg)(?:[?#].*)?$/i;
 	var zoomItems = [];
-	var zoomCandidates = document.querySelectorAll('.neon-prose img, .single-plate img, .wide-page-plate img, .gears-plate img');
+	var supportsModal = typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function';
+	var zoomCandidates = supportsModal
+		? document.querySelectorAll('.neon-prose img, .single-plate img, .wide-page-plate img, .gears-plate img')
+		: [];
 
 	zoomCandidates.forEach(function (img) {
 		if (img.hasAttribute('data-no-zoom') || img.closest('.neon-mixtape, .doulist-item, .doulist-post, .avatar')) {
@@ -2244,6 +2392,10 @@
 		});
 
 		dialog.addEventListener('close', function () {
+			if (dialog.open) {
+				return;
+			}
+			document.body.classList.remove('neon-lightbox-open');
 			if (lightboxOpener && typeof lightboxOpener.focus === 'function') {
 				lightboxOpener.focus({ preventScroll: true });
 			}
@@ -2285,14 +2437,12 @@
 
 	function openLightbox(index, opener) {
 		var dialog = ensureLightbox();
-		lightboxOpener = opener || document.activeElement;
 		showLightboxItem(index);
-		if (typeof dialog.showModal === 'function') {
-			if (!dialog.open) {
-				dialog.showModal();
-			}
-		} else {
-			dialog.setAttribute('open', '');
+		if (!dialog.open) {
+			lightboxOpener = opener || document.activeElement;
+			dialog.showModal();
+			dialog.scrollTop = 0;
+			document.body.classList.add('neon-lightbox-open');
 		}
 	}
 })();

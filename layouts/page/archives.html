@@ -1,29 +1,19 @@
 {{ define "main" }}
 {{- $page := . -}}
 {{- $allPages := partialCached "fn/main-pages.html" . site.Language.Lang -}}
-{{- $serialMap := partialCached "fn/serial-map.html" . site.Language.Lang -}}
 {{- $totalPosts := len $allPages -}}
 {{- $dateFmt := i18n "neon_date_fmt" | default "2006.01.02" -}}
-{{- $timeFmt := i18n "neon_time_fmt" | default "15:04" -}}
+{{- $monthFmt := "Jan" -}}
+{{- if findRE `(?i)^(ja|zh)(-|$)` (site.Language.Locale | default site.Language.Lang) -}}
+  {{- $monthFmt = "1月" -}}
+{{- end -}}
 {{- $statusLabel := i18n "neon_status" | default "Status" -}}
-{{- $essayLabel := i18n "neon_essay" | default "Essay" -}}
-
-{{- $monthOrder := slice "01" "02" "03" "04" "05" "06" "07" "08" "09" "10" "11" "12" -}}
-{{- $monthNameMap := dict "01" "January" "02" "February" "03" "March" "04" "April" "05" "May" "06" "June" "07" "July" "08" "August" "09" "September" "10" "October" "11" "November" "12" "December" -}}
 
 {{- $totalWords := 0 -}}
 {{- $statusCount := 0 -}}
-{{- $postWords := dict -}}
-{{- $postMins := dict -}}
-{{- $yearWords := dict -}}
 {{- range $allPages -}}
   {{- $wc := partial "fn/word-count.html" . -}}
   {{- $totalWords = add $totalWords $wc.words -}}
-  {{- $postWords = merge $postWords (dict .RelPermalink $wc.words) -}}
-  {{- $postMins = merge $postMins (dict .RelPermalink $wc.minutes) -}}
-  {{- $yr := .Date.Format "2006" -}}
-  {{- $prevW := index $yearWords $yr | default 0 -}}
-  {{- $yearWords = merge $yearWords (dict $yr (add $prevW $wc.words)) -}}
   {{- if partial "fn/is-status.html" . -}}
     {{- $statusCount = add $statusCount 1 -}}
   {{- end -}}
@@ -42,6 +32,7 @@
 {{- end -}}
 
 {{- $yearGroups := $allPages.GroupByDate "2006" -}}
+{{- $hasYearNav := gt (len $yearGroups) 1 -}}
 
 {{- $categories := slice -}}
 {{- range site.Taxonomies.categories.ByCount -}}
@@ -129,17 +120,6 @@
       </dl>
     </header>
 
-    {{- if gt (len $yearGroups) 1 }}
-    <nav class="archives-cadence" aria-label="{{ i18n "neon_jump_to_year" | default "Jump to year" }}">
-      {{- range $yearGroups -}}
-        <a class="archives-cadence-link" href="#catalog-{{ .Key }}">
-          <span class="archives-cadence-year">{{ .Key }}</span>
-          <span class="archives-cadence-count">{{ printf "%02d" (len .Pages) }}</span>
-        </a>
-      {{- end }}
-    </nav>
-    {{- end }}
-
     {{- if $hasTax }}
     <details class="archives-index-drawer">
       <summary class="archives-index-summary">
@@ -200,93 +180,48 @@
     {{- end }}
 
     {{- if gt (len $yearGroups) 0 }}
+    {{- if $hasYearNav }}
+    <div class="archives-layout">
+      <nav class="archives-cadence" aria-label="{{ i18n "neon_jump_to_year" | default "Jump to year" }}">
+        {{- range $yearGroups -}}
+          <a class="archives-cadence-link" href="#catalog-{{ .Key }}">
+            <span class="archives-cadence-year">{{ .Key }}</span>
+            <span class="archives-cadence-count">{{ printf "%02d" (len .Pages) }}</span>
+          </a>
+        {{- end }}
+      </nav>
+    {{- end }}
     <div class="archives-ledger">
       {{- range $yearGroups -}}
         {{- $yr := .Key -}}
-        {{- $yrCnt := len .Pages -}}
-        {{- $yrW := index $yearWords $yr | default 0 -}}
-        {{- $monthGroups := .Pages.GroupByDate "01" -}}
-        {{- $activeMonths := dict -}}
-        {{- range $monthGroups -}}
-          {{- $activeMonths = merge $activeMonths (dict .Key true) -}}
-        {{- end -}}
         <section id="catalog-{{ $yr }}" class="archives-year" aria-labelledby="catalog-heading-{{ $yr }}">
           <header class="archives-year-head">
             <h2 id="catalog-heading-{{ $yr }}" class="archives-year-num">{{ $yr }}</h2>
-
-            <div class="archives-year-meta">
-              <span class="archives-year-dots" aria-hidden="true">
-                {{- range $monthOrder }}
-                  <span class="archives-year-dot{{ if index $activeMonths . }} is-active{{ end }}"></span>
-                {{- end }}
-              </span>
-              <span class="archives-year-count">
-                {{ printf (i18n "neon_essay_count" $yrCnt | default "%s essays") (lang.FormatNumber 0 $yrCnt) }}
-                {{- if gt $yrW 0 -}}
-                  <span class="neon-meta-sep" aria-hidden="true">·</span>
-                  {{ printf (i18n "neon_word_count" $yrW | default "%s words") (partial "fn/format-words.html" $yrW) }}
-                {{- end -}}
-              </span>
-            </div>
           </header>
 
           <div class="archives-months">
-            {{- range $monthGroups -}}
-              {{- $mNum := .Key -}}
-              {{- $mName := index $monthNameMap $mNum | default "" -}}
-              {{- $mCnt := len .Pages -}}
-              {{- $isOne := eq $mCnt 1 -}}
-              <div class="archives-month{{ if $isOne }} is-single{{ end }}">
-                <div class="archives-month-stamp" aria-hidden="true">
-                  <div class="archives-month-sticky">
-                    <span class="archives-month-num">{{ $mNum }}</span>
-                    {{- if ne $mName "" }}
-                      <span class="archives-month-name">{{ $mName }}</span>
-                    {{- end }}
-                    <span class="archives-month-cnt">{{ printf (i18n "neon_essay_count" $mCnt | default "%s essays") (lang.FormatNumber 0 $mCnt) }}</span>
-                  </div>
-                </div>
+            {{- range .Pages.GroupByDate "01" -}}
+              {{- $monthDate := (index .Pages 0).Date -}}
+              {{- $monthLabel := time.Format $monthFmt $monthDate | default (time.Format "January" $monthDate) -}}
+              <div class="archives-month">
+                <h3 class="archives-month-heading"><time datetime="{{ $monthDate.Format "2006-01" }}">{{ $monthLabel }}</time></h3>
 
                 <ul class="archives-folio">
                   {{- range .Pages -}}
-                    {{- $day := .Date.Format "02" -}}
                     {{- $isStatus := partial "fn/is-status.html" . -}}
-                    {{- $serial := cond $isStatus "" (index $serialMap .RelPermalink | default "") -}}
-                    {{- $pWords := index $postWords .RelPermalink | default 0 -}}
-                    {{- $mins := index $postMins .RelPermalink | default 1 -}}
-                    {{- $catLabel := $essayLabel -}}
-                    {{- if $isStatus -}}
-                      {{- $catLabel = $statusLabel -}}
-                    {{- else -}}
-                      {{- with (partial "fn/primary-category.html" .) -}}
-                        {{- $catLabel = .Title -}}
-                      {{- end -}}
-                    {{- end -}}
-                    {{- $tagRight := cond $isStatus (.Date.Format $timeFmt) $serial -}}
                     <li class="archives-entry{{ if $isStatus }} is-status{{ end }}">
                       <a class="archives-entry-link" href="{{ .RelPermalink }}">
                         <time class="archives-entry-day" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
                           <span class="screen-reader-text">{{ .Date.Format $dateFmt }}</span>
-                          <span aria-hidden="true">{{ $day }}</span>
+                          <span aria-hidden="true">{{ .Date.Format "02" }}</span>
                         </time>
 
-                        <span class="archives-entry-head">
-                          <span class="archives-entry-title">{{ if $isStatus }}<span class="entry-status-dot" aria-hidden="true"></span>{{ end }}{{ partial "fn/post-label.html" . }}</span>
-                          {{- if ne $tagRight "" }}
-                            <span class="archives-entry-serial">{{ $tagRight }}</span>
-                          {{- end }}
-                        </span>
-
-                        <span class="archives-entry-sub">
-                          <span class="archives-entry-cat">{{ $catLabel }}</span>
-                          {{- if not $isStatus }}
-                            {{- if gt $pWords 0 }}
-                              <span class="neon-meta-sep" aria-hidden="true">·</span>
-                              <span>{{ printf (i18n "neon_word_count" $pWords | default "%s words") (partial "fn/format-words.html" $pWords) }}</span>
-                            {{- end }}
-                            <span class="neon-meta-sep" aria-hidden="true">·</span>
-                            <span>{{ printf (i18n "neon_min_short" | default "%d min") $mins }}</span>
-                          {{- end }}
+                        <span class="archives-entry-title">
+                          {{- if $isStatus }}
+                            <span class="index-status-dot" aria-hidden="true"></span>
+                            <span class="screen-reader-text">{{ $statusLabel }} · </span>
+                          {{- end -}}
+                          <span class="archives-entry-title-text">{{ partial "fn/post-label.html" . }}</span>
                         </span>
                       </a>
                     </li>
@@ -298,6 +233,9 @@
         </section>
       {{- end }}
     </div>
+    {{- if $hasYearNav }}
+    </div>
+    {{- end }}
     {{- else }}
       {{- partial "content-none.html" (dict "isSearch" false) -}}
     {{- end }}

@@ -1,6 +1,10 @@
 {{- $isRTL := eq (lower (site.Language.Direction | default "")) "rtl" -}}
 {{- $paper := lower (printf "%v" (site.Params.paperTone | default "washi")) -}}
-{{- if not (in (slice "washi" "shiro" "asagi") $paper) -}}{{- $paper = "washi" -}}{{- end -}}
+{{- if eq $paper "pure" -}}
+  {{- $paper = "shiro" -}}
+{{- else if not (in (slice "washi" "shiro" "asagi") $paper) -}}
+  {{- $paper = "washi" -}}
+{{- end -}}
 {{- $scheme := lower (printf "%v" (site.Params.colorScheme | default "auto")) -}}
 {{- if not (in (slice "auto" "light" "dark") $scheme) -}}{{- $scheme = "auto" -}}{{- end -}}
 {{- $font := lower (printf "%v" (site.Params.fontPreset | default "system")) -}}

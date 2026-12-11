@@ -4,27 +4,7 @@
   {{- $eyebrow = i18n "neon_page" | default "Page" -}}
 {{- end -}}
 {{- $desc := strings.TrimSpace (printf "%v" (.Params.description | default .Params.subtitle | default "")) -}}
-{{- $coverRaw := strings.TrimSpace (printf "%v" (.Params.cover | default .Params.image | default "")) -}}
-{{- $coverSrc := "" -}}
-{{- $coverW := 0 -}}
-{{- $coverH := 0 -}}
-{{- if ne $coverRaw "" -}}
-  {{- if eq (len (findRE `(?i)^(https?://|//|data:)` $coverRaw)) 0 -}}
-    {{- with .Resources.Get $coverRaw -}}
-      {{- if eq .ResourceType "image" -}}
-        {{- $coverSrc = .RelPermalink -}}
-        {{- if not (in (slice "svg" "ico") .MediaType.SubType) -}}
-          {{- $coverW = .Width -}}
-          {{- $coverH = .Height -}}
-        {{- end -}}
-      {{- end -}}
-    {{- else -}}
-      {{- if strings.HasPrefix $coverRaw "/" -}}{{- $coverSrc = $coverRaw -}}{{- end -}}
-    {{- end -}}
-  {{- else if gt (len (findRE `(?i)^(https?://|//)` $coverRaw)) 0 -}}
-    {{- $coverSrc = $coverRaw -}}
-  {{- end -}}
-{{- end -}}
+{{- $cover := partialCached "fn/single-cover.html" . .RelPermalink -}}
 {{- $commentsOpen := false -}}
 {{- if isset .Params "comments" -}}{{- $commentsOpen = .Params.comments -}}{{- end -}}
 <div class="neon-sheet">
@@ -42,9 +22,9 @@
       {{- end }}
     </header>
 
-    {{- if ne $coverSrc "" }}
+    {{- if $cover.src }}
     <figure class="wide-page-plate">
-      <img src="{{ $coverSrc | safeURL }}" alt="{{ .Title }}"{{ if gt $coverW 0 }} width="{{ $coverW }}" height="{{ $coverH }}"{{ end }} loading="eager" fetchpriority="high" decoding="async">
+      <img src="{{ $cover.src | safeURL }}" alt="{{ .Title }}"{{ if gt $cover.width 0 }} width="{{ $cover.width }}" height="{{ $cover.height }}"{{ end }} loading="eager" fetchpriority="high" decoding="async">
       {{- with .Params.coverCaption }}
         <figcaption>{{ . }}</figcaption>
       {{- end }}
