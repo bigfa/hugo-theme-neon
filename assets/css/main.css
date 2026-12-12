@@ -2382,7 +2382,7 @@ body.neon-font-mono-meta .category-post-card-meta time {
 	background-color: var(--neon-rule);
 }
 
-/* Figures, image plates & galleries */
+/* Figures & image plates */
 .neon-prose figure,
 .neon-prose .wp-block-image {
 	margin: 2.5em 0;
@@ -2392,6 +2392,12 @@ body.neon-font-mono-meta .category-post-card-meta time {
 .neon-prose .wp-block-image img {
 	border: 1px solid var(--neon-rule-soft);
 	background-color: var(--neon-paper-alt);
+}
+
+.neon-prose a:has(> img),
+.neon-prose a:has(> picture) {
+	border-bottom: 0;
+	padding-bottom: 0;
 }
 
 /* Reserve fallback 3:2 box while unsized figure images load; auto switches to intrinsic ratio once decoded. */
@@ -2428,12 +2434,6 @@ body.neon-font-mono-meta .category-post-card-meta time {
 .neon-prose .aligncenter {
 	margin-inline: auto;
 	text-align: center;
-}
-
-.neon-prose .wp-block-gallery {
-	display: grid;
-	gap: 0.85rem;
-	margin: 2.5em 0;
 }
 
 /* Code & preformatted text (calm paper tint, zero terminal chrome) */
