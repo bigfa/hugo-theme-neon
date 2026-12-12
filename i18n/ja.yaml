@@ -1,7 +1,7 @@
 neon_vertical_mark:
   other: "随筆ノート"
 neon_skip_to_content:
-  other: "本文へ移動"
+  other: "本文へスキップ"
 neon_scrollable_table:
   other: "スクロール可能な表"
 
@@ -25,13 +25,13 @@ neon_home:
   other: "ホーム"
 
 neon_find:
-  other: "検索"
+  other: "検"
 neon_search_articles:
   other: "記事を検索"
 neon_search_placeholder:
-  other: "キーワードを入力…"
+  other: "キーワードを入力……"
 neon_go:
-  other: "実行"
+  other: "探す"
 
 neon_sns_github:
   other: "GitHub"
@@ -50,18 +50,18 @@ neon_sns_bluesky:
 neon_sns_weibo:
   other: "Weibo"
 neon_sns_douban:
-  other: "Douban"
+  other: "豆瓣"
 neon_sns_bilibili:
   other: "Bilibili"
 neon_sns_email:
-  other: "メール"
+  other: "メールアドレス"
 neon_rss_feed:
   other: "RSS フィード"
 neon_social_links:
-  other: "ソーシャルリンク"
+  other: "SNS リンク"
 
 neon_typeset_with:
-  other: "Typeset with Neon"
+  other: "Neon 組版"
 neon_languages:
   other: "言語"
 neon_back_top:
@@ -76,7 +76,7 @@ neon_words_myriad:
 neon_words_thousand:
   other: "%sk"
 neon_word_count:
-  other: "%s 字"
+  other: "%s 文字"
 neon_min_read:
   other: "約 %d 分"
 
@@ -90,62 +90,60 @@ neon_short_date_fmt:
   other: "01.02"
 
 neon_status:
-  other: "つぶやき"
+  other: "短記"
 neon_essay:
   other: "随筆"
 neon_page:
   other: "ページ"
 neon_index:
-  other: "目録"
+  other: "総目録"
 
 neon_featured_pinned:
-  other: "注目 · 固定"
+  other: "特選 · 固定"
 neon_latest:
-  other: "最新記事"
+  other: "巻頭 · 新着"
 neon_pinned:
   other: "固定"
 neon_read_essay:
-  other: "記事を読む"
-neon_read_more:
-  other: "続きを読む"
+  other: "全文を読む"
 neon_read_more_title:
   other: "続きを読む：%s"
 
 neon_essay_count:
   other: "%s 篇"
 neon_edition_since:
-  other: "全 %s 篇 · %d 年より"
+  other: "収録 %s 篇 · %d 年より"
 neon_essays_page:
-  other: "記事 · 第 %02d 頁"
+  other: "随筆 · 第 %02d 頁"
 
 neon_empty:
-  other: "空"
+  other: "該当なし"
 neon_empty_title:
   other: "まだ記事がありません"
 neon_empty_desc:
-  other: "公開されている記事はまだありません。"
+  other: "現在公開されている文章はありません。"
 neon_return_home:
-  other: "ホームに戻る"
+  other: "ホームへ戻る"
 neon_search_no_results:
   other: "該当する記事が見つかりませんでした"
 neon_search_try_again:
-  other: "短いキーワードをお試しいただくか、アーカイブからご覧ください。"
+  other: "別の短い言葉で検索するか、ホームやアーカイブからゆっくりお探しください。"
 
 neon_posts_pagination:
   other: "記事のページ送り"
 neon_prev_page:
-  other: "前へ"
+  other: "前のページ"
 neon_next_page:
-  other: "次へ"
+  other: "次のページ"
 
 neon_contents:
   other: "目次"
 neon_contents_en:
   other: "CONTENTS"
 neon_toc_aria:
-  other: "目次"
+  other: "記事の目次"
 neon_section_count:
-  other: "%d 節"
+  other: "全 %d 節"
 
 neon_about_author:
   other: "著者について"
@@ -157,14 +155,14 @@ neon_website:
   other: "ウェブサイト"
 
 neon_further_reading:
-  other: "あわせて読む"
+  other: "関連記事"
 neon_further_reading_en:
   other: "FURTHER READING"
 
 neon_updated_on:
   other: "%s 更新"
 neon_comment_count:
-  other: "%s 件のコメント"
+  other: "コメント %s 件"
 neon_fin:
   other: "了"
 neon_tags:
@@ -172,7 +170,7 @@ neon_tags:
 neon_copy_link:
   other: "リンクをコピー"
 neon_link_copied:
-  other: "リンクをコピーしました"
+  other: "コピーしました"
 neon_link_copy_failed:
   other: "リンクをコピーできませんでした"
 
@@ -196,7 +194,7 @@ neon_tag:
 neon_categories:
   other: "カテゴリー"
 neon_entry_count:
-  other: "%s 件"
+  other: "%s 篇"
 neon_browse_archives:
   other: "すべてのアーカイブを見る"
 neon_browse_tags:
@@ -207,25 +205,21 @@ neon_cat_num:
   other: "%s カテゴリー"
 neon_tag_num:
   other: "%s タグ"
-neon_min_short:
-  other: "%d 分"
 neon_category_stats:
   other: "カテゴリー統計"
 neon_term_count:
   other: "全 %s タグ"
-neon_category_count:
-  other: "全 %s カテゴリー"
 
 neon_404_label:
   other: "欠頁"
 neon_404_title:
-  other: "お探しのページは見つかりませんでした"
+  other: "このページはまだ綴じられていないか、取り下げられました"
 neon_404_desc:
-  other: "URL が変更または削除された可能性があります。検索するか、最近の記事からお探しください。"
+  other: "URL が変更された可能性があります。サイト内検索をお試しいただくか、最近の文章からご覧ください。"
 neon_recent_essays:
-  other: "最近の記事"
+  other: "最近の文章"
 neon_recent:
-  other: "最近の記事"
+  other: "最近の文章"
 
 neon_comments:
   other: "コメント"
@@ -238,7 +232,7 @@ neon_write_response:
 neon_comments_pagination:
   other: "コメントのページ送り"
 neon_older_responses:
-  other: "古いコメント"
+  other: "以前のコメント"
 neon_newer_responses:
   other: "新しいコメント"
 neon_leave_response:
@@ -246,17 +240,17 @@ neon_leave_response:
 neon_reply:
   other: "返信"
 neon_reply_to:
-  other: "%s に返信"
+  other: "%s へ返信"
 neon_in_reply_to:
   other: "%s への返信"
 neon_cancel_reply:
-  other: "返信をキャンセル"
+  other: "返信を取り消す"
 neon_comment_notes:
-  other: "メールアドレスは公開されません。* が付いている欄は必須項目です。"
+  other: "メールアドレスは公開されません。* 印は必須項目です。"
 neon_comment_label:
-  other: "コメント"
+  other: "本文"
 neon_comment_placeholder:
-  other: "感想をお書きください…"
+  other: "感想やメモをどうぞ……"
 neon_name_label:
   other: "お名前"
 neon_email_label:
@@ -264,9 +258,9 @@ neon_email_label:
 neon_website_optional:
   other: "ウェブサイト（任意）"
 neon_post_response:
-  other: "送信"
+  other: "送信する"
 neon_posting_response:
-  other: "送信中…"
+  other: "送信中……"
 neon_comment_success:
   other: "コメントを投稿しました。"
 neon_comment_error:
@@ -285,52 +279,50 @@ neon_site_stats:
 neon_essays:
   other: "記事数"
 neon_total_words:
-  other: "総文字数"
+  other: "累計文字数"
 neon_span:
-  other: "期間"
+  other: "記録期間"
 neon_jump_to_year:
-  other: "年別ジャンプ"
+  other: "年へ移動"
 neon_tax_index:
-  other: "カテゴリー・タグ索引"
-neon_year:
-  other: "年"
+  other: "カテゴリー・タグ一覧"
 
 neon_links:
   other: "リンク集"
 neon_links_other:
   other: "その他"
 neon_sites:
-  other: "サイト"
+  other: "収録サイト"
 neon_groups:
   other: "グループ"
 neon_feeds:
   other: "フィード"
 neon_updated:
-  other: "更新"
+  other: "最終更新"
 neon_link_groups:
   other: "リンクグループ"
 neon_site_count:
-  other: "%s サイト"
+  other: "%s 件"
 neon_site_rss:
   other: "%s の RSS フィード"
 neon_links_empty:
   other: "Front Matter の links、data/links.yaml、または通常の箇条書きを追加してください。"
 
 neon_about:
-  other: "プロフィール"
+  other: "このサイトについて"
 neon_pub_title:
   other: "誌名"
 neon_since:
   other: "創刊"
 neon_since_essays:
-  other: "%d · %s 篇"
+  other: "%d 年 · %s 篇収録"
 neon_feed:
   other: "購読"
 neon_doing_now:
-  other: "近況"
+  other: "いま取り組んでいること"
 
 neon_now:
-  other: "いま"
+  other: "近況"
 neon_last_updated:
   other: "最終更新 %s"
 neon_updated_today:
@@ -342,7 +334,7 @@ neon_updated_months_ago:
 neon_updated_years_ago:
   other: "%d 年以上前に更新"
 neon_now_footnote:
-  other: 'これは <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">/now</a> ページです。いま関心を持っていることを季節ごとにゆるやかに更新しています。'
+  other: 'これは <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">/now</a> ページです。固定のプロフィールとは異なり、いまこの季節に取り組んでいることだけを綴り、折に触れて書き換えています。'
 
 neon_site_search:
   other: "サイト内検索"
@@ -351,7 +343,7 @@ neon_results_for:
 neon_search_count:
   other: "%s 件見つかりました"
 neon_loading_index:
-  other: "索引を読み込み中…"
+  other: "索引を読み込み中……"
 neon_search_index_error:
   other: "検索索引を読み込めませんでした。もう一度検索してください。"
 neon_search_prompt:
@@ -382,7 +374,7 @@ neon_db_doing:
 neon_db_mark:
   other: "気になる"
 neon_loading:
-  other: "読み込み中…"
+  other: "読み込み中……"
 neon_retry:
   other: "再試行"
 neon_load_more:

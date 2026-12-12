@@ -1,5 +1,5 @@
 neon_vertical_mark:
-  other: "隨筆札記"
+  other: "隨筆手帖"
 neon_skip_to_content:
   other: "跳至正文"
 neon_scrollable_table:
@@ -8,15 +8,15 @@ neon_scrollable_table:
 neon_primary_nav:
   other: "主導覽"
 neon_mobile_nav:
-  other: "行動端導覽"
+  other: "行動裝置導覽"
 neon_more:
   other: "更多"
 neon_more_nav:
   other: "更多導覽項目"
 neon_open_search:
-  other: "開啟站內搜尋"
+  other: "開啟站內檢索"
 neon_search:
-  other: "搜尋"
+  other: "檢索"
 neon_menu:
   other: "選單"
 neon_close:
@@ -25,13 +25,13 @@ neon_home:
   other: "首頁"
 
 neon_find:
-  other: "檢索"
+  other: "檢"
 neon_search_articles:
-  other: "搜尋文章"
+  other: "搜尋站內文章"
 neon_search_placeholder:
-  other: "輸入關鍵字…"
+  other: "輸入關鍵字……"
 neon_go:
-  other: "前往"
+  other: "尋"
 
 neon_sns_github:
   other: "GitHub"
@@ -65,7 +65,7 @@ neon_typeset_with:
 neon_languages:
   other: "切換語言"
 neon_back_top:
-  other: "回到頂部"
+  other: "頁首"
 
 neon_serial_fmt:
   other: "No. %03d"
@@ -78,7 +78,7 @@ neon_words_thousand:
 neon_word_count:
   other: "%s 字"
 neon_min_read:
-  other: "約 %d 分鐘閱讀"
+  other: "約 %d 分鐘"
 
 neon_date_fmt:
   other: "2006.01.02"
@@ -90,46 +90,44 @@ neon_short_date_fmt:
   other: "01.02"
 
 neon_status:
-  other: "狀態"
+  other: "短記"
 neon_essay:
   other: "隨筆"
 neon_page:
   other: "頁面"
 neon_index:
-  other: "目錄"
+  other: "篇目索引"
 
 neon_featured_pinned:
-  other: "精選 · 置頂"
+  other: "選錄 · 置頂"
 neon_latest:
-  other: "最新刊載"
+  other: "卷首 · 新篇"
 neon_pinned:
   other: "置頂"
 neon_read_essay:
-  other: "閱讀全文"
-neon_read_more:
-  other: "展開全文"
+  other: "展卷閱讀"
 neon_read_more_title:
   other: "查看全文：%s"
 
 neon_essay_count:
   other: "%s 篇"
 neon_edition_since:
-  other: "共 %s 篇 · 始於 %d"
+  other: "錄文 %s 篇 · 始於 %d"
 neon_essays_page:
-  other: "文章 · 第 %02d 頁"
+  other: "隨筆續頁 · 第 %02d 頁"
 
 neon_empty:
   other: "尚無內容"
 neon_empty_title:
-  other: "此處尚未落筆"
+  other: "此處尚未落墨"
 neon_empty_desc:
-  other: "目前還沒有可閱讀的已發布文章。"
+  other: "目前還沒有可供翻閱的公開文章。"
 neon_return_home:
   other: "返回首頁"
 neon_search_no_results:
-  other: "找不到符合的條目"
+  other: "未能尋得相關篇目"
 neon_search_try_again:
-  other: "不妨換個較簡短的關鍵字，或從首頁與彙整慢慢翻閱。"
+  other: "換一個更簡短的詞句，或回到首頁與歸檔目錄慢慢翻閱。"
 
 neon_posts_pagination:
   other: "文章分頁"
@@ -139,13 +137,13 @@ neon_next_page:
   other: "下一頁"
 
 neon_contents:
-  other: "目錄"
+  other: "目次"
 neon_contents_en:
   other: "CONTENTS"
 neon_toc_aria:
-  other: "文章目錄"
+  other: "文章目次"
 neon_section_count:
-  other: "%d 節"
+  other: "共 %d 節"
 
 neon_about_author:
   other: "關於作者"
@@ -154,7 +152,7 @@ neon_author:
 neon_more_essays:
   other: "更多文章"
 neon_website:
-  other: "網站"
+  other: "個人網站"
 
 neon_further_reading:
   other: "延伸閱讀"
@@ -164,13 +162,13 @@ neon_further_reading_en:
 neon_updated_on:
   other: "修訂於 %s"
 neon_comment_count:
-  other: "%s 則回應"
+  other: "%s 則迴響"
 neon_fin:
   other: "完"
 neon_tags:
   other: "標籤"
 neon_copy_link:
-  other: "複製連結"
+  other: "複製本文連結"
 neon_link_copied:
   other: "已複製連結"
 neon_link_copy_failed:
@@ -183,12 +181,12 @@ neon_prev_post:
 neon_next_post:
   other: "下一篇"
 neon_first_essay:
-  other: "已是彙整首篇"
+  other: "已是最初一篇"
 neon_latest_essay:
   other: "已是最新一篇"
 
 neon_archive:
-  other: "彙整"
+  other: "歸檔"
 neon_category:
   other: "分類"
 neon_tag:
@@ -198,7 +196,7 @@ neon_categories:
 neon_entry_count:
   other: "%s 篇"
 neon_browse_archives:
-  other: "瀏覽全部彙整"
+  other: "瀏覽全部歸檔"
 neon_browse_tags:
   other: "瀏覽全部標籤"
 neon_browse_categories:
@@ -207,42 +205,38 @@ neon_cat_num:
   other: "%s 分類"
 neon_tag_num:
   other: "%s 標籤"
-neon_min_short:
-  other: "%d 分鐘"
 neon_category_stats:
   other: "分類統計"
 neon_term_count:
   other: "共 %s 個標籤"
-neon_category_count:
-  other: "共 %s 個分類"
 
 neon_404_label:
-  other: "缺頁"
+  other: "欠頁"
 neon_404_title:
-  other: "此頁尚未刊印，或已被移去"
+  other: "此頁尚未落墨，或已隨舊刊撤去"
 neon_404_desc:
-  other: "網址可能已變更。可以試著在下方檢索，或從近期文章繼續閱讀。"
+  other: "連結位址可能已變更。不妨試試站內檢索，或從近期篇目重新翻閱。"
 neon_recent_essays:
-  other: "近期文章"
+  other: "近期篇目"
 neon_recent:
-  other: "近期"
+  other: "近期篇目"
 
 neon_comments:
-  other: "留言"
+  other: "文章迴響"
 neon_responses:
-  other: "回應"
+  other: "迴響"
 neon_response_count:
-  other: "%s 則回應"
+  other: "%s 則"
 neon_write_response:
-  other: "寫一則回應"
+  other: "寫一則"
 neon_comments_pagination:
-  other: "留言分頁"
+  other: "迴響分頁"
 neon_older_responses:
-  other: "較早的回應"
+  other: "較早迴響"
 neon_newer_responses:
-  other: "較新的回應"
+  other: "較新迴響"
 neon_leave_response:
-  other: "發表回應"
+  other: "留下一則迴響"
 neon_reply:
   other: "回覆"
 neon_reply_to:
@@ -252,67 +246,65 @@ neon_in_reply_to:
 neon_cancel_reply:
   other: "取消回覆"
 neon_comment_notes:
-  other: "電子郵件地址不會被公開，必填項目已用 * 標註。"
+  other: "電子郵件不會公開顯示。標有 * 的為必填項目。"
 neon_comment_label:
   other: "內容"
 neon_comment_placeholder:
-  other: "寫下你的想法…"
+  other: "寫下你的想法……"
 neon_name_label:
   other: "稱呼"
 neon_email_label:
-  other: "信箱"
+  other: "電子郵件"
 neon_website_optional:
   other: "網站（選填）"
 neon_post_response:
-  other: "送出回應"
+  other: "送出迴響"
 neon_posting_response:
-  other: "送出中…"
+  other: "送出中……"
 neon_comment_success:
-  other: "回應已發表。"
+  other: "迴響已發表。"
 neon_comment_error:
   other: "送出失敗，請稍後再試。"
 neon_comment_required:
-  other: "請完整填寫稱呼、有效信箱與內容。"
+  other: "請完整填寫稱呼、有效電子郵件與內容。"
 neon_comments_noscript:
-  other: "請啟用 JavaScript 以瀏覽與發表回應。"
+  other: "請啟用 JavaScript 以瀏覽與發表迴響。"
 neon_comments_load_error:
-  other: "無法載入回應。"
+  other: "無法載入迴響。"
 
 neon_archives:
-  other: "彙整"
+  other: "歸檔索引"
 neon_site_stats:
-  other: "站點統計"
+  other: "網站統計"
 neon_essays:
   other: "文章"
 neon_total_words:
-  other: "總字數"
+  other: "累計字數"
 neon_span:
-  other: "跨度"
+  other: "時間跨度"
 neon_jump_to_year:
-  other: "按年份跳轉"
+  other: "年份跳轉"
 neon_tax_index:
   other: "分類與標籤索引"
-neon_year:
-  other: "年份"
 
 neon_links:
-  other: "友人帳"
+  other: "友站連結"
 neon_links_other:
   other: "其他"
 neon_sites:
-  other: "收錄"
+  other: "收錄網站"
 neon_groups:
-  other: "分組"
+  other: "分類群組"
 neon_feeds:
   other: "訂閱源"
 neon_updated:
-  other: "更新"
+  other: "最近更新"
 neon_link_groups:
-  other: "友鏈分組"
+  other: "友站群組導覽"
 neon_site_count:
   other: "%s 站"
 neon_site_rss:
-  other: "%s 的 RSS 訂閱源"
+  other: "%s 的 RSS 訂閱"
 neon_links_empty:
   other: "在 Front Matter 的 links、data/links.yaml 或正文無序清單中加入連結，即可呈現名錄。"
 
@@ -321,18 +313,18 @@ neon_about:
 neon_pub_title:
   other: "刊名"
 neon_since:
-  other: "始於"
+  other: "創刊"
 neon_since_essays:
-  other: "%d · %s 篇"
+  other: "%d 年 · 已錄 %s 篇"
 neon_feed:
   other: "訂閱"
 neon_doing_now:
-  other: "近況"
+  other: "近期在做什麼"
 
 neon_now:
   other: "近況"
 neon_last_updated:
-  other: "最後更新於 %s"
+  other: "最後修訂於 %s"
 neon_updated_today:
   other: "今日更新"
 neon_updated_days_ago:
@@ -340,18 +332,18 @@ neon_updated_days_ago:
 neon_updated_months_ago:
   other: "約 %d 個月前更新"
 neon_updated_years_ago:
-  other: "%d 年前更新"
+  other: "超過 %d 年前更新"
 neon_now_footnote:
-  other: '這是一頁 <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">/now</a>：不同於靜態的「關於」，它只記錄眼下專注的事物，隨季節更迭偶爾修訂。'
+  other: '這是一份 <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">/now</a> 頁面：與長期不變的「關於」不同，這裡只記錄當下這段時間正在專注的事，隨心境與季節不定期改寫。'
 
 neon_site_search:
   other: "站內檢索"
 neon_results_for:
   other: "「%s」的檢索結果"
 neon_search_count:
-  other: "找到 %s 筆結果"
+  other: "共尋得 %s 筆紀錄"
 neon_loading_index:
-  other: "正在載入索引…"
+  other: "正在載入索引……"
 neon_search_index_error:
   other: "無法載入搜尋索引，請重新送出搜尋。"
 neon_search_prompt:
@@ -382,7 +374,7 @@ neon_db_doing:
 neon_db_mark:
   other: "想看"
 neon_loading:
-  other: "載入中…"
+  other: "載入中……"
 neon_retry:
   other: "重試"
 neon_load_more:

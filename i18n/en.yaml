@@ -108,8 +108,6 @@ neon_pinned:
   other: "Pinned"
 neon_read_essay:
   other: "Read essay"
-neon_read_more:
-  other: "Read more"
 neon_read_more_title:
   other: "Read more: %s"
 
@@ -216,16 +214,11 @@ neon_cat_num:
 neon_tag_num:
   one: "%s tag"
   other: "%s tags"
-neon_min_short:
-  other: "%d min"
 neon_category_stats:
   other: "Category overview"
 neon_term_count:
   one: "%s topic"
   other: "%s topics"
-neon_category_count:
-  one: "%s category"
-  other: "%s categories"
 
 neon_404_label:
   other: "Not Found"
@@ -304,8 +297,6 @@ neon_jump_to_year:
   other: "Jump to year"
 neon_tax_index:
   other: "Category and tag index"
-neon_year:
-  other: "Year"
 
 neon_links:
   other: "Links"
